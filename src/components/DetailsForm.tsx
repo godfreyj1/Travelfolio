@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import type { BlueprintDetails, Currency } from "@/lib/types";
+
+const fmt = (n: number, c: Currency) =>
+  new Intl.NumberFormat(c === "EUR" ? "en-IE" : "en-ZA", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
+
+export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number }) {
+  const [d, setD] = useState<BlueprintDetails>({
+    email: "", name: "", nationality: "", bags: 1, fareFlex: "nonrefundable", maxStops: 1, minLayoverHours: 2,
+    minStars: 3, neighbourhood: "rail", ground: ["public"], priority: "cabin", notes: "",
+  });
+  const [tier, setTier] = useState<"blueprint" | "assisted">("blueprint");
+  const [agree, setAgree] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const set = <K extends keyof BlueprintDetails>(k: K, v: BlueprintDetails[K]) => setD((p) => ({ ...p, [k]: v }));
+  const toggleGround = (g: BlueprintDetails["ground"][number]) =>
+    set("ground", d.ground.includes(g) ? d.ground.filter((x) => x !== g) : [...d.ground, g]);
+
+  async function pay(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setErr(null);
+    const r = await fetch(`/api/orders/${orderId}/checkout`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tier, details: { ...d, secondNationality: d.secondNationality || undefined } }),
+    });
+    const j = await r.json();
+    if (!r.ok) { setErr(j.error); setBusy(false); return; }
+    window.location.href = j.url;
+  }
+
+  return (
+    <form onSubmit={pay} className="card grid gap-4 sm:grid-cols-2">
+      <div><label className="label" htmlFor="name">Full name</label><input id="name" className="input" required value={d.name} onChange={(e) => set("name", e.target.value)} /></div>
+      <div><label className="label" htmlFor="email">Email (Blueprint is sent here)</label><input id="email" type="email" className="input" required value={d.email} onChange={(e) => set("email", e.target.value)} /></div>
+      <div><label className="label" htmlFor="nat">Passport nationality</label><input id="nat" className="input" required placeholder="e.g. South Africa" value={d.nationality} onChange={(e) => set("nationality", e.target.value)} /></div>
+      <div><label className="label" htmlFor="nat2">Second passport (optional)</label><input id="nat2" className="input" value={d.secondNationality ?? ""} onChange={(e) => set("secondNationality", e.target.value)} /></div>
+      <div>
+        <label className="label" htmlFor="bags">Checked bags per person</label>
+        <select id="bags" className="input" value={d.bags} onChange={(e) => set("bags", Number(e.target.value) as 0 | 1 | 2)}>
+          <option value={0}>Carry-on only</option><option value={1}>1 checked bag</option><option value={2}>2 checked bags</option>
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="flex">Fare flexibility</label>
+        <select id="flex" className="input" value={d.fareFlex} onChange={(e) => set("fareFlex", e.target.value as BlueprintDetails["fareFlex"])}>
+          <option value="nonrefundable">Non-refundable is fine</option><option value="changeable">Must be changeable</option>
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="stops">Max stops</label>
+        <select id="stops" className="input" value={d.maxStops} onChange={(e) => set("maxStops", Number(e.target.value) as 0 | 1 | 2)}>
+          <option value={0}>Nonstop only</option><option value={1}>Up to 1 stop</option><option value={2}>Up to 2 stops</option>
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="lay">Minimum layover</label>
+        <select id="lay" className="input" value={d.minLayoverHours} onChange={(e) => set("minLayoverHours", Number(e.target.value))}>
+          <option value={2}>2 hours</option><option value={3}>3 hours or more</option>
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="stars">Lowest hotel star rating</label>
+        <select id="stars" className="input" value={d.minStars} onChange={(e) => set("minStars", Number(e.target.value))}>
+          {[2, 3, 4, 5].map((s) => <option key={s} value={s}>{s} stars</option>)}
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="hood">Where to stay</label>
+        <select id="hood" className="input" value={d.neighbourhood} onChange={(e) => set("neighbourhood", e.target.value as BlueprintDetails["neighbourhood"])}>
+          <option value="central">Central, walkable</option><option value="rail">Near rail/metro</option><option value="any">Anywhere cheapest</option>
+        </select>
+      </div>
+      <fieldset className="sm:col-span-2">
+        <legend className="label">Getting around</legend>
+        <div className="flex flex-wrap gap-4 text-sm">
+          {([["public", "Public rail/metro OK"], ["private_transfer", "Private airport transfer"], ["rental_car", "Rental car"], ["step_free", "Step-free access needed"]] as const).map(([g, l]) => (
+            <label key={g} className="flex items-center gap-2"><input type="checkbox" checked={d.ground.includes(g)} onChange={() => toggleGround(g)} />{l}</label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="sm:col-span-2">
+        <legend className="label">When the budget is tight, protect…</legend>
+        <div className="flex flex-wrap gap-4 text-sm">
+          {([["cabin", "My cabin class"], ["hotel", "My hotel standard"], ["sightseeing", "My sightseeing"]] as const).map(([p, l]) => (
+            <label key={p} className="flex items-center gap-2"><input type="radio" name="priority" checked={d.priority === p} onChange={() => set("priority", p)} />{l}</label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="sm:col-span-2"><label className="label" htmlFor="notes">Anything else? (optional)</label><textarea id="notes" className="input" rows={3} value={d.notes} onChange={(e) => set("notes", e.target.value)} /></div>
+
+      <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+        <legend className="label">Choose your plan</legend>
+        <label className={`card cursor-pointer p-4 ${tier === "blueprint" ? "border-sea ring-2 ring-sea/20" : ""}`}>
+          <input type="radio" className="sr-only" checked={tier === "blueprint"} onChange={() => setTier("blueprint")} />
+          <span className="font-semibold">Trip Blueprint · {fmt(blueprintFee, currency)}</span>
+          <span className="mt-1 block text-xs text-slate-600">Verified plan with direct booking links within 24 hours.</span>
+        </label>
+        <label className={`card cursor-pointer p-4 ${tier === "assisted" ? "border-sea ring-2 ring-sea/20" : ""}`}>
+          <input type="radio" className="sr-only" checked={tier === "assisted"} onChange={() => setTier("assisted")} />
+          <span className="font-semibold">Assisted Booking · {fmt(assistedFee, currency)}</span>
+          <span className="mt-1 block text-xs text-slate-600">Blueprint plus a guided booking session on your own card.</span>
+        </label>
+      </fieldset>
+
+      <label className="flex items-start gap-2 text-xs text-slate-600 sm:col-span-2">
+        <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5" />
+        I understand Travelfolio sells a planning service, not a travel package. I book and pay suppliers myself. I agree to the <a href="/terms" className="underline">terms and privacy notice</a>.
+      </label>
+      <div className="sm:col-span-2">
+        <button className="btn w-full" disabled={busy}>{busy ? "Redirecting to payment…" : `Pay ${fmt(tier === "assisted" ? assistedFee : blueprintFee, currency)} securely`}</button>
+        {err && <p className="mt-2 text-sm text-rose-700">{err}</p>}
+      </div>
+    </form>
+  );
+}
