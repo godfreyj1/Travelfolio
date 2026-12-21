@@ -1,32 +1,33 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #10242b;
-  --color-sea: #0f5c63;
-  --color-sea-dark: #0a4449;
-  --color-sand: #f6efe4;
-  --color-coral: #e4704f;
-  --color-mist: #e7eef0;
+  /* Travelfolio blue */
+  --color-ink: #0b1b3a;
+  --color-brand: #1d4ed8;
+  --color-brand-dark: #1e3a8a;
+  --color-brand-soft: #eff6ff;
+  --color-brand-mist: #dbeafe;
+  --color-accent: #c2410c;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: #fbfaf7;
+  background: #f8fafc;
   color: var(--color-ink);
 }
 
 .input {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-sea focus:ring-2 focus:ring-sea/20;
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
 }
 .label {
   @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600;
 }
 .btn {
-  @apply inline-flex items-center justify-center rounded-lg bg-sea px-5 py-2.5 text-sm font-semibold text-white hover:bg-sea-dark disabled:opacity-60;
+  @apply inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60;
 }
 .btn-ghost {
-  @apply inline-flex items-center justify-center rounded-lg border border-sea px-5 py-2.5 text-sm font-semibold text-sea hover:bg-mist;
+  @apply inline-flex items-center justify-center rounded-lg border border-brand px-5 py-2.5 text-sm font-semibold text-brand hover:bg-brand-mist;
 }
 .card {
   @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-sm;

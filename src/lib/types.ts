@@ -4,12 +4,33 @@ export type TradeoffPriority = "cabin" | "hotel" | "sightseeing";
 export type HolidayType = "cultural" | "beach" | "city" | "adventure" | "nature" | "food" | "family" | "relaxation";
 export type TravelReason = "holiday" | "honeymoon" | "anniversary" | "birthday" | "family" | "friends" | "solo" | "business_leisure" | "event" | "other";
 export type Routing = "direct" | "flexible";
+export type TripType = "single" | "multi" | "country";
+/** return: in and out of the same airport; open_jaw: into the first city, home from the last; multi_city: a flight between every city. */
+export type FlightPattern = "return" | "open_jaw" | "multi_city";
+
+export interface Stop {
+  code: string; // city code from places.ts
+  nights: number;
+}
+
+/** Optional costs the traveller can choose to count inside the cap. */
+export interface Extras {
+  insurance: boolean;
+  dailySpend: boolean;
+  seats: boolean;
+}
+
 export type GroundMode = "public" | "private_transfer" | "rental_car" | "step_free" | "self";
 
 /** Step 1 (free) fields from the business case intake schema. */
 export interface BudgetCheckInput {
   origin: string; // IATA code, e.g. LIS, OPO, JNB, CPT
-  destination: string; // IATA city/airport code, e.g. TYO
+  destination: string; // first stop's code (kept for older orders)
+  tripType: TripType;
+  country?: string; // ISO-2, when tripType is "country"
+  stops: Stop[]; // cities in visiting order; nights add up to days - 1
+  flightPattern: FlightPattern;
+  extras: Extras;
   departDate: string; // YYYY-MM-DD
   days: number;
   flexDays: number; // +/- days of flexibility
@@ -47,16 +68,21 @@ export interface Money {
   currency: Currency;
 }
 
+export interface FlightLeg {
+  from: string;
+  to: string;
+  cabin: Cabin;
+  summary: string; // e.g. "Lisbon → Tokyo, 1 stop, 2h40 connection"
+  times: LegTimes;
+}
+
 export interface FlightOption {
   id: string;
   carrier: string;
-  outbound: string; // human summary, e.g. "LIS→IST→HND, 1 stop, 2h40 layover"
-  inbound: string;
-  outTimes: LegTimes;
-  backTimes: LegTimes;
-  cabinOut: Cabin;
-  cabinBack: Cabin;
-  stops: number;
+  legs: FlightLeg[]; // every flight in the trip, in order
+  cabinOut: Cabin; // cabin of the first (long-haul) flight
+  cabinBack: Cabin; // cabin of the last flight home
+  stops: number; // most stops on any leg
   bagsIncluded: number;
   bagFeeEach: number;
   refundable: boolean;
@@ -76,6 +102,9 @@ export interface LegTimes {
 
 export interface HotelOption {
   id: string;
+  tier: string; // "<stars>-<area>", groups the same standard across cities
+  city: string;
+  checkin: string;
   name: string;
   stars: number;
   area: string;
@@ -85,6 +114,19 @@ export interface HotelOption {
   nights: number;
   rooms: number;
   bookingUrl: string;
+  source: string;
+}
+
+/** Train, coach or flight between two cities of a multi-city trip. */
+export interface HopOption {
+  from: string;
+  to: string;
+  mode: "rail" | "flight" | "coach";
+  label: string;
+  price: number;
+  minutes: number;
+  date: string;
+  bookingUrl?: string;
   source: string;
 }
 
@@ -99,6 +141,7 @@ export interface TransferOption {
 
 export interface ActivityOption {
   id: string;
+  city: string;
   title: string;
   price: number; // all travellers
   durationHours: number;
@@ -108,7 +151,7 @@ export interface ActivityOption {
 }
 
 export interface PlanLine {
-  category: "flights" | "lodging" | "transport" | "sightseeing" | "buffer";
+  category: "flights" | "lodging" | "intercity" | "transport" | "sightseeing" | "extras" | "buffer";
   label: string;
   amount: number;
   detail?: string;
@@ -122,7 +165,8 @@ export interface PlanOption {
   total: number;
   underCapBy: number;
   flight: FlightOption;
-  hotel: HotelOption;
+  hotels: HotelOption[]; // one per stop
+  hops: HopOption[];
   transfer: TransferOption;
   activities: ActivityOption[];
 }
@@ -132,14 +176,22 @@ export type Verdict = "feasible" | "tight" | "unrealistic";
 export interface BudgetCheckResult {
   verdict: Verdict;
   message: string;
-  split: { flights: number; lodging: number; transport: number; sightseeing: number; buffer: number };
+  split: { flights: number; lodging: number; intercity: number; transport: number; sightseeing: number; extras: number; buffer: number };
+  insights?: Insight[]; // free tips: season and cheaper dates
   cheapestPossible: number;
   currency: Currency;
   usingLiveData: boolean;
 }
 
+export interface Insight {
+  kind: "season" | "dates" | "money" | "watch" | "disruption";
+  title: string;
+  text: string;
+}
+
 export interface DayPlan {
   day: number;
+  city?: string;
   title: string;
   morning: string;
   afternoon: string;
@@ -167,6 +219,7 @@ export interface Order {
   fee?: Money;
   paymentRef?: string;
   options?: PlanOption[];
+  insights?: Insight[];
   itinerary?: DayPlan[];
   entry?: EntryNotes;
   reviewerNotes?: string;

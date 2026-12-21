@@ -6,9 +6,9 @@ import EmailCopyButton from "@/components/EmailCopyButton";
 import MaskedPreview from "@/components/MaskedPreview";
 import { fmt, planningFee } from "@/lib/currency";
 import { HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
-import { findPlace } from "@/lib/places";
 import { CABIN_LABEL } from "@/lib/solver";
 import { getOrder } from "@/lib/store";
+import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
 
 export default async function OrderPage(props: PageProps<"/order/[id]">) {
   const { id } = await props.params;
@@ -16,16 +16,17 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
   const order = await getOrder(id);
   if (!order) notFound();
   const c = order.check;
-  const city = (x: string) => findPlace(x)?.city ?? x;
+  const route = routeLine(c);
   const blueprintFee = planningFee("blueprint", c.days, c.currency);
   const types = (c.holidayTypes ?? []).map((t) => label(HOLIDAY_TYPES, t)).join(", ");
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
-      <p className="text-xs font-semibold uppercase tracking-wide text-sea">Trip Blueprint</p>
-      <h1 className="text-3xl font-bold">{city(c.origin)} → {city(c.destination)}</h1>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand">Trip Blueprint</p>
+      <h1 className="text-3xl font-bold">{tripTitle(c)}</h1>
+      {route && <p className="mt-1 text-sm font-semibold text-slate-700">{route}</p>}
       <p className="mt-1 mb-6 text-sm text-slate-600">
-        {c.days} days from {c.departDate} · {CABIN_LABEL[c.cabin]} · {c.routing === "direct" ? "direct flights only" : "flexible routing"} · {c.hotelStars}-star stay ·{" "}
+        {c.days} days from {c.departDate} · {CABIN_LABEL[c.cabin]} · {patternLabel(c)} · {c.routing === "direct" ? "direct flights only" : "flexible routing"} · {c.hotelStars}-star stay ·{" "}
         {c.adults} adult{c.adults > 1 ? "s" : ""} · {label(REASONS, c.reason ?? "holiday")}{types ? ` · ${types}` : ""} · cap {fmt(c.budget, c.currency)}
       </p>
 
@@ -35,7 +36,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
           <section>
             <h2 className="mb-1 text-xl font-bold">Your Blueprint preview</h2>
             <p className="mb-4 text-sm text-slate-600">Here&apos;s how your budget splits across three options. Buy the Blueprint to unlock the exact flights, hotels, day-by-day plan and booking links.</p>
-            <MaskedPreview check={c} options={order.options ?? []} />
+            <MaskedPreview check={c} options={order.options ?? []} insights={order.insights ?? []} />
           </section>
           <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">Unlock the full Blueprint · {fmt(blueprintFee, c.currency)}</h2>
@@ -70,7 +71,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
             </div>
           </div>
           {order.options && order.options.length > 0 ? (
-            <BlueprintView check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} verifiedAt={order.pricesVerifiedAt} />
+            <BlueprintView check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} verifiedAt={order.pricesVerifiedAt} insights={order.insights} />
           ) : (
             <div className="card text-sm">Our researcher is sourcing flights for this route by hand and will update this page within 24 hours.</div>
           )}

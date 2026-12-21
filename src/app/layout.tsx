@@ -8,7 +8,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: "Travelfolio · The whole trip, inside your budget",
-  description: "Give us your destination, cabin class, days and hard budget. We build the whole trip to fit.",
+  description: "One city, several cities or a whole country. Give us your cabin class, days and hard budget. We build the whole trip to fit.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -17,13 +17,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-            <Link href="/" className="text-xl font-bold tracking-tight text-sea">
-              Travel<span className="text-coral">folio</span>
+            <Link href="/" className="text-xl font-bold tracking-tight text-brand-dark">
+              Travel<span className="text-sky-500">folio</span>
             </Link>
             <nav className="flex gap-5 text-sm text-slate-600">
-              <Link href="/sample" className="hover:text-sea">Sample Blueprint</Link>
-              <Link href="/#pricing" className="hover:text-sea">Pricing</Link>
-              <Link href="/#check" className="font-semibold text-sea">Check my budget</Link>
+              <Link href="/sample" className="hover:text-brand">Sample Blueprint</Link>
+              <Link href="/#pricing" className="hover:text-brand">Pricing</Link>
+              <Link href="/#check" className="font-semibold text-brand">Check my budget</Link>
             </nav>
           </div>
         </header>
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-slate-200 bg-white text-xs text-slate-500">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-5 py-6">
             <p>© Travelfolio. We sell trip-planning Blueprints, not travel packages. You book and pay suppliers directly.</p>
-            <Link href="/terms" className="hover:text-sea">Terms &amp; privacy</Link>
+            <Link href="/terms" className="hover:text-brand">Terms &amp; privacy</Link>
           </div>
         </footer>
       </body>

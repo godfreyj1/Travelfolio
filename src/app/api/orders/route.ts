@@ -1,18 +1,18 @@
 import { previewOrder } from "@/lib/pipeline";
 import { newId, saveOrder } from "@/lib/store";
-import { BudgetCheckSchema } from "@/lib/validate";
+import { parseCheck } from "@/lib/validate";
 
 /** Creates an order in "preview" state and computes the masked Blueprint preview. */
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
-  const parsed = BudgetCheckSchema.safeParse(body?.check);
-  if (!parsed.success) return Response.json({ error: "Invalid trip" }, { status: 400 });
+  const parsed = parseCheck(body?.check);
+  if ("error" in parsed) return Response.json({ error: parsed.error }, { status: 400 });
   const order = await saveOrder({
     id: newId(),
     createdAt: new Date().toISOString(),
     status: "preview",
     tier: "blueprint",
-    check: parsed.data,
+    check: parsed.check,
   });
   try {
     await previewOrder(order.id);

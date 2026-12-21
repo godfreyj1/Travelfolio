@@ -1,0 +1,83 @@
+/**
+ * Traveller value-adds: season and cheaper-date tips (shown free in the
+ * preview) plus money, watch-out and disruption notes (full Blueprint).
+ * All figures are estimates and say so; a researcher checks them before publishing.
+ */
+import { fmt } from "./currency";
+import { countryInfo, findPlace, lowMonths, seasonOf } from "./places";
+import { addDays } from "./trip";
+import type { BudgetCheckInput, Insight, PlanOption } from "./types";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Typical relative fare by departure weekday (Sun..Sat). A common pattern, not a guarantee. */
+const WEEKDAY_FACTOR = [1.07, 1.0, 0.93, 0.94, 1.0, 1.08, 1.02];
+const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const EU = ["PT", "ES", "FR", "IT", "NL", "DE", "BE", "IE", "AT", "GR"];
+
+const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay();
+const countriesOf = (check: BudgetCheckInput) => [...new Set(check.stops.map((s) => findPlace(s.code)?.country).filter(Boolean) as string[])];
+
+/** Free tips: when to go and which nearby date is likely cheaper. */
+export function freeInsights(check: BudgetCheckInput, flightCost: number): Insight[] {
+  const out: Insight[] = [];
+  for (const country of countriesOf(check)) {
+    const season = seasonOf(country, check.departDate);
+    const name = countryInfo(country)?.name ?? country;
+    const low = lowMonths(country).map((m) => MONTHS[m - 1]).join(", ");
+    if (season === "peak") {
+      out.push({ kind: "season", title: `Peak season in ${name}`,
+        text: `Your dates fall in ${name}'s busiest months, so hotels and flights cost more (our estimates add about 25% to hotels and 15% to flights).${low ? ` Best-value months are usually ${low}.` : ""}` });
+    } else if (season === "low") {
+      out.push({ kind: "season", title: `Good-value season in ${name}`,
+        text: `Your dates fall in a quieter, cheaper time for ${name}. Check opening hours and weather for this time of year.` });
+    }
+  }
+  if (check.flexDays > 0) {
+    const base = WEEKDAY_FACTOR[dayOf(check.departDate)];
+    let bestDate = check.departDate;
+    let bestF = base;
+    for (let d = -check.flexDays; d <= check.flexDays; d++) {
+      const date = addDays(check.departDate, d);
+      const f = WEEKDAY_FACTOR[dayOf(date)];
+      if (f < bestF - 0.001) { bestF = f; bestDate = date; }
+    }
+    if (bestDate !== check.departDate) {
+      const saving = Math.round(flightCost * (1 - bestF / base));
+      out.push({ kind: "dates", title: `Leaving on a ${WEEKDAY[dayOf(bestDate)]} could be cheaper`,
+        text: `Within your ±${check.flexDays}-day flexibility, leaving on ${WEEKDAY[dayOf(bestDate)]} ${bestDate} is often cheaper than ${WEEKDAY[dayOf(check.departDate)]} ${check.departDate}. Estimated saving around ${fmt(saving, check.currency)} on flights, based on typical weekday patterns rather than live fares.` });
+    }
+  }
+  return out;
+}
+
+/** Full Blueprint notes: money, watch-outs and what to do if things go wrong. */
+export function fullInsights(check: BudgetCheckInput, plan?: PlanOption): Insight[] {
+  const out: Insight[] = [];
+  for (const country of countriesOf(check)) {
+    const c = countryInfo(country);
+    if (!c) continue;
+    out.push({ kind: "money", title: `Money and plugs in ${c.name}`,
+      text: `Currency: ${c.currency}. Plugs: ${c.plugs}. Tipping: ${c.tipping}.${c.note ? ` ${c.note}` : ""} Use a card without foreign transaction fees and always pay in the local currency when a card machine offers a conversion.` });
+  }
+  out.push({ kind: "watch", title: "Costs that catch travellers out",
+    text: "Checked-bag and seat fees, resort or city taxes paid at the hotel, card conversion fees, airport transport at night when trains stop, and visa or travel-authorisation fees. Your Blueprint already counts bags and hotel taxes; check the rest before you book." });
+  if (check.extras && !check.extras.insurance) {
+    out.push({ kind: "watch", title: "Travel insurance isn't in your budget",
+      text: "You chose not to include insurance. We strongly recommend cover for medical costs, cancellation and missed connections; it usually costs a few percent of the trip." });
+  }
+  if (plan?.flight.id.includes("+") || check.flightPattern === "multi_city") {
+    out.push({ kind: "disruption", title: "Separate tickets need longer gaps",
+      text: "If your flights are on separate tickets, an airline won't rebook you when an earlier flight is late. Leave at least 3 hours (or a night) between them, and buy insurance that covers missed connections." });
+  }
+  if (EU.includes(findPlace(check.origin)?.country ?? "") || check.stops.some((s) => EU.includes(findPlace(s.code)?.country ?? ""))) {
+    out.push({ kind: "disruption", title: "Know your rights if a flight is delayed or cancelled",
+      text: "Flights departing the EU (and EU airlines flying into it) fall under EU261: you can be owed care, rebooking and, for long delays, compensation. Keep receipts and ask the airline in writing." });
+  }
+  out.push({ kind: "disruption", title: "If something goes wrong",
+    text: "Save your booking references offline, keep the hotel's phone number handy, and for strikes or weather check the airline app first: rebooking yourself there is usually faster than the queue. Assisted-booking customers can message us for help re-planning within budget." });
+  if (check.stops.length > 1 && check.flightPattern === "return") {
+    out.push({ kind: "watch", title: "You fly home from your first city",
+      text: "Because your flights are a return, you'll travel back to the first city on your last day. Allow plenty of time, or choose an open-jaw ticket (home from your last city) to save the journey." });
+  }
+  return out;
+}

@@ -1,13 +1,21 @@
 import { z } from "zod";
+import { normalizeCheck } from "./trip";
+import type { BudgetCheckInput } from "./types";
 
 const cabin = z.enum(["economy", "premium_economy", "business", "first"]);
 const iata = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "Use a 3-letter airport or city code");
 
 export const BudgetCheckSchema = z.object({
   origin: iata,
-  destination: iata,
+  destination: iata.optional(),
+  tripType: z.enum(["single", "multi", "country"]).default("single"),
+  country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).optional(),
+  stops: z.array(z.object({ code: iata, nights: z.coerce.number().int().min(1).max(30) })).max(5).default([]),
+  flightPattern: z.enum(["return", "open_jaw", "multi_city"]).default("open_jaw"),
+  extras: z.object({ insurance: z.boolean().default(false), dailySpend: z.boolean().default(false), seats: z.boolean().default(false) })
+    .default({ insurance: false, dailySpend: false, seats: false }),
   departDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  days: z.coerce.number().int().min(2).max(60),
+  days: z.coerce.number().int().min(0).max(60).default(0), // computed from the stops for multi-city trips
   flexDays: z.coerce.number().int().min(0).max(7).default(0),
   cabin,
   returnCabin: cabin.optional(),
@@ -36,3 +44,23 @@ export const DetailsSchema = z.object({
   priority: z.enum(["cabin", "hotel", "sightseeing"]),
   notes: z.string().max(2000).optional(),
 });
+
+/** Validates and normalises a trip search. Returns an error message when invalid. */
+export function parseCheck(body: unknown): { check: BudgetCheckInput } | { error: string } {
+  const parsed = BudgetCheckSchema.safeParse(body);
+  if (!parsed.success) {
+    const i = parsed.error.issues[0];
+    return { error: i ? `${i.path.join(".")}: ${i.message}` : "Invalid input" };
+  }
+  const d = parsed.data;
+  if (d.tripType === "single" && !d.destination) return { error: "Choose a destination" };
+  if (d.tripType !== "multi" && d.days < 2) return { error: "Trips need to be at least 2 days" };
+  if (d.stops.reduce((a, s) => a + s.nights, 0) > 59) return { error: "Trips can be up to 60 days" };
+  if (d.tripType === "multi" && d.stops.length < 2) return { error: "Add at least two cities" };
+  if (d.tripType === "country" && !d.country && !d.stops.length) return { error: "Choose a country" };
+  try {
+    return { check: normalizeCheck({ ...d, destination: d.destination ?? d.stops[0]?.code ?? "" }) };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}

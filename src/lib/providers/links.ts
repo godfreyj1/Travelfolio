@@ -9,9 +9,21 @@ const cabinWord: Record<Cabin, string> = {
   first: "first class",
 };
 
-export function flightSearchLink(o: string, d: string, depart: string, ret: string, cabin: Cabin, adults: number) {
-  const q = `Flights from ${o} to ${d} on ${depart} returning ${ret} ${cabinWord[cabin]} ${adults} adults`;
-  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
+/** Google Flights search for one-way, return or multi-city trips. */
+export function flightSearchLink(legs: Array<{ from: string; to: string; date: string }>, cabin: Cabin, adults: number) {
+  let q: string;
+  if (legs.length === 2 && legs[0].from === legs[1].to && legs[0].to === legs[1].from) {
+    q = `Flights from ${legs[0].from} to ${legs[0].to} on ${legs[0].date} returning ${legs[1].date}`;
+  } else {
+    q = `Multi-city flights ${legs.map((l) => `${l.from} to ${l.to} on ${l.date}`).join(", ")}`;
+  }
+  return `https://www.google.com/travel/flights?q=${encodeURIComponent(`${q} ${cabinWord[cabin]} ${adults} adults`)}`;
+}
+
+/** Ways to get between two cities (train, bus, flight) with operators to book. */
+export function railSearchLink(from: string, to: string) {
+  const slug = (x: string) => encodeURIComponent(x.replace(/\s*\(.*\)/, "").replace(/ /g, "-"));
+  return `https://www.rome2rio.com/map/${slug(from)}/${slug(to)}`;
 }
 
 export function hotelSearchLink(city: string, checkin: string, checkout: string, adults: number, rooms: number, stars: number) {

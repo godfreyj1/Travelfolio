@@ -8,22 +8,24 @@ Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 
 | Page / route | What it does |
 | --- | --- |
-| `/` | Landing page and the **Free Budget Check**: route, dates, cabin, party, hotel level, direct-only or flexible routing (connections of 90+ minutes), holiday type, reason for travel and hard budget. Instant verdict: feasible / tight / unrealistic |
+| `/` | Landing page and the **Free Budget Check**: one place, your own multi-city route (up to 5 cities with nights each) or a whole country (we suggest the cities and nights); return, open-jaw or multi-city flights; dates, cabin, party, hotel level, direct-only or flexible routing (connections of 90+ minutes), holiday type, reason for travel optional extras counted inside the cap (insurance, meals and spending money, seat selection) and hard budget. Instant verdict: feasible / tight / unrealistic, plus season and cheaper-date tips |
 | `/order/[id]` | **Free masked Blueprint preview** (three options with real totals, approximate flight times, stops, hotel star level and distance to the main sight; airline, hotel names and links hidden), then the paid details form and checkout. After payment the same page shows the **full Blueprint** with booking links and an "Email me a copy" option |
 | `/order/[id]/demo-checkout` | Pretend payment page for walking through the journey without a live processor |
 | `/order/[id]/return` | Confirms payment server-side, then drafts the Blueprint in the background |
 | `/blueprint/[id]` | Shareable full Blueprint page (after payment) |
 | `/admin` | Researcher QA queue (password: `ADMIN_PASSWORD`), flags orders older than 20 h |
 | `/admin/orders/[id]` | Edit every line, entry notes, re-run the engine, mark prices verified, publish |
-| `/sample` | Sample Blueprint (Lisbon to Tokyo, Premium Economy, €3,200) |
+| `/sample` | Sample Blueprint (Lisbon to Japan, Tokyo then Kyoto, open-jaw, Premium Economy, €4,200) |
 | `/terms` | Draft terms and privacy notice (needs a lawyer before launch) |
 
 ### How the engine works
 
-- `src/lib/solver.ts` searches flights for the requested cabin and neighbouring cabins, hotels at 2 to 5 stars, transfers and activities, prices every combination including extra bags, tourist tax and a 6% (EUR) / 8% (ZAR) FX and fee buffer, and picks:
+- `src/lib/trip.ts` turns the search into stops with check-in dates, the flight slices for the chosen pattern (return: in and out of the first city; open-jaw: into the first, home from the last; multi-city: a flight between every city) and the train/coach/short-flight hops between cities.
+- `src/lib/solver.ts` searches flights for the requested cabin and neighbouring cabins, hotels at 2 to 5 stars in every city (the same standard across the trip), hops between cities, transfers and activities spread across the cities, prices every combination including extra bags, tourist tax and a 6% (EUR) / 8% (ZAR) FX and fee buffer, and picks:
   - **Recommended (balanced)**: requested cabin, your hotel floor, weighted by the traveller's "protect" choice.
   - **Option A**: upgrade a flight leg and pay for it with the stay; if no upgrade fits, same cabin with a cheaper stay.
   - **Option B**: a better stay, allowing one cheaper flight leg (split cabin).
+- `src/lib/insights.ts` adds traveller value-adds: peak/low season (estimates are adjusted by season), cheaper departure days within the traveller's flexibility, money and plug notes per country, hidden-cost checklist, separate-ticket and EU261 disruption guidance. Season and date tips are free; the rest is in the paid Blueprint.
 - `src/lib/ai.ts` asks Claude (`claude-opus-5-5`) for the day-by-day plan and first-draft entry notes, which the researcher checks.
 - We **never take payment for travel**. Only the planning fee is charged. Duffel is used for prices, not for booking.
 
@@ -61,7 +63,8 @@ Orders are stored in a JSON file (`DATA_DIR`), so deploy to a host with a persis
 
 ## Known gaps before launch
 
-- Live API adapters need testing with real keys.
+- Live API adapters need testing with real keys. Trains between cities are estimates with a comparison link; a rail API (e.g. Trainline or Rail Europe partner APIs) is not connected.
+- Season, weekday and country data in `src/lib/places.ts` are rough placeholders; replace with fare history and a maintained country dataset.
 - No email provider yet: "Email me a copy" is recorded and flagged in the researcher queue, and the researcher sends the link.
 - Payment webhooks not added (payment is confirmed on the return page only).
 - Terms and privacy text is a placeholder for legal review.

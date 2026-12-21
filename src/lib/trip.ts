@@ -1,0 +1,98 @@
+/** Turns the traveller's search into concrete stops, dates and flight slices. */
+import { findPlace, suggestStops } from "./places";
+import type { SearchContext, Slice, StopPlan } from "./providers/types";
+import type { BlueprintDetails, BudgetCheckInput, Cabin } from "./types";
+
+export function addDays(date: string, n: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Fills stops, days and destination consistently for all three trip types. */
+export function normalizeCheck(input: BudgetCheckInput): BudgetCheckInput {
+  const c = { ...input, extras: input.extras ?? { insurance: false, dailySpend: false, seats: false } };
+  if (c.tripType === "country" && c.country && !c.stops?.length) c.stops = suggestStops(c.country, c.days);
+  if (c.tripType === "single" || !c.stops?.length) c.stops = [{ code: c.destination, nights: Math.max(1, c.days - 1) }];
+  c.stops = c.stops.filter((s) => findPlace(s.code)).map((s) => ({ code: s.code, nights: Math.max(1, Math.round(s.nights)) }));
+  if (!c.stops.length) throw new Error("Unknown destination");
+  c.days = c.stops.reduce((a, s) => a + s.nights, 0) + 1;
+  c.destination = c.stops[0].code;
+  if (c.stops.length === 1) c.flightPattern = "return";
+  c.flightPattern = c.flightPattern ?? "open_jaw";
+  return c;
+}
+
+export function itineraryFor(check: BudgetCheckInput): StopPlan[] {
+  let date = check.departDate;
+  return check.stops.map((s) => {
+    const plan = { code: s.code, nights: s.nights, checkin: date, checkout: addDays(date, s.nights) };
+    date = plan.checkout;
+    return plan;
+  });
+}
+
+export const airportOf = (code: string) => findPlace(code)?.airportCode ?? code;
+
+/** Flights for the chosen pattern. Long-haul legs use the requested cabins; flights between cities are economy. */
+export function slicesFor(check: BudgetCheckInput, it: StopPlan[], cabinOut: Cabin, cabinBack: Cabin): Slice[] {
+  const first = it[0];
+  const last = it[it.length - 1];
+  const home = check.origin;
+  if (check.flightPattern === "return" || it.length === 1) {
+    return [
+      { from: home, to: airportOf(first.code), date: first.checkin, cabin: cabinOut, longHaul: true },
+      { from: airportOf(first.code), to: home, date: last.checkout, cabin: cabinBack, longHaul: true },
+    ];
+  }
+  if (check.flightPattern === "open_jaw") {
+    return [
+      { from: home, to: airportOf(first.code), date: first.checkin, cabin: cabinOut, longHaul: true },
+      { from: airportOf(last.code), to: home, date: last.checkout, cabin: cabinBack, longHaul: true },
+    ];
+  }
+  const slices: Slice[] = [{ from: home, to: airportOf(first.code), date: first.checkin, cabin: cabinOut, longHaul: true }];
+  for (let i = 1; i < it.length; i++) {
+    slices.push({ from: airportOf(it[i - 1].code), to: airportOf(it[i].code), date: it[i].checkin, cabin: "economy", longHaul: false });
+  }
+  slices.push({ from: airportOf(last.code), to: home, date: last.checkout, cabin: cabinBack, longHaul: true });
+  return slices;
+}
+
+/** Ground or short-flight moves between cities that the main tickets don't cover. */
+export function hopsFor(check: BudgetCheckInput, it: StopPlan[]): Array<{ from: string; to: string; date: string }> {
+  if (it.length < 2 || check.flightPattern === "multi_city") return [];
+  const hops = it.slice(1).map((s, i) => ({ from: it[i].code, to: s.code, date: s.checkin }));
+  // Return pattern: get back to the first city to fly home (same day as the flight).
+  if (check.flightPattern === "return") hops.push({ from: it[it.length - 1].code, to: it[0].code, date: it[it.length - 1].checkout });
+  // A city without its own airport needs a hop to/from the gateway too; covered by airport transfers.
+  return hops;
+}
+
+export function contextFor(check: BudgetCheckInput, details?: BlueprintDetails): SearchContext {
+  const it = itineraryFor(check);
+  return {
+    check,
+    itinerary: it,
+    nights: it.reduce((a, s) => a + s.nights, 0),
+    returnDate: it[it.length - 1].checkout,
+    maxStops: check.routing === "direct" ? 0 : (details?.maxStops ?? 2),
+    bags: details?.bags,
+  };
+}
+
+const PATTERN_LABEL = { return: "return flights", open_jaw: "open-jaw flights", multi_city: "multi-city flights" } as const;
+export const patternLabel = (check: BudgetCheckInput) => (check.stops?.length > 1 ? PATTERN_LABEL[check.flightPattern] : "return flights");
+const cityOf = (code: string) => findPlace(code)?.city ?? code;
+
+/** "Lisbon → Tokyo" or "Lisbon → Rome, Florence, Venice". */
+export function tripTitle(check: BudgetCheckInput): string {
+  const stops = check.stops?.length ? check.stops : [{ code: check.destination, nights: check.days - 1 }];
+  return `${cityOf(check.origin)} → ${stops.map((s) => cityOf(s.code)).join(", ")}`;
+}
+
+/** "Rome 4 nights → Florence 3 nights" for multi-city trips, else "". */
+export function routeLine(check: BudgetCheckInput): string {
+  if (!check.stops || check.stops.length < 2) return "";
+  return check.stops.map((s) => `${cityOf(s.code)} ${s.nights} night${s.nights > 1 ? "s" : ""}`).join(" → ");
+}

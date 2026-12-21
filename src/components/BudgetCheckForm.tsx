@@ -3,13 +3,26 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { HOLIDAY_TYPES, REASONS } from "@/lib/labels";
-import type { BudgetCheckInput, BudgetCheckResult, Cabin, Currency, HolidayType, TravelReason } from "@/lib/types";
+import { COUNTRY_TRIPS, PLACES, countryInfo, findPlace, suggestStops } from "@/lib/places";
+import type {
+  BudgetCheckInput, BudgetCheckResult, Cabin, Currency, FlightPattern, HolidayType, Stop, TravelReason, TripType,
+} from "@/lib/types";
 
 const CABINS: Array<[Cabin, string]> = [
   ["economy", "Economy"], ["premium_economy", "Premium Economy"], ["business", "Business"], ["first", "First"],
 ];
 const ORIGINS = [["LIS", "Lisbon"], ["OPO", "Porto"], ["JNB", "Johannesburg"], ["CPT", "Cape Town"]];
-const DESTS = [["TYO", "Tokyo"], ["BKK", "Bangkok"], ["HKT", "Phuket"], ["MRU", "Mauritius"], ["ZNZ", "Zanzibar"], ["LON", "London"], ["PAR", "Paris"], ["ROM", "Rome"], ["BCN", "Barcelona"], ["AMS", "Amsterdam"], ["IST", "Istanbul"], ["DXB", "Dubai"], ["SIN", "Singapore"], ["NYC", "New York"], ["SAO", "São Paulo"], ["RIO", "Rio de Janeiro"], ["LIS", "Lisbon"], ["CPT", "Cape Town"]];
+const CITIES = [...PLACES].sort((a, b) => a.city.localeCompare(b.city));
+const TRIP_TABS: Array<[TripType, string, string]> = [
+  ["single", "One place", "A city or resort"],
+  ["multi", "Several cities", "Your own route, up to 5 stops"],
+  ["country", "A whole country", "We suggest the cities and nights"],
+];
+const PATTERNS: Array<[FlightPattern, string, string]> = [
+  ["open_jaw", "Into the first city, home from the last", "Usually the best value: no backtracking. Trains or short flights in between."],
+  ["return", "Return to the same airport", "Simple return ticket. You travel back to your first city at the end."],
+  ["multi_city", "Multi-city flights", "A flight between every city, on one booking where possible."],
+];
 
 function inDays(n: number) {
   const d = new Date();
@@ -25,14 +38,19 @@ const VERDICT = {
   tight: { label: "Tight, but it fits", cls: "bg-amber-50 text-amber-800 border-amber-200" },
   unrealistic: { label: "Not at this cabin & budget", cls: "bg-rose-50 text-rose-800 border-rose-200" },
 };
+const cityName = (code: string) => findPlace(code)?.city ?? code;
 
 export default function BudgetCheckForm() {
   const router = useRouter();
   const [f, setF] = useState<BudgetCheckInput>({
-    origin: "LIS", destination: "TYO", departDate: inDays(60), days: 8, flexDays: 0,
+    origin: "LIS", destination: "TYO", tripType: "single", stops: [], flightPattern: "open_jaw",
+    extras: { insurance: false, dailySpend: false, seats: false },
+    departDate: inDays(60), days: 8, flexDays: 0,
     cabin: "premium_economy", adults: 1, childAges: [], rooms: 1, budget: 3200, currency: "EUR",
     hotelStars: 3, routing: "flexible", holidayTypes: [], reason: "holiday",
   });
+  const [route, setRoute] = useState<Stop[]>([{ code: "ROM", nights: 4 }, { code: "FLR", nights: 3 }, { code: "VCE", nights: 3 }]);
+  const [country, setCountry] = useState("JP");
   const [split, setSplit] = useState(false);
   const [kids, setKids] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,18 +59,37 @@ export default function BudgetCheckForm() {
 
   const toggleType = (t: HolidayType) =>
     setF((p) => ({ ...p, holidayTypes: p.holidayTypes.includes(t) ? p.holidayTypes.filter((x) => x !== t) : [...p.holidayTypes, t] }));
-  const set = <K extends keyof BudgetCheckInput>(k: K, v: BudgetCheckInput[K]) => setF((p) => ({ ...p, [k]: v }));
+  const set = <K extends keyof BudgetCheckInput>(k: K, v: BudgetCheckInput[K]) => { setF((p) => ({ ...p, [k]: v })); setRes(null); };
+  const setRoute2 = (r: Stop[]) => { setRoute(r); setRes(null); };
+
+  const suggested = f.tripType === "country" ? suggestStops(country, f.days) : [];
+  const stops: Stop[] = f.tripType === "multi" ? route : f.tripType === "country" ? suggested : [{ code: f.destination, nights: Math.max(1, f.days - 1) }];
+  const days = f.tripType === "multi" ? route.reduce((a, s) => a + s.nights, 0) + 1 : f.days;
+  const several = stops.length > 1;
 
   function onOrigin(code: string) {
     const zar = code === "JNB" || code === "CPT";
+    setRes(null);
     setF((p) => ({ ...p, origin: code, currency: zar ? "ZAR" : "EUR", budget: zar && p.currency === "EUR" ? p.budget * 20 : !zar && p.currency === "ZAR" ? Math.round(p.budget / 20) : p.budget }));
+  }
+
+  function payload(): BudgetCheckInput {
+    return {
+      ...f,
+      returnCabin: split ? f.returnCabin : undefined,
+      days,
+      country: f.tripType === "country" ? country : undefined,
+      stops: f.tripType === "single" ? [] : stops,
+      destination: stops[0]?.code ?? f.destination,
+      flightPattern: several ? f.flightPattern : "return",
+    };
   }
 
   async function check(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr(null); setRes(null);
     try {
-      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(split ? f : { ...f, returnCabin: undefined }) });
+      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       setRes(j);
@@ -65,50 +102,139 @@ export default function BudgetCheckForm() {
 
   async function startBlueprint() {
     setBusy(true);
-    const r = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ check: split ? f : { ...f, returnCabin: undefined } }) });
+    const r = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ check: payload() }) });
     const j = await r.json();
     if (r.ok) router.push(`/order/${j.id}`);
     else { setErr(j.error); setBusy(false); }
   }
 
   const total = res ? Object.values(res.split).reduce((a, b) => a + b, 0) : 0;
-  const fee = f.currency === "EUR" ? (f.days <= 7 ? 29 : 49) : (f.days <= 7 ? 490 : 850);
+  const fee = f.currency === "EUR" ? (days <= 7 ? 29 : 49) : (days <= 7 ? 490 : 850);
+  const splitRows = res ? ([
+    ["Flights", res.split.flights], ["Lodging", res.split.lodging], ["Between cities", res.split.intercity],
+    ["Local transport", res.split.transport], ["Sightseeing", res.split.sightseeing], ["Extras", res.split.extras], ["FX & fee buffer", res.split.buffer],
+  ] as const).filter(([k, v]) => v > 0 || ["Flights", "Lodging", "FX & fee buffer"].includes(k)) : [];
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <form onSubmit={check} className="card grid gap-4 sm:grid-cols-2 lg:col-span-3">
+        <fieldset className="sm:col-span-2">
+          <legend className="label">Where to?</legend>
+          <div role="tablist" className="grid grid-cols-3 gap-2">
+            {TRIP_TABS.map(([k, l, sub]) => (
+              <button type="button" role="tab" key={k} aria-selected={f.tripType === k} onClick={() => set("tripType", k)}
+                className={`rounded-xl border px-3 py-2 text-left text-sm ${f.tripType === k ? "border-brand bg-brand text-white" : "border-slate-300 bg-white hover:border-brand"}`}>
+                <span className="block font-semibold">{l}</span>
+                <span className={`block text-xs ${f.tripType === k ? "text-white/80" : "text-slate-500"}`}>{sub}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
         <div>
           <label className="label" htmlFor="origin">From</label>
           <select id="origin" className="input" value={f.origin} onChange={(e) => onOrigin(e.target.value)}>
             {ORIGINS.map(([c, n]) => <option key={c} value={c}>{n} ({c})</option>)}
           </select>
         </div>
-        <div>
-          <label className="label" htmlFor="dest">To</label>
-          <select id="dest" className="input" value={f.destination} onChange={(e) => set("destination", e.target.value)}>
-            {DESTS.filter(([c]) => c !== f.origin).map(([c, n]) => <option key={c + n} value={c}>{n}</option>)}
-          </select>
-        </div>
+        {f.tripType === "single" && (
+          <div>
+            <label className="label" htmlFor="dest">To</label>
+            <select id="dest" className="input" value={f.destination} onChange={(e) => set("destination", e.target.value)}>
+              {CITIES.filter((p) => p.code !== f.origin).map((p) => <option key={p.code} value={p.code}>{p.city} ({countryInfo(p.country)?.name ?? p.country})</option>)}
+            </select>
+          </div>
+        )}
+        {f.tripType === "country" && (
+          <div>
+            <label className="label" htmlFor="country">Country</label>
+            <select id="country" className="input" value={country} onChange={(e) => { setCountry(e.target.value); setRes(null); }}>
+              {COUNTRY_TRIPS.map((c) => <option key={c} value={c}>{countryInfo(c)?.name ?? c}</option>)}
+            </select>
+          </div>
+        )}
+        {f.tripType === "multi" && <div className="hidden sm:block" />}
+
+        {f.tripType === "multi" && (
+          <div className="sm:col-span-2">
+            <p className="label">Your route, in visiting order</p>
+            <ol className="space-y-2">
+              {route.map((s, i) => (
+                <li key={i} className="flex items-center gap-2">
+                  <span className="w-5 text-sm font-semibold text-slate-500">{i + 1}</span>
+                  <select aria-label={`City ${i + 1}`} className="input" value={s.code} onChange={(e) => setRoute2(route.map((x, j) => (j === i ? { ...x, code: e.target.value } : x)))}>
+                    {CITIES.filter((p) => p.code !== f.origin).map((p) => <option key={p.code} value={p.code}>{p.city}</option>)}
+                  </select>
+                  <input aria-label={`Nights in city ${i + 1}`} type="number" min={1} max={30} className="input w-20" value={s.nights}
+                    onChange={(e) => setRoute2(route.map((x, j) => (j === i ? { ...x, nights: Math.max(1, Number(e.target.value)) } : x)))} />
+                  <span className="text-xs text-slate-500">nights</span>
+                  <button type="button" className="text-sm text-slate-500 hover:text-rose-700 disabled:opacity-30" disabled={route.length <= 2}
+                    onClick={() => setRoute2(route.filter((_, j) => j !== i))} aria-label={`Remove city ${i + 1}`}>✕</button>
+                </li>
+              ))}
+            </ol>
+            {route.length < 5 && (
+              <button type="button" className="mt-2 text-sm font-semibold text-brand" onClick={() => setRoute2([...route, { code: CITIES.find((p) => !route.some((r) => r.code === p.code) && p.code !== f.origin)!.code, nights: 3 }])}>
+                + Add a city
+              </button>
+            )}
+          </div>
+        )}
+
         <div>
           <label className="label" htmlFor="date">Departure date</label>
           <input id="date" type="date" className="input" min={inDays(3)} value={f.departDate} onChange={(e) => set("departDate", e.target.value)} required />
         </div>
-        <div>
-          <label className="label" htmlFor="days">Trip length (days)</label>
-          <input id="days" type="number" min={2} max={60} className="input" value={f.days} onChange={(e) => set("days", Number(e.target.value))} required />
-        </div>
+        {f.tripType === "multi" ? (
+          <div>
+            <p className="label">Trip length</p>
+            <p className="py-2 text-sm">{days} days ({days - 1} nights)</p>
+          </div>
+        ) : (
+          <div>
+            <label className="label" htmlFor="days">Trip length (days)</label>
+            <input id="days" type="number" min={2} max={60} className="input" value={f.days} onChange={(e) => set("days", Number(e.target.value))} required />
+          </div>
+        )}
+
+        {f.tripType === "country" && suggested.length > 0 && (
+          <div className="rounded-xl bg-brand-soft px-4 py-3 text-sm sm:col-span-2">
+            <p className="font-semibold">Suggested route: {suggested.map((s) => `${cityName(s.code)} (${s.nights} nights)`).join(" → ")}</p>
+            <button type="button" className="mt-1 text-xs font-semibold text-brand" onClick={() => { setRoute(suggested); set("tripType", "multi"); }}>
+              Change the cities or nights
+            </button>
+          </div>
+        )}
+
+        {several && (
+          <fieldset className="sm:col-span-2">
+            <legend className="label">How should the flights work?</legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {PATTERNS.map(([k, l, sub]) => (
+                <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${f.flightPattern === k ? "border-brand bg-brand-soft" : "border-slate-300"}`}>
+                  <span className="flex items-center gap-2 font-semibold">
+                    <input type="radio" name="pattern" checked={f.flightPattern === k} onChange={() => set("flightPattern", k)} />{l}
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-600">{sub}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
         <div>
           <label className="label" htmlFor="cabin">{split ? "Outbound cabin" : "Cabin class"}</label>
           <select id="cabin" className="input" value={f.cabin} onChange={(e) => set("cabin", e.target.value as Cabin)}>
             {CABINS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
           </select>
           <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
-            <input type="checkbox" checked={split} onChange={(e) => { setSplit(e.target.checked); if (e.target.checked && !f.returnCabin) set("returnCabin", f.cabin); }} /> Different cabin on the way back
+            <input type="checkbox" checked={split} onChange={(e) => { setSplit(e.target.checked); if (e.target.checked && !f.returnCabin) set("returnCabin", f.cabin); }} /> Different cabin on the way home
           </label>
+          {several && <p className="mt-1 text-xs text-slate-500">Applies to the long-haul flights. Flights between cities are economy.</p>}
         </div>
         {split ? (
           <div>
-            <label className="label" htmlFor="rcabin">Return cabin</label>
+            <label className="label" htmlFor="rcabin">Cabin home</label>
             <select id="rcabin" className="input" value={f.returnCabin ?? f.cabin} onChange={(e) => set("returnCabin", e.target.value as Cabin)}>
               {CABINS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
             </select>
@@ -149,10 +275,10 @@ export default function BudgetCheckForm() {
           </select>
         </div>
         <fieldset className="sm:col-span-2">
-          <legend className="label">Flights</legend>
+          <legend className="label">Flight routing</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "direct"} onChange={() => set("routing", "direct")} />Direct flights only</label>
-            <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "flexible"} onChange={() => set("routing", "flexible")} />Flexible routing (connections of 90 minutes or more)</label>
+            <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "flexible"} onChange={() => set("routing", "flexible")} />Flexible (connections of 90 minutes or more)</label>
           </div>
         </fieldset>
         <fieldset className="sm:col-span-2">
@@ -160,21 +286,31 @@ export default function BudgetCheckForm() {
           <div className="flex flex-wrap gap-2">
             {HOLIDAY_TYPES.map(([k, l]) => (
               <button type="button" key={k} aria-pressed={f.holidayTypes.includes(k)} onClick={() => toggleType(k)}
-                className={`rounded-full border px-3 py-1 text-sm ${f.holidayTypes.includes(k) ? "border-sea bg-sea text-white" : "border-slate-300 bg-white text-slate-700 hover:border-sea"}`}>
+                className={`rounded-full border px-3 py-1 text-sm ${f.holidayTypes.includes(k) ? "border-brand bg-brand text-white" : "border-slate-300 bg-white text-slate-700 hover:border-brand"}`}>
                 {l}
               </button>
             ))}
           </div>
         </fieldset>
+        <fieldset className="sm:col-span-2">
+          <legend className="label">Also count inside my budget (optional)</legend>
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            {([["insurance", "Travel insurance"], ["dailySpend", "Meals & spending money"], ["seats", "Seat selection"]] as const).map(([k, l]) => (
+              <label key={k} className="flex items-center gap-2">
+                <input type="checkbox" checked={f.extras[k]} onChange={(e) => set("extras", { ...f.extras, [k]: e.target.checked })} />{l}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div className="sm:col-span-2">
-          <label className="label" htmlFor="budget">Hard budget ceiling (flights, stay, transfers, sights)</label>
+          <label className="label" htmlFor="budget">Hard budget ceiling for the whole trip</label>
           <div className="flex gap-2">
             <select aria-label="Currency" className="input w-28" value={f.currency} onChange={(e) => set("currency", e.target.value as Currency)}>
               <option value="EUR">EUR €</option><option value="ZAR">ZAR R</option>
             </select>
             <input id="budget" type="number" min={1} className="input" value={f.budget} onChange={(e) => set("budget", Number(e.target.value))} required />
           </div>
-          <p className="mt-1 text-xs text-slate-500">Meals and shopping sit outside the cap.</p>
+          <p className="mt-1 text-xs text-slate-500">Covers flights, hotels, travel between cities, local transport and sights{f.extras.dailySpend ? ", plus meals" : ". Meals and shopping sit outside the cap unless you tick them above"}.</p>
         </div>
         <div className="sm:col-span-2">
           <button className="btn w-full" disabled={busy}>{busy ? "Checking…" : "Check if my budget works (free)"}</button>
@@ -184,28 +320,37 @@ export default function BudgetCheckForm() {
 
       <div className="lg:col-span-2" aria-live="polite">
         {!res ? (
-          <div className="card bg-sand/60 text-sm text-slate-600">
+          <div className="card bg-brand-soft/60 text-sm text-slate-600">
             <p className="font-semibold text-ink">What you get in under 15 seconds</p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>A verdict: feasible, tight or unrealistic</li>
-              <li>A rough split across flights, lodging, transport and sights</li>
+              <li>A split across flights, hotels, travel between cities, transport and sights</li>
               <li>The lowest realistic total for this trip</li>
+              <li>Season and cheaper-date tips</li>
             </ul>
           </div>
         ) : (
           <div className="card">
             <div className={`rounded-lg border px-3 py-2 text-sm font-semibold ${VERDICT[res.verdict].cls}`}>{VERDICT[res.verdict].label}</div>
             <p className="mt-3 text-sm text-slate-700">{res.message}</p>
+            {several && <p className="mt-2 text-xs text-slate-600">Route: {stops.map((s) => `${cityName(s.code)} ${s.nights}n`).join(" → ")}</p>}
             {res.cheapestPossible > 0 && <dl className="mt-4 space-y-2 text-sm">
-              {([["Flights", res.split.flights], ["Lodging", res.split.lodging], ["Transport", res.split.transport], ["Sightseeing", res.split.sightseeing], ["FX & fee buffer", res.split.buffer]] as const).map(([k, v]) => (
+              {splitRows.map(([k, v]) => (
                 <div key={k}>
                   <div className="flex justify-between"><dt>{k}</dt><dd className="font-mono">{fmt(v, res.currency)}</dd></div>
-                  <div className="h-1.5 rounded bg-mist"><div className="h-1.5 rounded bg-sea" style={{ width: `${total ? (v / total) * 100 : 0}%` }} /></div>
+                  <div className="h-1.5 rounded bg-brand-mist"><div className="h-1.5 rounded bg-brand" style={{ width: `${total ? (v / total) * 100 : 0}%` }} /></div>
                 </div>
               ))}
               <div className="flex justify-between border-t pt-2 font-semibold"><dt>Estimated total</dt><dd className="font-mono">{fmt(total, res.currency)}</dd></div>
               <div className="flex justify-between text-slate-500"><dt>Lowest possible version</dt><dd className="font-mono">{fmt(res.cheapestPossible, res.currency)}</dd></div>
             </dl>}
+            {res.insights?.length ? (
+              <ul className="mt-4 space-y-2">
+                {res.insights.map((i) => (
+                  <li key={i.title} className="rounded-lg bg-brand-soft px-3 py-2 text-xs text-slate-700"><span className="font-semibold text-ink">{i.title}.</span> {i.text}</li>
+                ))}
+              </ul>
+            ) : null}
             <p className="mt-3 text-xs text-slate-500">Estimate only. Next, preview your Blueprint free before you decide to buy it ({fmt(fee, f.currency)}).</p>
             {res.cheapestPossible > 0 && (res.verdict !== "unrealistic" || res.cheapestPossible <= f.budget) ? (
               <button onClick={startBlueprint} className="btn mt-4 w-full" disabled={busy}>See my Blueprint preview (free)</button>

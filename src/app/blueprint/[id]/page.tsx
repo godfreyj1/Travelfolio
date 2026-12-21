@@ -11,7 +11,7 @@ export default async function BlueprintPage(props: PageProps<"/blueprint/[id]">)
   if (!["in_review", "published"].includes(order.status) && !(await isAdmin())) notFound();
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
-      <p className="text-xs font-semibold uppercase tracking-wide text-sea">Travelfolio Trip Blueprint</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand">Travelfolio Trip Blueprint</p>
       <h1 className="mb-6 text-3xl font-bold">Your trip, inside your budget</h1>
       <BlueprintView check={order.check} options={order.options} itinerary={order.itinerary} entry={order.entry} verifiedAt={order.pricesVerifiedAt} />
     </div>

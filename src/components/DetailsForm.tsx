@@ -96,12 +96,12 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
 
       <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
         <legend className="label">Choose your plan</legend>
-        <label className={`card cursor-pointer p-4 ${tier === "blueprint" ? "border-sea ring-2 ring-sea/20" : ""}`}>
+        <label className={`card cursor-pointer p-4 ${tier === "blueprint" ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <input type="radio" className="sr-only" checked={tier === "blueprint"} onChange={() => setTier("blueprint")} />
           <span className="font-semibold">Trip Blueprint · {fmt(blueprintFee, currency)}</span>
           <span className="mt-1 block text-xs text-slate-600">Verified plan with direct booking links within 24 hours.</span>
         </label>
-        <label className={`card cursor-pointer p-4 ${tier === "assisted" ? "border-sea ring-2 ring-sea/20" : ""}`}>
+        <label className={`card cursor-pointer p-4 ${tier === "assisted" ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <input type="radio" className="sr-only" checked={tier === "assisted"} onChange={() => setTier("assisted")} />
           <span className="font-semibold">Assisted Booking · {fmt(assistedFee, currency)}</span>
           <span className="mt-1 block text-xs text-slate-600">Blueprint plus a guided booking session on your own card.</span>

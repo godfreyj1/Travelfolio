@@ -1,7 +1,7 @@
 import { duffelFlights } from "./duffel";
 import { googleTransfers } from "./google-routes";
-import { mockActivities, mockFlights, mockHotels, mockTransfers } from "./mock";
-import type { ActivityProvider, FlightProvider, HotelProvider, TransferProvider } from "./types";
+import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from "./mock";
+import type { ActivityProvider, FlightProvider, HopProvider, HotelProvider, TransferProvider } from "./types";
 
 /**
  * Picks a live provider when its key is configured, otherwise the estimate.
@@ -36,6 +36,8 @@ export const transfers: TransferProvider = withFallback(googleTransfers, mockTra
 // Activities: GetYourGuide/Viator partner APIs need partner approval first.
 // Links carry GETYOURGUIDE_PARTNER_ID when set.
 export const activities: ActivityProvider = mockActivities;
+// Between-city trains/coaches: estimates plus a route-planner link until a rail API is connected.
+export const hops: HopProvider = mockHops;
 
 export function liveProviders() {
   return { flights: flights.name, hotels: hotels.name, transfers: transfers.name, activities: activities.name };

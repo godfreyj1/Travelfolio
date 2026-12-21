@@ -8,9 +8,9 @@
  * Duffel-Version header against the current Duffel docs when the key arrives.
  */
 import { convert } from "../currency";
-import type { Cabin, FlightOption, LegTimes } from "../types";
+import type { Cabin, FlightLeg, FlightOption, LegTimes } from "../types";
 import { flightSearchLink } from "./links";
-import type { FlightProvider, SearchContext } from "./types";
+import type { FlightProvider, SearchContext, Slice } from "./types";
 
 const API = "https://api.duffel.com";
 
@@ -94,26 +94,26 @@ function checkedBags(offer: DuffelOffer) {
 
 export const duffelFlights: FlightProvider = {
   name: "duffel",
-  async search(ctx, cabinOut, cabinBack) {
-    const { origin, destination, departDate } = ctx.check;
-    const link = flightSearchLink(origin, destination, departDate, ctx.returnDate, cabinOut, ctx.check.adults);
+  async search(ctx, slices) {
+    const link = flightSearchLink(slices.map((s) => ({ from: s.from, to: s.to, date: s.date })), slices[0].cabin, ctx.check.adults);
     const bagFee = convert(60, ctx.check.currency); // estimate; real fee is shown at airline checkout
+    const req = (list: Slice[]) => list.map((s) => ({ origin: s.from, destination: s.to, departure_date: s.date }));
+    const leg = (sl: { segments: DuffelSegment[] }, s: Slice, extra = ""): FlightLeg => ({
+      from: s.from, to: s.to, cabin: s.cabin, summary: `${describe(sl).text}${extra}`, times: times(sl),
+    });
 
-    if (cabinOut === cabinBack) {
-      const offers = await offerRequest(ctx, [
-        { origin, destination, departure_date: departDate },
-        { origin: destination, destination: origin, departure_date: ctx.returnDate },
-      ], cabinOut);
+    // One request when every leg is in the same cabin (Duffel takes one cabin per request).
+    if (slices.every((s) => s.cabin === slices[0].cabin)) {
+      const offers = await offerRequest(ctx, req(slices), slices[0].cabin);
       return offers
         .map((o): FlightOption | null => {
           const price = priceIn(o, ctx);
-          if (price === null || o.slices.length < 2) return null;
-          const out = describe(o.slices[0]);
-          const back = describe(o.slices[1]);
+          if (price === null || o.slices.length !== slices.length) return null;
+          const legs = o.slices.map((sl, i) => leg(sl, slices[i]));
           return {
-            id: o.id, carrier: o.owner.name, outbound: out.text, inbound: back.text,
-            outTimes: times(o.slices[0]), backTimes: times(o.slices[1]),
-            cabinOut, cabinBack, stops: Math.max(out.stops, back.stops),
+            id: o.id, carrier: o.owner.name, legs,
+            cabinOut: slices[0].cabin, cabinBack: slices[slices.length - 1].cabin,
+            stops: Math.max(...legs.map((l) => l.times.stops)),
             bagsIncluded: checkedBags(o), bagFeeEach: bagFee,
             refundable: Boolean(o.conditions?.refund_before_departure?.allowed),
             price, bookingUrl: link, source: "duffel",
@@ -124,26 +124,23 @@ export const duffelFlights: FlightProvider = {
         .slice(0, 8);
     }
 
-    // Split cabin: two one-way searches, pair the cheapest of each.
-    const [outs, backs] = await Promise.all([
-      offerRequest(ctx, [{ origin, destination, departure_date: departDate }], cabinOut),
-      offerRequest(ctx, [{ origin: destination, destination: origin, departure_date: ctx.returnDate }], cabinBack),
-    ]);
-    const cheapest = (list: DuffelOffer[]) =>
-      list.map((o) => ({ o, p: priceIn(o, ctx) })).filter((x) => x.p !== null).sort((a, b) => a.p! - b.p!).slice(0, 3);
+    // Mixed cabins: one-way searches per leg, combined as separate tickets.
+    const perLeg = await Promise.all(slices.map((s) => offerRequest(ctx, req([s]), s.cabin)));
+    const ranked = perLeg.map((list) =>
+      list.map((o) => ({ o, p: priceIn(o, ctx) })).filter((x) => x.p !== null).sort((a, b) => a.p! - b.p!).slice(0, 3));
+    if (ranked.some((r) => !r.length)) return [];
     const result: FlightOption[] = [];
-    for (const a of cheapest(outs)) for (const b of cheapest(backs)) {
-      const out = describe(a.o.slices[0]);
-      const back = describe(b.o.slices[0]);
+    for (let k = 0; k < 3; k++) {
+      const pick = ranked.map((r) => r[Math.min(k, r.length - 1)]);
+      const legs = pick.map((x, i) => leg(x.o.slices[0], slices[i], " (separate ticket)"));
       result.push({
-        id: `${a.o.id}+${b.o.id}`, carrier: `${a.o.owner.name} / ${b.o.owner.name}`,
-        outbound: `${out.text} (separate ticket)`, inbound: `${back.text} (separate ticket)`,
-        outTimes: times(a.o.slices[0]), backTimes: times(b.o.slices[0]),
-        cabinOut, cabinBack, stops: Math.max(out.stops, back.stops),
-        bagsIncluded: Math.min(checkedBags(a.o), checkedBags(b.o)), bagFeeEach: bagFee,
-        refundable: false, price: a.p! + b.p!, bookingUrl: link, source: "duffel",
+        id: pick.map((x) => x.o.id).join("+"), carrier: [...new Set(pick.map((x) => x.o.owner.name))].join(" / "), legs,
+        cabinOut: slices[0].cabin, cabinBack: slices[slices.length - 1].cabin,
+        stops: Math.max(...legs.map((l) => l.times.stops)),
+        bagsIncluded: Math.min(...pick.map((x) => checkedBags(x.o))), bagFeeEach: bagFee,
+        refundable: false, price: pick.reduce((a, x) => a + x.p!, 0), bookingUrl: link, source: "duffel",
       });
     }
-    return result.sort((x, y) => x.price - y.price);
+    return result;
   },
 };

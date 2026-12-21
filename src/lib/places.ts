@@ -17,6 +17,7 @@ export interface Place {
   transitPerDay: number; // EUR per person per day
   sights: Array<{ title: string; price: number; hours: number; leadTime?: string }>;
   beaches?: string; // nearest beach area, for beach holidays
+  airportCode?: string; // when the city has no airport of its own (e.g. Kyoto -> OSA)
 }
 
 export const PLACES: Place[] = [
@@ -60,6 +61,25 @@ export const PLACES: Place[] = [
     sights: [{ title: "Gardens by the Bay domes", price: 35, hours: 3 }, { title: "Night Safari", price: 40, hours: 3 }] },
   { code: "ZNZ", utc: 3, city: "Zanzibar", country: "TZ", lat: -6.22, lon: 39.22, hotel3Star: 70, touristTaxPerNight: 4, airportTransferPublic: 20, airportTransferPrivate: 40, transitPerDay: 8,
     sights: [{ title: "Stone Town walking tour", price: 20, hours: 3 }, { title: "Spice farm tour", price: 25, hours: 4 }, { title: "Mnemba snorkelling trip", price: 60, hours: 6 }] },
+  { code: "KYO", utc: 9, city: "Kyoto", country: "JP", lat: 35.01, lon: 135.77, airportCode: "OSA", hotel3Star: 110, touristTaxPerNight: 2, airportTransferPublic: 30, airportTransferPrivate: 150, transitPerDay: 8,
+    sights: [{ title: "Fushimi Inari shrine", price: 0, hours: 3 }, { title: "Kinkaku-ji (Golden Pavilion)", price: 3, hours: 1.5 }, { title: "Tea ceremony experience", price: 35, hours: 1.5, leadTime: "Book a few days ahead" }, { title: "Arashiyama bamboo grove & monkey park", price: 5, hours: 4 }] },
+  { code: "OSA", utc: 9, city: "Osaka", country: "JP", lat: 34.43, lon: 135.23, hotel3Star: 95, touristTaxPerNight: 2, airportTransferPublic: 22, airportTransferPrivate: 140, transitPerDay: 8,
+    sights: [{ title: "Osaka Castle", price: 4, hours: 2 }, { title: "Dotonbori street-food tour", price: 50, hours: 3 }, { title: "Universal Studios Japan", price: 60, hours: 8, leadTime: "Express passes sell out" }, { title: "Nara day trip (deer park)", price: 15, hours: 6 }] },
+  { code: "FLR", utc: 1, city: "Florence", country: "IT", lat: 43.81, lon: 11.2, hotel3Star: 130, touristTaxPerNight: 6, airportTransferPublic: 6, airportTransferPrivate: 60, transitPerDay: 5,
+    sights: [{ title: "Uffizi Gallery", price: 25, hours: 3, leadTime: "Book 1–2 weeks ahead" }, { title: "Accademia (David)", price: 16, hours: 1.5, leadTime: "Book ahead" }, { title: "Duomo climb", price: 30, hours: 2, leadTime: "Timed slots sell out" }, { title: "Chianti wine tour", price: 90, hours: 8 }] },
+  { code: "VCE", utc: 1, city: "Venice", country: "IT", lat: 45.5, lon: 12.35, hotel3Star: 160, touristTaxPerNight: 5, airportTransferPublic: 16, airportTransferPrivate: 120, transitPerDay: 15,
+    sights: [{ title: "Doge's Palace", price: 30, hours: 2 }, { title: "St Mark's Basilica", price: 6, hours: 1, leadTime: "Book to skip the queue" }, { title: "Murano & Burano boat trip", price: 25, hours: 5 }, { title: "Gondola ride", price: 90, hours: 0.5 }] },
+  { code: "MAD", utc: 1, city: "Madrid", country: "ES", lat: 40.49, lon: -3.57, hotel3Star: 110, touristTaxPerNight: 0, airportTransferPublic: 6, airportTransferPrivate: 50, transitPerDay: 6,
+    sights: [{ title: "Prado Museum", price: 15, hours: 3 }, { title: "Royal Palace", price: 14, hours: 2 }, { title: "Tapas walking tour", price: 60, hours: 3 }, { title: "Toledo day trip", price: 45, hours: 8 }] },
+  { code: "NCE", utc: 1, city: "Nice", country: "FR", lat: 43.66, lon: 7.21, hotel3Star: 130, touristTaxPerNight: 3, airportTransferPublic: 3, airportTransferPrivate: 50, transitPerDay: 5,
+    sights: [{ title: "Old Town & Castle Hill", price: 0, hours: 3 }, { title: "Monaco & Èze day trip", price: 60, hours: 8 }, { title: "Promenade beach club day", price: 30, hours: 5 }, { title: "Matisse Museum", price: 12, hours: 1.5 }] },
+  { code: "CNX", utc: 7, city: "Chiang Mai", country: "TH", lat: 18.77, lon: 98.96, hotel3Star: 40, touristTaxPerNight: 0, airportTransferPublic: 5, airportTransferPrivate: 15, transitPerDay: 4,
+    sights: [{ title: "Doi Suthep temple", price: 3, hours: 3 }, { title: "Ethical elephant sanctuary", price: 70, hours: 7, leadTime: "Book a week ahead" }, { title: "Thai cooking class", price: 30, hours: 4 }, { title: "Night bazaar food walk", price: 0, hours: 2 }] },
+  { code: "DUR", utc: 2, city: "Durban", country: "ZA", lat: -29.61, lon: 31.12, hotel3Star: 65, touristTaxPerNight: 0, airportTransferPublic: 8, airportTransferPrivate: 35, transitPerDay: 10,
+    sights: [{ title: "uShaka Marine World", price: 15, hours: 4 }, { title: "Golden Mile beach", price: 0, hours: 3 }, { title: "Hluhluwe-iMfolozi safari day", price: 120, hours: 11 }, { title: "Valley of a Thousand Hills tour", price: 50, hours: 6 }] },
+  { code: "FAO", utc: 0, city: "Algarve (Faro)", country: "PT", lat: 37.01, lon: -7.97, hotel3Star: 90, touristTaxPerNight: 2, airportTransferPublic: 4, airportTransferPrivate: 40, transitPerDay: 8,
+    sights: [{ title: "Benagil sea caves boat trip", price: 30, hours: 2, leadTime: "Summer slots sell out" }, { title: "Ria Formosa island hopping", price: 30, hours: 4 }, { title: "Beach day at Praia da Marinha", price: 0, hours: 5 }] },
+
 ];
 
 /** Rough holiday-type tags from an activity title, used to rank activities. */
@@ -78,6 +98,103 @@ export function sightTags(title: string): string[] {
   ];
   for (const [tag, re] of rules) if (re.test(t)) tags.push(tag);
   return tags;
+}
+
+/** Country facts shown in the traveller watch-outs. Check before travel; these change. */
+export interface CountryInfo {
+  code: string;
+  name: string;
+  currency: string;
+  plugs: string;
+  tipping: string;
+  note?: string;
+}
+
+export const COUNTRIES: CountryInfo[] = [
+  { code: "PT", name: "Portugal", currency: "Euro (EUR)", plugs: "Type F", tipping: "Optional; round up or 5–10% in restaurants" },
+  { code: "ZA", name: "South Africa", currency: "Rand (ZAR)", plugs: "Types M and N (some C)", tipping: "10–15% in restaurants; tip car guards and fuel attendants" },
+  { code: "GB", name: "United Kingdom", currency: "Pound (GBP)", plugs: "Type G", tipping: "10–12.5% if service isn't already added" },
+  { code: "FR", name: "France", currency: "Euro (EUR)", plugs: "Type E", tipping: "Service included; round up for good service" },
+  { code: "ES", name: "Spain", currency: "Euro (EUR)", plugs: "Type F", tipping: "Optional; 5–10% for good service" },
+  { code: "IT", name: "Italy", currency: "Euro (EUR)", plugs: "Types F and L", tipping: "Often a cover charge (coperto); tipping optional", note: "City tourist tax is paid in cash at many hotels." },
+  { code: "NL", name: "Netherlands", currency: "Euro (EUR)", plugs: "Type F", tipping: "Optional; round up or 5–10%" },
+  { code: "TR", name: "Türkiye", currency: "Lira (TRY)", plugs: "Type F", tipping: "5–10% in restaurants", note: "Prices change quickly with the exchange rate." },
+  { code: "AE", name: "United Arab Emirates", currency: "Dirham (AED)", plugs: "Type G", tipping: "10% if service isn't included", note: "Dress modestly in public places and during Ramadan." },
+  { code: "JP", name: "Japan", currency: "Yen (JPY)", plugs: "Types A and B (100V)", tipping: "Not expected; can cause confusion", note: "Cash is still common; get an IC transit card on arrival." },
+  { code: "TH", name: "Thailand", currency: "Baht (THB)", plugs: "Types A, B, C and O", tipping: "Small tips appreciated; 10% in nicer restaurants", note: "Cover shoulders and knees at temples." },
+  { code: "MU", name: "Mauritius", currency: "Rupee (MUR)", plugs: "Types C and G", tipping: "Optional; 5–10%" },
+  { code: "BR", name: "Brazil", currency: "Real (BRL)", plugs: "Types C and N", tipping: "10% service usually added to the bill" },
+  { code: "US", name: "United States", currency: "Dollar (USD)", plugs: "Types A and B (120V)", tipping: "18–20% in restaurants is expected", note: "Prices are shown before sales tax." },
+  { code: "SG", name: "Singapore", currency: "Dollar (SGD)", plugs: "Type G", tipping: "Not expected; service charge usually added" },
+  { code: "TZ", name: "Tanzania (Zanzibar)", currency: "Shilling (TZS); USD widely used", plugs: "Types D and G", tipping: "About 10%; tip guides and drivers" },
+];
+
+export function countryInfo(code: string) {
+  return COUNTRIES.find((c) => c.code === code);
+}
+
+/**
+ * Peak and low months by country (1 = January). Rough guide used to adjust
+ * estimates and give a "best value" tip; replace with real fare history.
+ */
+const SEASONS: Record<string, { peak: number[]; low: number[] }> = {
+  PT: { peak: [6, 7, 8], low: [1, 2, 11] }, ES: { peak: [6, 7, 8], low: [1, 2, 11] }, FR: { peak: [6, 7, 8], low: [1, 2, 11] },
+  IT: { peak: [6, 7, 8], low: [1, 2, 11] }, NL: { peak: [4, 7, 8], low: [1, 2, 11] }, GB: { peak: [7, 8, 12], low: [1, 2, 3] },
+  TR: { peak: [6, 7, 8], low: [1, 2, 12] }, AE: { peak: [12, 1, 2], low: [6, 7, 8] }, JP: { peak: [3, 4, 10, 11], low: [1, 2, 6] },
+  TH: { peak: [12, 1, 2], low: [6, 9, 10] }, MU: { peak: [10, 11, 12], low: [5, 6, 7] }, BR: { peak: [12, 1, 2], low: [5, 6, 8] },
+  US: { peak: [6, 7, 12], low: [1, 2, 11] }, SG: { peak: [6, 7, 12], low: [2, 3, 9] }, TZ: { peak: [7, 8, 12], low: [4, 5, 11] },
+  ZA: { peak: [12, 1, 4], low: [5, 6, 8] },
+};
+
+export type Season = "peak" | "shoulder" | "low";
+
+export function seasonOf(country: string, isoDate: string): Season {
+  const m = Number(isoDate.slice(5, 7));
+  const s = SEASONS[country];
+  if (!s) return "shoulder";
+  return s.peak.includes(m) ? "peak" : s.low.includes(m) ? "low" : "shoulder";
+}
+
+export const SEASON_FACTOR: Record<Season, { hotel: number; flight: number }> = {
+  peak: { hotel: 1.25, flight: 1.15 }, shoulder: { hotel: 1, flight: 1 }, low: { hotel: 0.85, flight: 0.9 },
+};
+
+export function lowMonths(country: string): number[] {
+  return SEASONS[country]?.low ?? [];
+}
+
+/** Meals and incidentals, EUR per person per day, mid-range. */
+export function dailySpendEur(p: Place): number {
+  return Math.round(p.hotel3Star * 0.45 + 12);
+}
+
+/** Cities we can suggest for a country, in a sensible visiting order. */
+const COUNTRY_ROUTES: Record<string, string[]> = {
+  JP: ["TYO", "KYO", "OSA"], IT: ["ROM", "FLR", "VCE"], ES: ["MAD", "BCN"], FR: ["PAR", "NCE"],
+  TH: ["BKK", "CNX", "HKT"], PT: ["LIS", "OPO", "FAO"], ZA: ["JNB", "DUR", "CPT"], BR: ["RIO", "SAO"],
+};
+/** Countries offered as "whole country" trips. */
+export const COUNTRY_TRIPS = Object.keys(COUNTRY_ROUTES);
+
+export function citiesIn(country: string): Place[] {
+  const codes = COUNTRY_ROUTES[country] ?? PLACES.filter((p) => p.country === country).map((p) => p.code);
+  return codes.map((c) => PLACES.find((p) => p.code === c)!).filter(Boolean);
+}
+
+/** Splits the nights across a country's main cities, longest stay first. */
+export function suggestStops(country: string, days: number): Array<{ code: string; nights: number }> {
+  const nights = Math.max(1, days - 1);
+  const cities = citiesIn(country).slice(0, nights >= 9 ? 3 : nights >= 5 ? 2 : 1);
+  if (!cities.length) return [];
+  const weights = cities.map((_, i) => (i === 0 ? 1.4 : 1));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const split = weights.map((w) => Math.max(2, Math.floor((nights * w) / total)));
+  let diff = nights - split.reduce((a, b) => a + b, 0);
+  for (let i = 0; diff !== 0 && i < 50; i++) {
+    const k = i % split.length;
+    if (diff > 0) { split[k]++; diff--; } else if (split[k] > 2) { split[k]--; diff++; }
+  }
+  return cities.map((c, i) => ({ code: c.code, nights: split[i] }));
 }
 
 export function findPlace(code: string): Place | undefined {

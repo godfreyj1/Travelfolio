@@ -1,11 +1,11 @@
 import { budgetCheck } from "@/lib/solver";
-import { BudgetCheckSchema } from "@/lib/validate";
+import { parseCheck } from "@/lib/validate";
 
 export async function POST(req: Request) {
-  const parsed = BudgetCheckSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
+  const r = parseCheck(await req.json().catch(() => null));
+  if ("error" in r) return Response.json({ error: r.error }, { status: 400 });
   try {
-    return Response.json(await budgetCheck(parsed.data));
+    return Response.json(await budgetCheck(r.check));
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 422 });
   }
