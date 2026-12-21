@@ -51,7 +51,7 @@ The repo is private. On GitHub, open the repo → Settings → Deploy keys → A
 ```bash
 sudo -u travelfolio ssh-keygen -t ed25519 -N "" -f /opt/travelfolio/.ssh/id_ed25519
 sudo cat /opt/travelfolio/.ssh/id_ed25519.pub   # paste this into GitHub as the deploy key
-sudo -u travelfolio git clone git@github.com:godfreyj1/travelfolio.git /opt/travelfolio/app
+sudo -u travelfolio git clone git@github.com:godfreyj1/Travelfolio.git /opt/travelfolio/app
 ```
 
 ### 5. Add your keys

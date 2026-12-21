@@ -10,7 +10,7 @@ This runs Travelfolio on your machine with your **Paystack test** secret key and
 In a terminal:
 
 ```bash
-git clone https://github.com/godfreyj1/travelfolio.git
+git clone https://github.com/godfreyj1/Travelfolio.git
 cd travelfolio
 npm install
 ```
