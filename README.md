@@ -53,6 +53,9 @@ Without payment keys, checkout uses a fake payment in development. On a producti
 
 ## Deploy
 
+On Xneelo: see [docs/DEPLOY-XNEELO.md](docs/DEPLOY-XNEELO.md). To test Paystack locally: [docs/TEST-PAYSTACK-LOCALLY.md](docs/TEST-PAYSTACK-LOCALLY.md).
+
+
 Orders are stored in a JSON file (`DATA_DIR`), so deploy to a host with a persistent disk (a small VPS, Render or Railway with a volume). On serverless hosts such as Vercel the file is not kept: move `src/lib/store.ts` to Postgres first.
 
 ## Known gaps before launch
