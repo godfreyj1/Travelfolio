@@ -7,7 +7,8 @@ export default async function BlueprintPage(props: PageProps<"/blueprint/[id]">)
   const { id } = await props.params;
   const order = await getOrder(id);
   if (!order || !order.options) notFound();
-  if (order.status !== "published" && !(await isAdmin())) notFound();
+  // Visible to the traveller once paid and drafted; to researchers always.
+  if (!["in_review", "published"].includes(order.status) && !(await isAdmin())) notFound();
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
       <p className="text-xs font-semibold uppercase tracking-wide text-sea">Travelfolio Trip Blueprint</p>

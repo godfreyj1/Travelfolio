@@ -4,15 +4,18 @@
  * three columns of the Trip Blueprint (Balanced, Option A, Option B).
  */
 import { bufferRate } from "./currency";
+import { sightTags } from "./places";
 import * as live from "./providers";
 import { mockActivities, mockFlights, mockHotels, mockTransfers } from "./providers/mock";
 import type { SearchContext } from "./providers/types";
 import type {
-  ActivityOption, BlueprintDetails, BudgetCheckInput, BudgetCheckResult, Cabin,
+  ActivityOption, BlueprintDetails, HolidayType, BudgetCheckInput, BudgetCheckResult, Cabin,
   FlightOption, HotelOption, PlanLine, PlanOption, TransferOption,
 } from "./types";
 
 export const CABINS: Cabin[] = ["economy", "premium_economy", "business", "first"];
+export const MIN_CONNECTION_MINUTES = 90;
+
 export const CABIN_LABEL: Record<Cabin, string> = {
   economy: "Economy", premium_economy: "Premium Economy", business: "Business", first: "First",
 };
@@ -31,7 +34,7 @@ export function contextFor(check: BudgetCheckInput, details?: BlueprintDetails):
     check,
     nights,
     returnDate: addDays(check.departDate, nights),
-    maxStops: details?.maxStops,
+    maxStops: check.routing === "direct" ? 0 : (details?.maxStops ?? 2),
     bags: details?.bags,
   };
 }
@@ -90,7 +93,7 @@ function toPlan(c: Combo, p: Profile, ctx: SearchContext): PlanOption {
     { category: "flights", label: `Flights + ${bags} checked bag${bags === 1 ? "" : "s"}`, amount: c.flightCost,
       detail: `${cabinTxt} · ${c.flight.outbound} · ${c.flight.carrier}`, url: c.flight.bookingUrl },
     { category: "lodging", label: `Lodging (${c.hotel.nights} nights, taxes incl.)`, amount: c.lodging,
-      detail: `${c.hotel.name} · ${c.hotel.area} · ${c.hotel.nightly + c.hotel.taxesPerNight}/night`, url: c.hotel.bookingUrl },
+      detail: `${c.hotel.name} · ${c.hotel.proximity} · ${c.hotel.nightly + c.hotel.taxesPerNight}/night`, url: c.hotel.bookingUrl },
     { category: "transport", label: "Airport & city transport", amount: c.transfer.price, detail: c.transfer.label, url: c.transfer.bookingUrl },
     { category: "sightseeing", label: "Sightseeing & timed tickets", amount: c.acts.reduce((s, a) => s + a.price, 0),
       detail: c.acts.length ? c.acts.map((a) => a.title).join(", ") : "Free walks, parks and markets" },
@@ -105,8 +108,9 @@ function toPlan(c: Combo, p: Profile, ctx: SearchContext): PlanOption {
 
 export interface SolveResult {
   options: PlanOption[];
-  cheapest: PlanOption;
+  cheapest: PlanOption | null;
   fits: boolean;
+  noFlights?: boolean;
 }
 
 export async function solve(check: BudgetCheckInput, details?: BlueprintDetails, mode: "quick" | "full" = "full", estimateOnly = false): Promise<SolveResult> {
@@ -122,8 +126,8 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
     pairs.push([shift(reqOut, -1), reqBack], [shift(reqOut, 1), reqBack], [shift(reqOut, -1), shift(reqBack, -1)]);
   }
   const uniquePairs = [...new Map(pairs.map((p) => [p.join("/"), p])).values()];
-  const minStars = details?.minStars ?? 3;
-  const starsList = mode === "full" ? [2, 3, 4, 5] : [2, 3];
+  const minStars = check.hotelStars ?? 3;
+  const starsList = mode === "full" ? [2, 3, 4, 5] : [...new Set([Math.max(2, minStars - 1), minStars])];
 
   const [flightLists, hotelLists, transferList, actList] = await Promise.all([
     Promise.all(uniquePairs.map(([o, b]) => flights.search(ctx, o, b))),
@@ -131,20 +135,27 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
     transfers.search(ctx),
     activities.search(ctx),
   ]);
-  const allFlights = flightLists.flat();
+  // Connections must be at least 90 minutes (or the traveller's longer minimum).
+  const minConn = Math.max(MIN_CONNECTION_MINUTES, (details?.minLayoverHours ?? 0) * 60);
+  const connOk = (t: { minConnectionMinutes?: number }) => t.minConnectionMinutes === undefined || t.minConnectionMinutes >= minConn;
+  const allFlights = flightLists.flat().filter((f) => connOk(f.outTimes) && connOk(f.backTimes));
   const allHotels = hotelLists.flat();
-  let allTransfers = transferList;
-  if (details?.ground?.length && !details.ground.includes("public")) {
-    allTransfers = transferList.filter((t) => t.id !== "mock-public") .concat([]);
-    if (!allTransfers.length) allTransfers = transferList;
-  }
-  const actsSorted = [...actList].sort((a, b) => a.price - b.price);
+  const ground = details?.ground ?? ["public"];
+  let allTransfers = transferList.filter((t) => t.id !== "mock-self");
+  if (ground.includes("self")) allTransfers = transferList.filter((t) => t.id === "mock-self");
+  else if (!ground.includes("public")) allTransfers = allTransfers.filter((t) => t.id !== "mock-public");
+  if (!allTransfers.length) allTransfers = transferList;
+  // Activities matching the holiday type first, then cheapest.
+  const types = check.holidayTypes ?? [];
+  const fit = (a: ActivityOption) => sightTags(a.title).filter((t) => types.includes(t as HolidayType)).length;
+  const actsSorted = [...actList].sort((a, b) => fit(b) - fit(a) || a.price - b.price);
 
   const pw = { cabin: { cabin: 3, hotel: 1, sights: 1 }, hotel: { cabin: 1, hotel: 3, sights: 1 }, sightseeing: { cabin: 1, hotel: 1, sights: 3 } }[details?.priority ?? "cabin"];
   const combos: Combo[] = [];
   for (const f of allFlights) for (const h of allHotels) for (const t of allTransfers) {
     for (let n = 0; n <= Math.min(4, actsSorted.length); n++) combos.push(cost(ctx, f, h, t, actsSorted.slice(0, n)));
   }
+  if (!combos.length) return { options: [], cheapest: null, fits: false, noFlights: true };
   const cheapestCombo = combos.reduce((a, b) => (b.total < a.total ? b : a));
   const fits = combos.filter((c) => c.total <= check.budget);
   const cabinSum = (c: Combo) => rank(c.flight.cabinOut) + rank(c.flight.cabinBack);
@@ -154,7 +165,7 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
 
   // Balanced: requested cabin, lodging floor respected, weights from the traveller's priority slider.
   const pBal: Profile = { key: "balanced", title: "Recommended plan (balanced)", w: pw, minStars, maxActs: 4, allowCabins: isRequested };
-  const bal = best(fits.filter((c) => isRequested(c.flight) && c.hotel.stars >= minStars), pBal);
+  const bal = best(fits.filter((c) => isRequested(c.flight) && c.hotel.stars === minStars), pBal);
 
   if (bal) {
     options.push(toPlan(bal, pBal, ctx));
@@ -162,15 +173,16 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
     // Option A: upgrade the flight and pay for it with the stay. If no upgrade
     // fits, keep the cabin and show the cheaper-stay version with more spare budget.
     const pA: Profile = { key: "option_a", title: "Option A: upgrade flight, trim stay", w: { cabin: 4, hotel: 0.3, sights: 0.3 }, minStars: 2, maxActs: 2, allowCabins: () => true };
-    const upgraded = fits.filter((c) => cabinSum(c) > cabinSum(bal) && rank(c.flight.cabinBack) >= rank(reqBack) && rank(c.flight.cabinOut) >= rank(reqOut));
+    const aFloor = Math.max(2, minStars - 1);
+    const upgraded = fits.filter((c) => c.hotel.stars >= aFloor && c.hotel.stars <= minStars && cabinSum(c) > cabinSum(bal) && rank(c.flight.cabinBack) >= rank(reqBack) && rank(c.flight.cabinOut) >= rank(reqOut));
     const a = upgraded.length
       ? best(upgraded, pA)
-      : best(fits.filter((c) => isRequested(c.flight) && c.lodging < bal.lodging), { ...pA, title: "Option A: same cabin, cheaper stay", w: { cabin: 1, hotel: 0, sights: 1 } });
+      : best(fits.filter((c) => isRequested(c.flight) && c.hotel.stars >= aFloor && c.hotel.stars <= minStars && c.lodging < bal.lodging), { ...pA, title: "Option A: same cabin, cheaper stay", w: { cabin: 1, hotel: 0, sights: 1 } });
     if (a) options.push(toPlan(a, { ...pA, title: !upgraded.length ? "Option A: same cabin, cheaper stay" : a.lodging < bal.lodging ? pA.title : "Option A: upgrade flight" }, ctx));
 
     // Option B: a better stay than the balanced plan, allowing economy-style savings on one leg.
     const pB: Profile = { key: "option_b", title: "Option B: better stay", w: { cabin: 0.5, hotel: 4, sights: 1 }, minStars: 2, maxActs: 4, allowCabins: () => true };
-    const better = fits.filter((c) =>
+    const better = fits.filter((c) => c.hotel.stars <= Math.min(5, minStars + 1) &&
       (c.hotel.stars > bal.hotel.stars || (c.hotel.stars === bal.hotel.stars && c.hotel.nightly > bal.hotel.nightly)) &&
       rank(c.flight.cabinBack) >= rank(reqBack) && rank(c.flight.cabinOut) >= rank(reqOut) - 1 && cabinSum(c) <= cabinSum(bal));
     const b = best(better, pB);
@@ -183,8 +195,19 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
 /** Step 1: free budget check. */
 export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckResult> {
   const r = await solve(check, undefined, "quick");
+  if (!r.cheapest) {
+    return {
+      verdict: "unrealistic",
+      message: check.routing === "direct"
+        ? "We couldn't find direct flights on this route. Choose \"flexible routing\" to include connections of 90 minutes or more."
+        : "We couldn't find flights that meet the connection rules on this route.",
+      split: { flights: 0, lodging: 0, transport: 0, sightseeing: 0, buffer: 0 },
+      cheapestPossible: 0, currency: check.currency, usingLiveData: false,
+    };
+  }
+  const cheapestPlan = r.cheapest;
   const best = r.options.find((o) => o.key === "balanced");
-  const ref = best ?? r.cheapest;
+  const ref = best ?? cheapestPlan;
   const get = (c: PlanLine["category"]) => ref.lines.find((l) => l.category === c)?.amount ?? 0;
   const split = { flights: get("flights"), lodging: get("lodging"), transport: get("transport"), sightseeing: get("sightseeing"), buffer: get("buffer") };
 
@@ -199,9 +222,9 @@ export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckR
     message = "It fits, but only just. A Blueprint will show you where to trade off to stay safely under.";
   } else {
     verdict = "unrealistic";
-    message = r.cheapest.total <= check.budget
+    message = cheapestPlan.total <= check.budget
       ? "Your cabin class doesn't fit this budget, but the trip does in a lower cabin. A Blueprint will show the closest trade-offs."
       : "Even the cheapest version of this trip is above your cap. Try more budget, fewer days, or another destination.";
   }
-  return { verdict, message, split, cheapestPossible: r.cheapest.total, currency: check.currency, usingLiveData: false };
+  return { verdict, message, split, cheapestPossible: cheapestPlan.total, currency: check.currency, usingLiveData: false };
 }

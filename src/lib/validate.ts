@@ -16,6 +16,10 @@ export const BudgetCheckSchema = z.object({
   rooms: z.coerce.number().int().min(1).max(5),
   budget: z.coerce.number().positive().max(10_000_000),
   currency: z.enum(["EUR", "ZAR"]),
+  hotelStars: z.coerce.number().int().min(2).max(5).default(3),
+  routing: z.enum(["direct", "flexible"]).default("flexible"),
+  holidayTypes: z.array(z.enum(["cultural", "beach", "city", "adventure", "nature", "food", "family", "relaxation"])).max(8).default([]),
+  reason: z.enum(["holiday", "honeymoon", "anniversary", "birthday", "family", "friends", "solo", "business_leisure", "event", "other"]).default("holiday"),
 });
 
 export const DetailsSchema = z.object({
@@ -27,9 +31,8 @@ export const DetailsSchema = z.object({
   fareFlex: z.enum(["nonrefundable", "changeable"]),
   maxStops: z.coerce.number().int().min(0).max(2).transform((n) => n as 0 | 1 | 2),
   minLayoverHours: z.coerce.number().min(1).max(6),
-  minStars: z.coerce.number().int().min(2).max(5),
   neighbourhood: z.enum(["central", "rail", "any"]),
-  ground: z.array(z.enum(["public", "private_transfer", "rental_car", "step_free"])).default(["public"]),
+  ground: z.array(z.enum(["public", "private_transfer", "rental_car", "step_free", "self"])).default(["public"]),
   priority: z.enum(["cabin", "hotel", "sightseeing"]),
   notes: z.string().max(2000).optional(),
 });

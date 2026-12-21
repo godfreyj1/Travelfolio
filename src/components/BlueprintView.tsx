@@ -2,6 +2,7 @@ import { fmt } from "@/lib/currency";
 import { CABIN_LABEL } from "@/lib/solver";
 import type { BudgetCheckInput, DayPlan, EntryNotes, PlanOption } from "@/lib/types";
 import { findPlace } from "@/lib/places";
+import { legSummary } from "@/lib/timefmt";
 
 const CATS: Array<[PlanOption["lines"][number]["category"], string]> = [
   ["flights", "Flights + bags"], ["lodging", "Lodging (taxes incl.)"], ["transport", "Airport & city transport"],
@@ -77,8 +78,10 @@ export default function BlueprintView({ check, options, itinerary, entry, verifi
           <div className="card">
             <h3 className="font-semibold">Flight &amp; baggage card</h3>
             <p className="mt-2 text-sm">{recommended.flight.carrier}</p>
-            <p className="text-sm text-slate-600">Out: {recommended.flight.outbound}</p>
-            <p className="text-sm text-slate-600">Back: {recommended.flight.inbound}</p>
+            <p className="text-sm text-slate-600">Out: {legSummary(recommended.flight.outTimes, true)}</p>
+            <p className="text-xs text-slate-500">{recommended.flight.outbound}</p>
+            <p className="mt-1 text-sm text-slate-600">Back: {legSummary(recommended.flight.backTimes, true)}</p>
+            <p className="text-xs text-slate-500">{recommended.flight.inbound}</p>
             <p className="mt-2 text-xs text-slate-600">
               Checked bags included: {recommended.flight.bagsIncluded} · extra bag ≈ {fmt(recommended.flight.bagFeeEach, c)} each way ·{" "}
               {recommended.flight.refundable ? "refundable" : "non-refundable, change fees apply"}
@@ -90,6 +93,7 @@ export default function BlueprintView({ check, options, itinerary, entry, verifi
             <p className="mt-2 text-sm">{recommended.transfer.label}</p>
             <p className="text-sm text-slate-600">Estimated airport to hotel: ~{recommended.transfer.minutes} minutes</p>
             <p className="text-sm text-slate-600">Stay: {recommended.hotel.name}, {recommended.hotel.area}</p>
+            <p className="text-sm text-slate-600">Location: {recommended.hotel.proximity}</p>
             {recommended.transfer.bookingUrl && (
               <a href={recommended.transfer.bookingUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-sea underline">Route on map</a>
             )}

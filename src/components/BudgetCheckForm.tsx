@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { BudgetCheckInput, BudgetCheckResult, Cabin, Currency } from "@/lib/types";
+import { HOLIDAY_TYPES, REASONS } from "@/lib/labels";
+import type { BudgetCheckInput, BudgetCheckResult, Cabin, Currency, HolidayType, TravelReason } from "@/lib/types";
 
 const CABINS: Array<[Cabin, string]> = [
   ["economy", "Economy"], ["premium_economy", "Premium Economy"], ["business", "Business"], ["first", "First"],
@@ -30,6 +31,7 @@ export default function BudgetCheckForm() {
   const [f, setF] = useState<BudgetCheckInput>({
     origin: "LIS", destination: "TYO", departDate: inDays(60), days: 8, flexDays: 0,
     cabin: "premium_economy", adults: 1, childAges: [], rooms: 1, budget: 3200, currency: "EUR",
+    hotelStars: 3, routing: "flexible", holidayTypes: [], reason: "holiday",
   });
   const [split, setSplit] = useState(false);
   const [kids, setKids] = useState("");
@@ -37,6 +39,8 @@ export default function BudgetCheckForm() {
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<BudgetCheckResult | null>(null);
 
+  const toggleType = (t: HolidayType) =>
+    setF((p) => ({ ...p, holidayTypes: p.holidayTypes.includes(t) ? p.holidayTypes.filter((x) => x !== t) : [...p.holidayTypes, t] }));
   const set = <K extends keyof BudgetCheckInput>(k: K, v: BudgetCheckInput[K]) => setF((p) => ({ ...p, [k]: v }));
 
   function onOrigin(code: string) {
@@ -132,6 +136,36 @@ export default function BudgetCheckForm() {
             <input id="rooms" type="number" min={1} max={5} className="input" value={f.rooms} onChange={(e) => set("rooms", Number(e.target.value))} />
           </div>
         </div>
+        <div>
+          <label className="label" htmlFor="stars">Hotel level</label>
+          <select id="stars" className="input" value={f.hotelStars} onChange={(e) => set("hotelStars", Number(e.target.value))}>
+            <option value={2}>2-star (budget)</option><option value={3}>3-star</option><option value={4}>4-star</option><option value={5}>5-star</option>
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="reason">Reason for travelling</label>
+          <select id="reason" className="input" value={f.reason} onChange={(e) => set("reason", e.target.value as TravelReason)}>
+            {REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </div>
+        <fieldset className="sm:col-span-2">
+          <legend className="label">Flights</legend>
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "direct"} onChange={() => set("routing", "direct")} />Direct flights only</label>
+            <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "flexible"} onChange={() => set("routing", "flexible")} />Flexible routing (connections of 90 minutes or more)</label>
+          </div>
+        </fieldset>
+        <fieldset className="sm:col-span-2">
+          <legend className="label">Type of holiday (pick any)</legend>
+          <div className="flex flex-wrap gap-2">
+            {HOLIDAY_TYPES.map(([k, l]) => (
+              <button type="button" key={k} aria-pressed={f.holidayTypes.includes(k)} onClick={() => toggleType(k)}
+                className={`rounded-full border px-3 py-1 text-sm ${f.holidayTypes.includes(k) ? "border-sea bg-sea text-white" : "border-slate-300 bg-white text-slate-700 hover:border-sea"}`}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <div className="sm:col-span-2">
           <label className="label" htmlFor="budget">Hard budget ceiling (flights, stay, transfers, sights)</label>
           <div className="flex gap-2">
@@ -150,7 +184,7 @@ export default function BudgetCheckForm() {
 
       <div className="lg:col-span-2" aria-live="polite">
         {!res ? (
-          <div className="card h-full bg-sand/60 text-sm text-slate-600">
+          <div className="card bg-sand/60 text-sm text-slate-600">
             <p className="font-semibold text-ink">What you get in under 15 seconds</p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>A verdict: feasible, tight or unrealistic</li>
@@ -162,7 +196,7 @@ export default function BudgetCheckForm() {
           <div className="card">
             <div className={`rounded-lg border px-3 py-2 text-sm font-semibold ${VERDICT[res.verdict].cls}`}>{VERDICT[res.verdict].label}</div>
             <p className="mt-3 text-sm text-slate-700">{res.message}</p>
-            <dl className="mt-4 space-y-2 text-sm">
+            {res.cheapestPossible > 0 && <dl className="mt-4 space-y-2 text-sm">
               {([["Flights", res.split.flights], ["Lodging", res.split.lodging], ["Transport", res.split.transport], ["Sightseeing", res.split.sightseeing], ["FX & fee buffer", res.split.buffer]] as const).map(([k, v]) => (
                 <div key={k}>
                   <div className="flex justify-between"><dt>{k}</dt><dd className="font-mono">{fmt(v, res.currency)}</dd></div>
@@ -171,10 +205,10 @@ export default function BudgetCheckForm() {
               ))}
               <div className="flex justify-between border-t pt-2 font-semibold"><dt>Estimated total</dt><dd className="font-mono">{fmt(total, res.currency)}</dd></div>
               <div className="flex justify-between text-slate-500"><dt>Lowest possible version</dt><dd className="font-mono">{fmt(res.cheapestPossible, res.currency)}</dd></div>
-            </dl>
-            <p className="mt-3 text-xs text-slate-500">Estimate only. Live fares are checked by a person in your Blueprint.</p>
-            {res.verdict !== "unrealistic" || res.cheapestPossible <= f.budget ? (
-              <button onClick={startBlueprint} className="btn mt-4 w-full" disabled={busy}>Get my verified Blueprint · {fmt(fee, f.currency)}</button>
+            </dl>}
+            <p className="mt-3 text-xs text-slate-500">Estimate only. Next, preview your Blueprint free before you decide to buy it ({fmt(fee, f.currency)}).</p>
+            {res.cheapestPossible > 0 && (res.verdict !== "unrealistic" || res.cheapestPossible <= f.budget) ? (
+              <button onClick={startBlueprint} className="btn mt-4 w-full" disabled={busy}>See my Blueprint preview (free)</button>
             ) : null}
           </div>
         )}

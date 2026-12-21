@@ -6,35 +6,44 @@ import type { BlueprintDetails, Currency } from "@/lib/types";
 const fmt = (n: number, c: Currency) =>
   new Intl.NumberFormat(c === "EUR" ? "en-IE" : "en-ZA", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
 
-export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number }) {
+export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number; direct: boolean }) {
   const [d, setD] = useState<BlueprintDetails>({
-    email: "", name: "", nationality: "", bags: 1, fareFlex: "nonrefundable", maxStops: 1, minLayoverHours: 2,
-    minStars: 3, neighbourhood: "rail", ground: ["public"], priority: "cabin", notes: "",
+    email: "", name: "", nationality: "", bags: 1, fareFlex: "nonrefundable", maxStops: direct ? 0 : 2, minLayoverHours: 1.5,
+    neighbourhood: "rail", ground: ["public"], priority: "cabin", notes: "",
   });
   const [tier, setTier] = useState<"blueprint" | "assisted">("blueprint");
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [demoOffer, setDemoOffer] = useState(false);
   const set = <K extends keyof BlueprintDetails>(k: K, v: BlueprintDetails[K]) => setD((p) => ({ ...p, [k]: v }));
-  const toggleGround = (g: BlueprintDetails["ground"][number]) =>
-    set("ground", d.ground.includes(g) ? d.ground.filter((x) => x !== g) : [...d.ground, g]);
+  // "I'll arrange it myself" excludes the other transport choices.
+  const toggleGround = (g: BlueprintDetails["ground"][number]) => {
+    if (g === "self") return set("ground", d.ground.includes("self") ? ["public"] : ["self"]);
+    const rest = d.ground.filter((x) => x !== "self");
+    set("ground", rest.includes(g) ? rest.filter((x) => x !== g) : [...rest, g]);
+  };
 
-  async function pay(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true); setErr(null);
+  async function checkout(demo: boolean) {
+    setBusy(true); setErr(null); setDemoOffer(false);
     const r = await fetch(`/api/orders/${orderId}/checkout`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tier, details: { ...d, secondNationality: d.secondNationality || undefined } }),
+      body: JSON.stringify({ tier, demo, details: { ...d, secondNationality: d.secondNationality || undefined } }),
     });
     const j = await r.json();
-    if (!r.ok) { setErr(j.error); setBusy(false); return; }
+    if (!r.ok) { setErr(j.error); setDemoOffer(Boolean(j.demoAvailable)); setBusy(false); return; }
     window.location.href = j.url;
+  }
+
+  function pay(e: React.FormEvent) {
+    e.preventDefault();
+    checkout(false);
   }
 
   return (
     <form onSubmit={pay} className="card grid gap-4 sm:grid-cols-2">
       <div><label className="label" htmlFor="name">Full name</label><input id="name" className="input" required value={d.name} onChange={(e) => set("name", e.target.value)} /></div>
-      <div><label className="label" htmlFor="email">Email (Blueprint is sent here)</label><input id="email" type="email" className="input" required value={d.email} onChange={(e) => set("email", e.target.value)} /></div>
+      <div><label className="label" htmlFor="email">Email (for your payment receipt)</label><input id="email" type="email" className="input" required value={d.email} onChange={(e) => set("email", e.target.value)} /></div>
       <div><label className="label" htmlFor="nat">Passport nationality</label><input id="nat" className="input" required placeholder="e.g. South Africa" value={d.nationality} onChange={(e) => set("nationality", e.target.value)} /></div>
       <div><label className="label" htmlFor="nat2">Second passport (optional)</label><input id="nat2" className="input" value={d.secondNationality ?? ""} onChange={(e) => set("secondNationality", e.target.value)} /></div>
       <div>
@@ -49,24 +58,18 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
           <option value="nonrefundable">Non-refundable is fine</option><option value="changeable">Must be changeable</option>
         </select>
       </div>
-      <div>
+      {!direct && <div>
         <label className="label" htmlFor="stops">Max stops</label>
         <select id="stops" className="input" value={d.maxStops} onChange={(e) => set("maxStops", Number(e.target.value) as 0 | 1 | 2)}>
-          <option value={0}>Nonstop only</option><option value={1}>Up to 1 stop</option><option value={2}>Up to 2 stops</option>
+          <option value={1}>Up to 1 stop</option><option value={2}>Up to 2 stops</option>
         </select>
-      </div>
-      <div>
-        <label className="label" htmlFor="lay">Minimum layover</label>
+      </div>}
+      {!direct && <div>
+        <label className="label" htmlFor="lay">Shortest connection</label>
         <select id="lay" className="input" value={d.minLayoverHours} onChange={(e) => set("minLayoverHours", Number(e.target.value))}>
-          <option value={2}>2 hours</option><option value={3}>3 hours or more</option>
+          <option value={1.5}>90 minutes (minimum)</option><option value={2}>2 hours</option><option value={3}>3 hours or more</option>
         </select>
-      </div>
-      <div>
-        <label className="label" htmlFor="stars">Lowest hotel star rating</label>
-        <select id="stars" className="input" value={d.minStars} onChange={(e) => set("minStars", Number(e.target.value))}>
-          {[2, 3, 4, 5].map((s) => <option key={s} value={s}>{s} stars</option>)}
-        </select>
-      </div>
+      </div>}
       <div>
         <label className="label" htmlFor="hood">Where to stay</label>
         <select id="hood" className="input" value={d.neighbourhood} onChange={(e) => set("neighbourhood", e.target.value as BlueprintDetails["neighbourhood"])}>
@@ -76,7 +79,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
       <fieldset className="sm:col-span-2">
         <legend className="label">Getting around</legend>
         <div className="flex flex-wrap gap-4 text-sm">
-          {([["public", "Public rail/metro OK"], ["private_transfer", "Private airport transfer"], ["rental_car", "Rental car"], ["step_free", "Step-free access needed"]] as const).map(([g, l]) => (
+          {([["public", "Public rail/metro OK"], ["private_transfer", "Private airport transfer"], ["rental_car", "Rental car"], ["step_free", "Step-free access needed"], ["self", "I'll arrange it myself, as needed"]] as const).map(([g, l]) => (
             <label key={g} className="flex items-center gap-2"><input type="checkbox" checked={d.ground.includes(g)} onChange={() => toggleGround(g)} />{l}</label>
           ))}
         </div>
@@ -107,11 +110,16 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
 
       <label className="flex items-start gap-2 text-xs text-slate-600 sm:col-span-2">
         <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5" />
-        I understand Travelfolio sells a planning service, not a travel package. I book and pay suppliers myself. I agree to the <a href="/terms" className="underline">terms and privacy notice</a>.
+        <span>I understand Travelfolio sells a planning service, not a travel package. I book and pay suppliers myself. I agree to the <a href="/terms" target="_blank" className="underline">terms and privacy notice</a>.</span>
       </label>
       <div className="sm:col-span-2">
         <button className="btn w-full" disabled={busy}>{busy ? "Redirecting to payment…" : `Pay ${fmt(tier === "assisted" ? assistedFee : blueprintFee, currency)} securely`}</button>
         {err && <p className="mt-2 text-sm text-rose-700">{err}</p>}
+        {demoOffer && (
+          <button type="button" className="btn-ghost mt-3 w-full" disabled={busy || !agree} onClick={() => checkout(true)}>
+            Continue with a demo payment instead (no money moves)
+          </button>
+        )}
       </div>
     </form>
   );

@@ -9,20 +9,25 @@ import type { Currency, Order } from "./types";
 
 export type Processor = "stripe" | "paystack" | "mock";
 
-export function processorFor(currency: Currency): Processor {
+export function processorFor(currency: Currency, demo = false): Processor {
+  if (demo || process.env.DEMO_PAYMENTS === "1") return "mock";
   if (currency === "ZAR" && process.env.PAYSTACK_SECRET_KEY) return "paystack";
   if (process.env.STRIPE_SECRET_KEY) return "stripe";
   return "mock";
 }
 
-/** Mock payments: on in development, or in production only with ALLOW_MOCK_PAYMENTS=1 (demo sites). */
-function mockAllowed() {
-  return process.env.NODE_ENV !== "production" || process.env.ALLOW_MOCK_PAYMENTS === "1";
+/**
+ * Demo payments (a pretend checkout page, no money moves): always available in
+ * development; on a production build only with ALLOW_MOCK_PAYMENTS=1 or
+ * DEMO_PAYMENTS=1 (demo sites).
+ */
+export function demoAllowed() {
+  return process.env.NODE_ENV !== "production" || process.env.ALLOW_MOCK_PAYMENTS === "1" || process.env.DEMO_PAYMENTS === "1";
 }
 
-export async function startCheckout(order: Order, baseUrl: string): Promise<{ url: string; ref: string; processor: Processor }> {
+export async function startCheckout(order: Order, baseUrl: string, demo = false): Promise<{ url: string; ref: string; processor: Processor }> {
   const fee = order.fee!;
-  const processor = processorFor(fee.currency);
+  const processor = processorFor(fee.currency, demo);
   const ret = `${baseUrl}/order/${order.id}/return`;
   const name = order.tier === "assisted" ? "Travelfolio Assisted Booking" : "Travelfolio Trip Blueprint";
 
@@ -68,14 +73,14 @@ export async function startCheckout(order: Order, baseUrl: string): Promise<{ ur
     return { url: json.data.authorization_url, ref: reference, processor };
   }
 
-  if (!mockAllowed()) throw new Error("No payment processor configured");
-  return { url: `${ret}?mock=1`, ref: `mock_${order.id}`, processor };
+  if (!demoAllowed()) throw new Error("No payment processor configured");
+  return { url: `${baseUrl}/order/${order.id}/demo-checkout`, ref: `demo_${order.id}`, processor };
 }
 
 /** Confirms payment server-side; never trust the redirect alone. */
 export async function verifyPayment(order: Order, params: URLSearchParams): Promise<boolean> {
   const fee = order.fee!;
-  const processor = processorFor(fee.currency);
+  const processor = processorFor(fee.currency, order.demoPayment);
   if (processor === "stripe") {
     const id = params.get("session_id");
     if (!id || id !== order.paymentRef) return false;
@@ -94,5 +99,5 @@ export async function verifyPayment(order: Order, params: URLSearchParams): Prom
     const json = await res.json();
     return res.ok && json.data?.status === "success" && json.data?.amount === Math.round(fee.amount * 100) && json.data?.currency === "ZAR";
   }
-  return params.get("mock") === "1" && mockAllowed();
+  return params.get("mock") === "1" && demoAllowed();
 }

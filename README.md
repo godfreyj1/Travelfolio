@@ -8,10 +8,11 @@ Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 
 | Page / route | What it does |
 | --- | --- |
-| `/` | Landing page and the **Free Budget Check** (six-field form, instant verdict: feasible / tight / unrealistic, category split) |
-| `/order/[id]` | Paid intake (passport, bags, stops, hotel floor, mobility, trade-off priority) and tier choice, then checkout |
+| `/` | Landing page and the **Free Budget Check**: route, dates, cabin, party, hotel level, direct-only or flexible routing (connections of 90+ minutes), holiday type, reason for travel and hard budget. Instant verdict: feasible / tight / unrealistic |
+| `/order/[id]` | **Free masked Blueprint preview** (three options with real totals, approximate flight times, stops, hotel star level and distance to the main sight; airline, hotel names and links hidden), then the paid details form and checkout. After payment the same page shows the **full Blueprint** with booking links and an "Email me a copy" option |
+| `/order/[id]/demo-checkout` | Pretend payment page for walking through the journey without a live processor |
 | `/order/[id]/return` | Confirms payment server-side, then drafts the Blueprint in the background |
-| `/blueprint/[id]` | The customer's Trip Blueprint: trade-off sheet (Balanced / Option A / Option B), flight and transfer cards, day-by-day plan, lead-time warnings, entry notes. Visible only once published |
+| `/blueprint/[id]` | Shareable full Blueprint page (after payment) |
 | `/admin` | Researcher QA queue (password: `ADMIN_PASSWORD`), flags orders older than 20 h |
 | `/admin/orders/[id]` | Edit every line, entry notes, re-run the engine, mark prices verified, publish |
 | `/sample` | Sample Blueprint (Lisbon to Tokyo, Premium Economy, €3,200) |
@@ -49,7 +50,7 @@ cp .env.example .env.local   # add any keys you have
 npm run dev                  # http://localhost:3000
 ```
 
-Without payment keys, checkout uses a fake payment in development. On a production build, set `ALLOW_MOCK_PAYMENTS=1` only for a demo site.
+In development, if the real payment can't start, the form offers **"Continue with a demo payment"**, which opens a pretend checkout page. On a production build, set `ALLOW_MOCK_PAYMENTS=1` only for a demo site.
 
 ## Deploy
 
@@ -61,6 +62,6 @@ Orders are stored in a JSON file (`DATA_DIR`), so deploy to a host with a persis
 ## Known gaps before launch
 
 - Live API adapters need testing with real keys.
-- No emails yet: the researcher sends the Blueprint link manually after publishing.
+- No email provider yet: "Email me a copy" is recorded and flagged in the researcher queue, and the researcher sends the link.
 - Payment webhooks not added (payment is confirmed on the return page only).
 - Terms and privacy text is a placeholder for legal review.

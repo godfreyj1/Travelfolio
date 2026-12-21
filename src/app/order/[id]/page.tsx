@@ -1,7 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import AutoRefresh from "@/components/AutoRefresh";
+import BlueprintView from "@/components/BlueprintView";
 import DetailsForm from "@/components/DetailsForm";
+import EmailCopyButton from "@/components/EmailCopyButton";
+import MaskedPreview from "@/components/MaskedPreview";
 import { fmt, planningFee } from "@/lib/currency";
+import { HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
 import { findPlace } from "@/lib/places";
 import { CABIN_LABEL } from "@/lib/solver";
 import { getOrder } from "@/lib/store";
@@ -13,37 +17,63 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
   if (!order) notFound();
   const c = order.check;
   const city = (x: string) => findPlace(x)?.city ?? x;
+  const blueprintFee = planningFee("blueprint", c.days, c.currency);
+  const types = (c.holidayTypes ?? []).map((t) => label(HOLIDAY_TYPES, t)).join(", ");
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-5 py-10">
       <p className="text-xs font-semibold uppercase tracking-wide text-sea">Trip Blueprint</p>
       <h1 className="text-3xl font-bold">{city(c.origin)} → {city(c.destination)}</h1>
       <p className="mt-1 mb-6 text-sm text-slate-600">
-        {c.days} days from {c.departDate} · {CABIN_LABEL[c.cabin]} · {c.adults} adult{c.adults > 1 ? "s" : ""} · cap {fmt(c.budget, c.currency)}
+        {c.days} days from {c.departDate} · {CABIN_LABEL[c.cabin]} · {c.routing === "direct" ? "direct flights only" : "flexible routing"} · {c.hotelStars}-star stay ·{" "}
+        {c.adults} adult{c.adults > 1 ? "s" : ""} · {label(REASONS, c.reason ?? "holiday")}{types ? ` · ${types}` : ""} · cap {fmt(c.budget, c.currency)}
       </p>
 
-      {order.status === "awaiting_payment" && (
-        <>
-          {sp.payment === "failed" && <p className="mb-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800">We couldn&apos;t confirm your payment. You have not been charged twice; please try again.</p>}
-          <h2 className="mb-3 text-lg font-semibold">A few more details so we price it accurately</h2>
-          <DetailsForm orderId={order.id} currency={c.currency} blueprintFee={planningFee("blueprint", c.days, c.currency)} assistedFee={planningFee("assisted", c.days, c.currency)} />
-        </>
+      {(order.status === "preview" || order.status === "awaiting_payment") && (
+        <div className="space-y-10">
+          {sp.payment === "failed" && <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800">We couldn&apos;t confirm your payment, and you have not been charged. Please try again.</p>}
+          <section>
+            <h2 className="mb-1 text-xl font-bold">Your Blueprint preview</h2>
+            <p className="mb-4 text-sm text-slate-600">Here&apos;s how your budget splits across three options. Buy the Blueprint to unlock the exact flights, hotels, day-by-day plan and booking links.</p>
+            <MaskedPreview check={c} options={order.options ?? []} />
+          </section>
+          <section className="mx-auto max-w-3xl">
+            <h2 className="mb-1 text-xl font-bold">Unlock the full Blueprint · {fmt(blueprintFee, c.currency)}</h2>
+            <p className="mb-4 text-sm text-slate-600">A few more details so we can price it exactly. Full refund if we can&apos;t make your numbers work.</p>
+            <DetailsForm orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={planningFee("assisted", c.days, c.currency)} direct={c.routing === "direct"} />
+          </section>
+        </div>
       )}
 
-      {(order.status === "paid" || order.status === "drafted" || order.status === "in_review") && (
-        <div className="card">
-          <h2 className="text-lg font-semibold">Payment received. Your Blueprint is being built.</h2>
-          <p className="mt-2 text-sm text-slate-700">
-            Our engine has started assembling your options. A travel researcher will now check live fares, baggage rules, transfer times and entry requirements. Your verified Blueprint will be emailed to {order.details?.email} within 24 hours.
-          </p>
+      {order.status === "paid" && (
+        <div className="card mx-auto max-w-3xl">
+          <AutoRefresh />
+          <h2 className="text-lg font-semibold">Payment received. Building your Blueprint…</h2>
+          <p className="mt-2 text-sm text-slate-700">This usually takes under a minute. This page updates by itself.</p>
           <p className="mt-3 text-xs text-slate-500">Reference: {order.id}</p>
         </div>
       )}
 
-      {order.status === "published" && (
-        <div className="card">
-          <h2 className="text-lg font-semibold">Your Blueprint is ready.</h2>
-          <Link href={`/blueprint/${order.id}`} className="btn mt-4">Open my Blueprint</Link>
+      {(order.status === "in_review" || order.status === "published") && (
+        <div className="space-y-6">
+          <div className={`card ${order.status === "published" ? "border-emerald-300 bg-emerald-50" : "border-amber-300 bg-amber-50"}`}>
+            {order.status === "published" ? (
+              <p className="text-sm font-semibold text-emerald-900">Verified by a Travelfolio researcher. Book each part below, under your own name.</p>
+            ) : (
+              <p className="text-sm text-amber-900">
+                <b>Your Blueprint is ready to view.</b> A travel researcher is now checking live fares, baggage rules, transfer times and entry rules, and will mark it verified within 24 hours. You can start booking now, or wait for the verified version.
+              </p>
+            )}
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <EmailCopyButton orderId={order.id} email={order.details?.email} already={Boolean(order.emailRequestedAt)} />
+              <span className="text-xs text-slate-600">Bookmark this page to come back any time. Reference: {order.id}</span>
+            </div>
+          </div>
+          {order.options && order.options.length > 0 ? (
+            <BlueprintView check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} verifiedAt={order.pricesVerifiedAt} />
+          ) : (
+            <div className="card text-sm">Our researcher is sourcing flights for this route by hand and will update this page within 24 hours.</div>
+          )}
         </div>
       )}
 
@@ -52,5 +82,5 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
   );
 }
 
-/** Reads per-request data (cookies, orders); render on demand. */
+/** Reads per-request data (orders); render on demand. */
 export const instant = false;

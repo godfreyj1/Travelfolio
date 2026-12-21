@@ -8,7 +8,7 @@
  * Duffel-Version header against the current Duffel docs when the key arrives.
  */
 import { convert } from "../currency";
-import type { Cabin, FlightOption } from "../types";
+import type { Cabin, FlightOption, LegTimes } from "../types";
 import { flightSearchLink } from "./links";
 import type { FlightProvider, SearchContext } from "./types";
 
@@ -17,7 +17,12 @@ const API = "https://api.duffel.com";
 // Rough EUR rates for non-EUR quotes; replace with a live FX feed.
 const TO_EUR: Record<string, number> = { EUR: 1, USD: 0.92, GBP: 1.17, ZAR: 0.05 };
 
-interface DuffelSegment { origin: { iata_code: string }; destination: { iata_code: string } }
+interface DuffelSegment {
+  origin: { iata_code: string };
+  destination: { iata_code: string };
+  departing_at: string; // local time at origin, e.g. "2027-04-12T07:40:00"
+  arriving_at: string; // local time at destination
+}
 interface DuffelOffer {
   id: string;
   total_amount: string;
@@ -63,6 +68,25 @@ function describe(slice: { segments: DuffelSegment[] }) {
   return { text: `${codes.join(" → ")}, ${stops === 0 ? "nonstop" : `${stops} stop${stops > 1 ? "s" : ""}`}`, stops };
 }
 
+const asUtc = (local: string) => Date.parse(`${local.slice(0, 19)}Z`);
+
+/** Times for one slice. Connection times compare two local times at the same airport. */
+function times(slice: { segments: DuffelSegment[] }): LegTimes {
+  const segs = slice.segments;
+  const first = segs[0];
+  const last = segs[segs.length - 1];
+  const conns = segs.slice(1).map((s, i) => Math.round((asUtc(s.departing_at) - asUtc(segs[i].arriving_at)) / 60000));
+  const dayOffset = Math.round((asUtc(last.arriving_at.slice(0, 10) + "T00:00:00") - asUtc(first.departing_at.slice(0, 10) + "T00:00:00")) / 86400000);
+  return {
+    date: first.departing_at.slice(0, 10),
+    depart: first.departing_at.slice(11, 16),
+    arrive: last.arriving_at.slice(11, 16),
+    arriveDayOffset: dayOffset,
+    stops: segs.length - 1,
+    minConnectionMinutes: conns.length ? Math.min(...conns) : undefined,
+  };
+}
+
 function checkedBags(offer: DuffelOffer) {
   const b = offer.passengers?.[0]?.baggages?.find((x) => x.type === "checked");
   return b?.quantity ?? 0;
@@ -88,6 +112,7 @@ export const duffelFlights: FlightProvider = {
           const back = describe(o.slices[1]);
           return {
             id: o.id, carrier: o.owner.name, outbound: out.text, inbound: back.text,
+            outTimes: times(o.slices[0]), backTimes: times(o.slices[1]),
             cabinOut, cabinBack, stops: Math.max(out.stops, back.stops),
             bagsIncluded: checkedBags(o), bagFeeEach: bagFee,
             refundable: Boolean(o.conditions?.refund_before_departure?.allowed),
@@ -113,6 +138,7 @@ export const duffelFlights: FlightProvider = {
       result.push({
         id: `${a.o.id}+${b.o.id}`, carrier: `${a.o.owner.name} / ${b.o.owner.name}`,
         outbound: `${out.text} (separate ticket)`, inbound: `${back.text} (separate ticket)`,
+        outTimes: times(a.o.slices[0]), backTimes: times(b.o.slices[0]),
         cabinOut, cabinBack, stops: Math.max(out.stops, back.stops),
         bagsIncluded: Math.min(checkedBags(a.o), checkedBags(b.o)), bagFeeEach: bagFee,
         refundable: false, price: a.p! + b.p!, bookingUrl: link, source: "duffel",

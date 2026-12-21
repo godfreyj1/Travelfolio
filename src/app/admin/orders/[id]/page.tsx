@@ -19,12 +19,16 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
         <p><b>Cabin:</b> {o.check.cabin}{o.check.returnCabin ? ` / ${o.check.returnCabin}` : ""}</p>
         <p><b>Party:</b> {o.check.adults} adults, children {o.check.childAges.join(", ") || "none"}, {o.check.rooms} room(s)</p>
         <p><b>Cap:</b> {fmt(o.check.budget, o.check.currency)}</p>
+        <p><b>Hotel level:</b> {o.check.hotelStars}★ · <b>Routing:</b> {o.check.routing}</p>
+        <p><b>Holiday:</b> {(o.check.holidayTypes ?? []).join(", ") || "not given"} · <b>Reason:</b> {o.check.reason}</p>
+        {o.demoPayment && <p className="font-semibold text-amber-700">Demo payment (no money received)</p>}
+        {o.emailRequestedAt && <p className="font-semibold text-sea md:col-span-3">Customer asked for an email copy on {new Date(o.emailRequestedAt).toUTCString()}. Send them: /order/{o.id}</p>}
         {d && <>
           <p><b>Traveller:</b> {d.name} ({d.email})</p>
           <p><b>Passport:</b> {d.nationality}{d.secondNationality ? ` + ${d.secondNationality}` : ""}</p>
           <p><b>Bags/fare:</b> {d.bags} bag(s), {d.fareFlex}</p>
           <p><b>Stops:</b> max {d.maxStops}, min layover {d.minLayoverHours}h</p>
-          <p><b>Stay:</b> ≥{d.minStars}★, {d.neighbourhood}</p>
+          <p><b>Stay:</b> {d.neighbourhood}</p>
           <p><b>Ground:</b> {d.ground.join(", ")}</p>
           <p><b>Protect:</b> {d.priority}</p>
           {d.notes && <p className="md:col-span-3"><b>Notes:</b> {d.notes}</p>}

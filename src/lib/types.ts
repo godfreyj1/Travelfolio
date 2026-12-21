@@ -1,6 +1,10 @@
 export type Currency = "EUR" | "ZAR";
 export type Cabin = "economy" | "premium_economy" | "business" | "first";
 export type TradeoffPriority = "cabin" | "hotel" | "sightseeing";
+export type HolidayType = "cultural" | "beach" | "city" | "adventure" | "nature" | "food" | "family" | "relaxation";
+export type TravelReason = "holiday" | "honeymoon" | "anniversary" | "birthday" | "family" | "friends" | "solo" | "business_leisure" | "event" | "other";
+export type Routing = "direct" | "flexible";
+export type GroundMode = "public" | "private_transfer" | "rental_car" | "step_free" | "self";
 
 /** Step 1 (free) fields from the business case intake schema. */
 export interface BudgetCheckInput {
@@ -16,6 +20,10 @@ export interface BudgetCheckInput {
   rooms: number;
   budget: number; // hard cap, in `currency`
   currency: Currency;
+  hotelStars: number; // required hotel level (2–5)
+  routing: Routing; // direct flights only, or flexible (connections ≥ 90 min)
+  holidayTypes: HolidayType[];
+  reason: TravelReason;
 }
 
 /** Step 2 (paid) fields. */
@@ -28,9 +36,8 @@ export interface BlueprintDetails {
   fareFlex: "nonrefundable" | "changeable";
   maxStops: 0 | 1 | 2;
   minLayoverHours: number;
-  minStars: number;
   neighbourhood: "central" | "rail" | "any";
-  ground: Array<"public" | "private_transfer" | "rental_car" | "step_free">;
+  ground: GroundMode[];
   priority: TradeoffPriority;
   notes?: string;
 }
@@ -45,6 +52,8 @@ export interface FlightOption {
   carrier: string;
   outbound: string; // human summary, e.g. "LIS→IST→HND, 1 stop, 2h40 layover"
   inbound: string;
+  outTimes: LegTimes;
+  backTimes: LegTimes;
   cabinOut: Cabin;
   cabinBack: Cabin;
   stops: number;
@@ -56,11 +65,21 @@ export interface FlightOption {
   source: string;
 }
 
+export interface LegTimes {
+  date: string; // YYYY-MM-DD departure date
+  depart: string; // local HH:MM
+  arrive: string; // local HH:MM
+  arriveDayOffset: number; // +1 if it lands the next day
+  stops: number;
+  minConnectionMinutes?: number; // shortest connection on this leg
+}
+
 export interface HotelOption {
   id: string;
   name: string;
   stars: number;
   area: string;
+  proximity: string; // e.g. "about 10 minutes' walk to Senso-ji"
   nightly: number; // per room
   taxesPerNight: number; // tourist tax etc. paid at property
   nights: number;
@@ -135,7 +154,7 @@ export interface EntryNotes {
   touristTax: string;
 }
 
-export type OrderStatus = "awaiting_payment" | "paid" | "drafted" | "in_review" | "published" | "refunded";
+export type OrderStatus = "preview" | "awaiting_payment" | "paid" | "drafted" | "in_review" | "published" | "refunded";
 export type Tier = "blueprint" | "assisted";
 
 export interface Order {
@@ -153,4 +172,7 @@ export interface Order {
   reviewerNotes?: string;
   pricesVerifiedAt?: string;
   publishedAt?: string;
+  demoPayment?: boolean;
+  emailRequestedAt?: string;
+  emailSentAt?: string;
 }

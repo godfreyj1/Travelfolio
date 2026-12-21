@@ -16,7 +16,7 @@ function hoursSince(iso: string) {
 
 export default async function AdminHome() {
   if (!(await isAdmin())) redirect("/admin/login");
-  const orders = (await listOrders()).filter((o) => o.status !== "awaiting_payment");
+  const orders = (await listOrders()).filter((o) => o.status !== "awaiting_payment" && o.status !== "preview");
   const p = liveProviders();
   const ageH = (iso: string) => hoursSince(iso);
   return (
@@ -35,7 +35,7 @@ export default async function AdminHome() {
                 <td className="p-3">{o.tier}</td>
                 <td className="p-3">{o.fee ? fmt(o.fee.amount, o.fee.currency) : "-"}</td>
                 <td className={`p-3 ${ageH(o.createdAt) >= 20 && o.status !== "published" ? "font-bold text-rose-700" : ""}`}>{ageH(o.createdAt)}h</td>
-                <td className="p-3"><span className={`rounded px-2 py-0.5 text-xs ${BADGE[o.status]}`}>{o.status}</span></td>
+                <td className="p-3"><span className={`rounded px-2 py-0.5 text-xs ${BADGE[o.status]}`}>{o.status}</span>{o.demoPayment && <span className="ml-1 text-xs text-amber-700">demo</span>}{o.emailRequestedAt && !o.emailSentAt && <span className="ml-1 text-xs text-sea">email requested</span>}</td>
               </tr>
             ))}
           </tbody>
