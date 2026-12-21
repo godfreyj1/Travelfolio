@@ -118,8 +118,18 @@ export default function BudgetCheckForm() {
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <form onSubmit={check} className="card grid gap-4 sm:grid-cols-2 lg:col-span-3">
+        <div className="rounded-xl bg-brand-soft p-4 sm:col-span-2">
+          <label className="label text-brand-dark" htmlFor="budget">1. Your hard budget for the whole trip</label>
+          <div className="flex gap-2">
+            <select aria-label="Currency" className="input max-w-32 flex-none" value={f.currency} onChange={(e) => set("currency", e.target.value as Currency)}>
+              <option value="EUR">EUR €</option><option value="ZAR">ZAR R</option>
+            </select>
+            <input id="budget" type="number" min={1} className="input text-lg font-semibold" value={f.budget} onChange={(e) => set("budget", Number(e.target.value))} required />
+          </div>
+          <p className="mt-1 text-xs text-slate-500">Covers flights, hotels, travel between cities, local transport and sights{f.extras.dailySpend ? ", plus meals" : ". Meals and shopping sit outside the cap unless you tick them below"}.</p>
+        </div>
         <fieldset className="sm:col-span-2">
-          <legend className="label">Where to?</legend>
+          <legend className="label">2. Where to?</legend>
           <div role="tablist" className="grid grid-cols-3 gap-2">
             {TRIP_TABS.map(([k, l, sub]) => (
               <button type="button" role="tab" key={k} aria-selected={f.tripType === k} onClick={() => set("tripType", k)}
@@ -302,16 +312,6 @@ export default function BudgetCheckForm() {
             ))}
           </div>
         </fieldset>
-        <div className="sm:col-span-2">
-          <label className="label" htmlFor="budget">Hard budget ceiling for the whole trip</label>
-          <div className="flex gap-2">
-            <select aria-label="Currency" className="input w-28" value={f.currency} onChange={(e) => set("currency", e.target.value as Currency)}>
-              <option value="EUR">EUR €</option><option value="ZAR">ZAR R</option>
-            </select>
-            <input id="budget" type="number" min={1} className="input" value={f.budget} onChange={(e) => set("budget", Number(e.target.value))} required />
-          </div>
-          <p className="mt-1 text-xs text-slate-500">Covers flights, hotels, travel between cities, local transport and sights{f.extras.dailySpend ? ", plus meals" : ". Meals and shopping sit outside the cap unless you tick them above"}.</p>
-        </div>
         <div className="sm:col-span-2">
           <button className="btn w-full" disabled={busy}>{busy ? "Checking…" : "Check if my budget works (free)"}</button>
           {err && <p className="mt-2 text-sm text-rose-700">{err}</p>}
