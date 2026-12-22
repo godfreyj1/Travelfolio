@@ -2,7 +2,12 @@ import { planningFee } from "@/lib/currency";
 import { attemptsOf } from "@/lib/billing";
 import { demoAllowed, startCheckout } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
+import { countryOfIp } from "@/lib/geo";
+import { clientIp } from "@/lib/ratelimit";
 import { getOrder, updateOrder } from "@/lib/store";
+import { checkEuVat, HOME } from "@/lib/vat";
+import { inEu } from "@/lib/countries";
+import type { CustomerPlace } from "@/lib/types";
 import { DetailsSchema } from "@/lib/validate";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/checkout">) {
@@ -14,6 +19,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   const details = DetailsSchema.safeParse(body?.details);
   if (!details.success) return Response.json({ error: details.error.issues[0]?.message ?? "Invalid details" }, { status: 400 });
   const tier = body?.tier === "assisted" ? "assisted" : "blueprint";
+  if (tier === "assisted" && !details.data.phone) return Response.json({ error: "Enter your phone number so we can call you." }, { status: 400 });
+  // The number is only for the call, so it isn't kept for customers who don't want one.
+  if (tier !== "assisted") Object.assign(details.data, { phone: undefined, callTime: undefined });
   const fee = { amount: planningFee(tier, order.check.days, order.check.currency, (await getSettings()).fees), currency: order.check.currency };
   const demo = body?.demo === true;
   if (demo && !demoAllowed()) return Response.json({ error: "Demo payments are switched off on this site." }, { status: 403 });
@@ -21,11 +29,17 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
     ? { attempts: attemptsOf(o), details: details.data, tier, fee, status: "awaiting_payment" }
     : {})))!;
   if (updated.status !== "awaiting_payment") return Response.json({ error: "Order already paid" }, { status: 409 });
+  const { country, business, billing } = details.data;
+  const ip = clientIp(req);
+  const place: CustomerPlace = {
+    country, business: business === true, taxNumber: billing?.taxNumber, ip, ipCountry: countryOfIp(ip),
+    vatCheck: business && billing?.taxNumber && inEu(country) && country !== HOME ? await checkEuVat(billing.taxNumber, country) : undefined,
+  };
   const base = process.env.PUBLIC_BASE_URL ?? new URL(req.url).origin;
   try {
     const { url, attempt } = await startCheckout(updated, base, demo);
     // Keep every checkout: the customer may go back and pay an earlier one.
-    await updateOrder(id, (o) => ({ paymentRef: attempt.ref, attempts: [...(o.attempts ?? []).filter((a) => a.ref !== attempt.ref), attempt] }));
+    await updateOrder(id, (o) => ({ paymentRef: attempt.ref, attempts: [...(o.attempts ?? []).filter((a) => a.ref !== attempt.ref), { ...attempt, place }] }));
     return Response.json({ url });
   } catch (e) {
     console.error("[checkout]", e);

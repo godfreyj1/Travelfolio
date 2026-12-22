@@ -63,6 +63,7 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
         </div>
       )}
       {o.checks && <CheckList checks={o.checks} staff />}
+      {o.tier === "assisted" && !unpaid && <p className="card text-sm"><b>Assisted booking:</b> {o.call?.doneAt ? `finished by ${o.call.log.at(-1)?.by ?? "the call centre"}, ${dateTime(o.call.doneAt)}` : o.call?.agentName ? `with ${o.call.agentName}, ${o.call.log.length} call${o.call.log.length === 1 ? "" : "s"} so far` : o.status === "published" ? "waiting for the call centre" : "goes to the call centre once the Blueprint is published"}. {d?.phone ?? "No phone number."}</p>}
       {can(who, "billing") && <OrderBilling order={o} />}
       {review && !unpaid && o.status !== "refunded" && o.status !== "paid" && (o.options ? <ReviewPanel order={o} /> : <p className="text-sm">Draft not ready yet. Refresh in a minute.</p>)}
       <section>

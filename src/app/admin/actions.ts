@@ -6,12 +6,15 @@ import { currentStaff, requireCan } from "@/lib/admin";
 import { audit } from "@/lib/audit";
 import { confirmPayment, attemptsOf, refreshRefund, refundPayment, setRefund } from "@/lib/billing";
 import { fmtExact } from "@/lib/currency";
-import { closeRequest, saveNumbers } from "@/lib/invoicing";
+import { changeVat, closeRequest, saveNumbers } from "@/lib/invoicing";
+import { giveBack, logCall, OUTCOMES, takeCall } from "@/lib/calls";
 import { eraseCustomer } from "@/lib/customers";
 import { draftOrder } from "@/lib/pipeline";
-import { changeSettings } from "@/lib/settings";
+import { isCountry } from "@/lib/countries";
+import { changeSettings, getSettings } from "@/lib/settings";
 import { addStaff, can, changeStaff, checkPassword, listStaff, MIN_PASSWORD, OWNER, ROLES, type Role } from "@/lib/staff";
 import { getOrder, newId, updateOrder } from "@/lib/store";
+import { TREATMENT } from "@/lib/vat";
 
 export interface Result { ok?: string; error?: string }
 
@@ -149,6 +152,43 @@ export async function settleInvoiceRequest(f: FormData): Promise<Result> {
   });
 }
 
+// ---- Assisted bookings ----
+
+export async function claimCall(f: FormData): Promise<Result> {
+  const ref = text(f, "ref");
+  const r = await attempt(async () => {
+    const who = await requireCan("calls");
+    await audit(who, "Took this assisted booking", await takeCall(ref, who));
+    return "Taken.";
+  });
+  if (r.ok) redirect(`/admin/calls/${encodeURIComponent(ref)}`);
+  return r;
+}
+
+export async function returnCall(f: FormData): Promise<Result> {
+  const r = await attempt(async () => {
+    const who = await requireCan("calls");
+    await audit(who, "Gave back this assisted booking", await giveBack(text(f, "ref"), who));
+    return "Given back.";
+  });
+  if (r.ok) redirect("/admin/calls");
+  return r;
+}
+
+export async function recordCall(f: FormData): Promise<Result> {
+  let done = false;
+  const r = await attempt(async () => {
+    const who = await requireCan("calls");
+    const outcome = z.enum(["no_answer", "call_again", "done"], "Choose the result").parse(text(f, "outcome"));
+    const note = z.string().min(2, "Add a short note").max(500).parse(text(f, "note"));
+    await audit(who, `Assisted booking call: ${OUTCOMES[outcome]}`, await logCall(text(f, "ref"), who, outcome, note));
+    done = outcome === "done";
+    return "Saved.";
+  });
+  if (r.ok && done) redirect("/admin/calls");
+  return r;
+}
+
 // ---- Customers ----
 
 export async function eraseCustomerData(f: FormData): Promise<Result> {
@@ -190,17 +230,49 @@ export async function saveSeller(f: FormData): Promise<Result> {
     const get = (k: string) => line.parse(text(f, k));
     const email = get("email");
     if (email) z.string().email("Enter a valid email address").parse(email);
-    const vat = (c: string) => {
-      const number = get(`${c}.number`);
-      const rate = Number(text(f, `${c}.rate`).replace(",", ".") || "0");
-      if (!(rate >= 0 && rate <= 40)) throw new Error("VAT rate must be between 0 and 40.");
-      if (number && !rate) throw new Error("Enter the VAT rate that goes with the VAT number.");
-      return { number, rate };
-    };
-    const next = { seller: { legalName: get("legalName"), address: get("address"), regNo: get("regNo"), email }, vat: { EUR: vat("EUR"), ZAR: vat("ZAR") } };
+    const next = { seller: { legalName: get("legalName"), address: get("address"), regNo: get("regNo"), email } };
     await changeSettings(() => next);
     await audit(who, "Changed the business details");
     return "Saved. New payments use these details; earlier ones keep theirs.";
+  });
+}
+
+const vatRate = (s: string) => {
+  const n = Number(s.replace(",", ".").replace("%", ""));
+  if (!s || !(n >= 0 && n <= 40)) throw new Error("Enter a VAT rate between 0 and 40.");
+  return n;
+};
+
+export async function saveVat(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("manage");
+    const lines = text(f, "countries").split("\n").map((l) => l.trim()).filter(Boolean);
+    const countries = lines.map((l) => {
+      const [c, rate = "", ...number] = l.split(/\s+/);
+      const country = c.toUpperCase();
+      if (!isCountry(country) || country === "PT") throw new Error(`"${l}": start each line with a two-letter country code other than PT, such as ZA 15.`);
+      return { country, rate: vatRate(rate), number: number.join(" ").slice(0, 40) || undefined };
+    });
+    if (new Set(countries.map((c) => c.country)).size !== countries.length) throw new Error("List each country once.");
+    const keepYears = z.coerce.number().int().min(1).max(30, "Keep proof for 1 to 30 years").parse(text(f, "keepYears"));
+    const each = (k: string) => ({ blueprint: f.get(`${k}.blueprint`) === "on", assisted: f.get(`${k}.assisted`) === "on" });
+    const on = (x: Record<string, boolean>) => Object.keys(x).filter((k) => x[k]).join(", ") || "nothing";
+    const vat = { number: text(f, "number").slice(0, 40), rate: vatRate(text(f, "rate")), automated: each("automated"), outsideEu: each("outside"), countries, keepYears };
+    await changeSettings(() => ({ vat }));
+    await audit(who, `Changed VAT: ${vat.number ? `registered, ${vat.rate}%` : "not registered"}; fully automated: ${on(vat.automated)}; outside the EU without VAT: ${on(vat.outsideEu)}; other countries: ${countries.map((c) => `${c.country} ${c.rate}%`).join(", ") || "none"}; proof kept ${keepYears} years`);
+    return "Saved. New payments use these rules; earlier ones keep theirs.";
+  });
+}
+
+export async function setVat(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("billing");
+    const orderId = text(f, "orderId");
+    const to = z.enum(["portugal", "outside_eu", "eu_business", "country"], "Choose the VAT").parse(text(f, "to"));
+    const note = z.string().min(3, "Say why, and what you checked").max(300).parse(text(f, "note"));
+    const { late } = await changeVat(orderId, text(f, "paymentRef"), to, note, who.name, (await getSettings()).vat);
+    await audit(who, `Set VAT to "${TREATMENT[to]}": ${note}`, orderId);
+    return late ? "Saved. This sale's day has already closed, so also correct its invoice in your invoicing system." : "Saved.";
   });
 }
 

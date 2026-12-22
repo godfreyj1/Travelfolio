@@ -5,7 +5,7 @@ import { bookingRefOf, paymentsOf } from "@/lib/billing";
 import { fmtExact } from "@/lib/currency";
 import { dateTime } from "@/lib/dates";
 import { tierName } from "@/lib/payments";
-import { getSettings, sellerFor } from "@/lib/settings";
+import { getSettings, sellerNow } from "@/lib/settings";
 import { getOrder } from "@/lib/store";
 import { tripTitle } from "@/lib/trip";
 
@@ -23,7 +23,7 @@ export default async function Receipt(props: PageProps<"/order/[id]/receipt">) {
       <div className="no-print flex items-center justify-between"><Link href={`/order/${id}`} className="text-sm text-brand underline">Back to your trip</Link><PrintButton /></div>
       <p className="no-print text-sm text-slate-600">Need your invoice? <Link className="font-semibold text-brand underline" href={`/invoice?ref=${encodeURIComponent(bookingRefOf(order))}`}>Ask us to send it</Link></p>
       {payments.map((p) => {
-        const seller = p.seller ?? sellerFor(settings, p.currency);
+        const seller = p.seller ?? sellerNow(settings);
         const refunds = (order.refunds ?? []).filter((r) => r.paymentRef === p.ref && (r.status === "processed" || r.status === "pending"));
         return (
           <article key={p.ref} className="card text-sm">

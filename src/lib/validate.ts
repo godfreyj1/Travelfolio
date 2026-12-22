@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isCountry } from "./countries";
 import { normalizeCheck } from "./trip";
 import type { BudgetCheckInput } from "./types";
 
@@ -60,7 +61,11 @@ export const DetailsSchema = z.object({
   priority: z.enum(["cabin", "hotel", "sightseeing"]),
   notes: z.string().max(2000).optional(),
   billing: BillingSchema.optional(),
-});
+  country: z.string("Choose the country you live in").refine(isCountry, "Choose the country you live in"),
+  business: z.boolean().optional(),
+  phone: z.string().trim().regex(/^\+[1-9][\d ()-]{6,20}$/, "Enter your phone number with the country code, such as +351 or +27").optional(),
+  callTime: z.enum(["any", "morning", "afternoon", "evening", "weekend"]).optional(),
+}).refine((d) => !d.business || d.billing?.taxNumber, "Enter your company's VAT or tax number, or untick the business box");
 
 /** Validates and normalises a trip search. Returns an error message when invalid. */
 export function parseCheck(body: unknown): { check: BudgetCheckInput } | { error: string } {

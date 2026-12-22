@@ -16,7 +16,7 @@ const blueprintPrice = (fees: typeof DEFAULT_FEES, c: "EUR" | "ZAR") => `${fmtEx
 const tiersFor = (fees: typeof DEFAULT_FEES) => [
   { name: "Free Budget Check", eur: "€0", zar: "R0", what: "Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips.", how: "Instant estimate" },
   { name: "Trip Blueprint", eur: blueprintPrice(fees, "EUR"), zar: blueprintPrice(fees, "ZAR"), what: "Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days.", how: "Built and checked automatically in about a minute", featured: true },
-  { name: "Assisted Booking", eur: fmtExact(fees.EUR.assisted, "EUR"), zar: fmtExact(fees.ZAR.assisted, "ZAR"), what: "Everything in the Blueprint, plus a guided booking session using your own card, in your name.", how: "Human travel researcher" },
+  { name: "Assisted Booking", eur: fmtExact(fees.EUR.assisted, "EUR"), zar: fmtExact(fees.ZAR.assisted, "ZAR"), what: "Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name.", how: "Booking assistant by phone" },
 ];
 
 export default function Home() {

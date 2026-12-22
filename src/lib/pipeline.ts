@@ -11,7 +11,7 @@ export function defaultDetails(check: BudgetCheckInput): BlueprintDetails {
   return {
     email: "", name: "", nationality: "", bags: 1, fareFlex: "nonrefundable",
     maxStops: check.routing === "direct" ? 0 : 2, minLayoverHours: 1.5,
-    neighbourhood: "any", ground: ["public"], priority: "cabin",
+    neighbourhood: "any", ground: ["public"], country: "ZA", priority: "cabin",
   };
 }
 

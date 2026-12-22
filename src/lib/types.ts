@@ -91,6 +91,10 @@ export interface BlueprintDetails {
   priority: TradeoffPriority;
   notes?: string;
   billing?: BillingDetails;
+  country: string; // where the customer lives (or the business is), ISO code; decides VAT
+  business?: boolean; // buying for a business
+  phone?: string; // Assisted Booking only, for the call centre
+  callTime?: CallTime;
 }
 
 export interface Money {
@@ -279,6 +283,17 @@ export interface Order {
   statusBeforeRefund?: OrderStatus;
   bookingRef?: string; // short reference customers quote; set when paid
   invoiceRequest?: InvoiceRequest;
+  call?: AssistedCall;
+}
+
+export type CallTime = "any" | "morning" | "afternoon" | "evening" | "weekend";
+
+/** Assisted Booking work by the call centre. */
+export interface AssistedCall {
+  agentId?: string; // staff id of whoever has it now
+  agentName?: string;
+  log: Array<{ at: string; by: string; outcome: "no_answer" | "call_again" | "done"; note: string }>;
+  doneAt?: string;
 }
 
 /** Where the visitor came from, e.g. an ad's utm_source. No personal identifiers. */
@@ -313,6 +328,42 @@ export interface PaymentAttempt extends Money {
   mode: PaymentMode;
   tier: Tier;
   startedAt: string;
+  place?: CustomerPlace; // moves to the payment once paid
+}
+
+/** Where the customer is, and what shows it. Kept with the payment as proof for VAT. */
+export interface CustomerPlace {
+  country: string; // what the customer told us
+  business: boolean;
+  taxNumber?: string;
+  vatCheck?: VatCheck;
+  ip?: string;
+  ipCountry?: string;
+  address?: string; // billing address given to the payment company
+  addressCountry?: string;
+  cardCountry?: string; // country of the bank that issued the card
+  simulated?: boolean; // demo payments pretend the address and card match
+}
+
+/** Answer from VIES, the EU's VAT number service. */
+export interface VatCheck {
+  number: string;
+  country: string;
+  status: "valid" | "invalid" | "unknown";
+  name?: string;
+  at: string;
+}
+
+export type VatTreatment = "portugal" | "country" | "eu_business" | "outside_eu" | "not_registered";
+
+export interface VatDecision {
+  treatment: VatTreatment;
+  rate: number; // percent, included in the price
+  country: string;
+  reason: string;
+  review: boolean; // a person should look at it
+  decidedAt: string;
+  by?: string; // set when a person decided
 }
 
 /** Who took a payment, copied at payment time so later settings changes don't alter it. */
@@ -338,6 +389,9 @@ export interface Payment extends Money {
   processorId?: string; // Stripe payment intent
   recordedAt?: string; // when we learned of it; decides which daily export it is in
   invoiceNo?: string; // from the invoicing system
+  place?: CustomerPlace;
+  vat?: VatDecision;
+  vatFix?: VatDecision; // decided after the day was handed over; vat stays as exported
 }
 
 /** requested: sending to the processor. check: we don't know if the processor accepted it. */

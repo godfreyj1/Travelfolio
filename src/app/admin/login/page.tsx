@@ -16,6 +16,7 @@ export default async function AdminLogin(props: PageProps<"/admin/login">) {
         </div>
         {sp.error === "wait" && <p className="text-sm text-rose-700">Too many attempts. Wait 15 minutes and try again.</p>}
         {sp.error === "1" && <p className="text-sm text-rose-700">Those details don&apos;t match an active account. For the owner password, check that ADMIN_PASSWORD is set on the server.</p>}
+        {sp.error === "place" && <p className="text-sm text-rose-700">Call centre accounts only work from the call centre&apos;s own network.</p>}
         <button className="btn w-full">Sign in</button>
       </form>
     </div>

@@ -1,10 +1,10 @@
 import { changeMyPassword } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
-import { requirePage } from "@/lib/admin";
+import { requireStaff } from "@/lib/admin";
 import { MIN_PASSWORD, OWNER, ROLES } from "@/lib/staff";
 
 export default async function Account() {
-  const who = await requirePage("orders");
+  const who = await requireStaff();
   return (
     <div className="max-w-md space-y-5">
       <h1 className="text-2xl font-bold">{who.name}</h1>
