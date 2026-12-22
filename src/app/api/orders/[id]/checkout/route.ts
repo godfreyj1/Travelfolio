@@ -1,10 +1,11 @@
+import { audit } from "@/lib/audit";
 import { planningFee } from "@/lib/currency";
 import { attemptsOf } from "@/lib/billing";
 import { demoAllowed, startCheckout } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { countryOfIp } from "@/lib/geo";
 import { publicUrl } from "@/lib/http";
-import { clientIp } from "@/lib/ratelimit";
+import { allow, clientIp } from "@/lib/ratelimit";
 import { getOrder, updateOrder } from "@/lib/store";
 import { checkEuVat, HOME } from "@/lib/vat";
 import { inEu } from "@/lib/countries";
@@ -44,6 +45,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
     return Response.json({ url });
   } catch (e) {
     console.error("[checkout]", e);
+    // For the owner's activity log: no customer email, and not endlessly when every payment fails.
+    const why = (e as Error).message.replace(/\S+@\S+/g, "(email)").slice(0, 200);
+    if (allow("checkout-failed", 10, 60 * 60_000)) await audit("system", `Payment could not be started: ${why}`, id).catch(() => {});
     const detail = process.env.NODE_ENV !== "production" ? ` (${(e as Error).message})` : "";
     return Response.json({ error: `Payment could not be started.${detail}`, demoAvailable: demoAllowed() }, { status: 502 });
   }
