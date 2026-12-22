@@ -1,5 +1,6 @@
 import { previewOrder } from "@/lib/pipeline";
 import { newId, saveOrder } from "@/lib/store";
+import { parseAttribution } from "@/lib/traffic";
 import { parseCheck } from "@/lib/validate";
 
 /** Creates an order in "preview" state and computes the masked Blueprint preview. */
@@ -13,6 +14,7 @@ export async function POST(req: Request) {
     status: "preview",
     tier: "blueprint",
     check: parsed.check,
+    attribution: parseAttribution(body?.attribution),
   });
   try {
     await previewOrder(order.id);

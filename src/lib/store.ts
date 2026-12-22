@@ -3,63 +3,39 @@
  * server (DATA_DIR). Swap for Postgres before running on serverless hosts,
  * where the filesystem is not persistent.
  */
-import { promises as fs } from "fs";
-import path from "path";
 import { randomBytes } from "crypto";
+import { mutateJson, readJson } from "./jsonfile";
 import type { Order } from "./types";
 
-const DIR = process.env.DATA_DIR ?? path.join(process.cwd(), "data");
-const FILE = path.join(DIR, "orders.json");
-let lock: Promise<unknown> = Promise.resolve();
-
-async function readAll(): Promise<Record<string, Order>> {
-  try {
-    return JSON.parse(await fs.readFile(FILE, "utf8"));
-  } catch {
-    return {};
-  }
-}
-
-async function writeAll(all: Record<string, Order>) {
-  await fs.mkdir(DIR, { recursive: true });
-  const tmp = `${FILE}.${process.pid}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(all, null, 2));
-  await fs.rename(tmp, FILE);
-}
-
-function serial<T>(fn: () => Promise<T>): Promise<T> {
-  const next = lock.then(fn, fn);
-  lock = next.catch(() => undefined);
-  return next;
-}
+const FILE = "orders.json";
+type Orders = Record<string, Order>;
 
 export function newId() {
   return randomBytes(9).toString("base64url");
 }
 
 export async function getOrder(id: string): Promise<Order | null> {
-  return (await readAll())[id] ?? null;
+  const all = await readJson<Orders>(FILE, {});
+  return Object.hasOwn(all, id) ? all[id] : null;
 }
 
 export async function listOrders(): Promise<Order[]> {
-  return Object.values(await readAll()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return Object.values(await readJson<Orders>(FILE, {})).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Runs a change that must see and update orders as one step (receipt numbers, refund limits). */
+export function mutateOrders<R>(fn: (all: Orders) => R): Promise<R> {
+  return mutateJson<Orders, R>(FILE, {}, fn);
 }
 
 export function saveOrder(order: Order): Promise<Order> {
-  return serial(async () => {
-    const all = await readAll();
-    all[order.id] = order;
-    await writeAll(all);
-    return order;
-  });
+  return mutateOrders((all) => (all[order.id] = order));
 }
 
-export function updateOrder(id: string, patch: Partial<Order>): Promise<Order | null> {
-  return serial(async () => {
-    const all = await readAll();
-    if (!all[id]) return null;
-    all[id] = { ...all[id], ...patch };
-    await writeAll(all);
-    return all[id];
+/** Pass a function when the change depends on the order's current state. */
+export function updateOrder(id: string, patch: Partial<Order> | ((current: Order) => Partial<Order>)): Promise<Order | null> {
+  return mutateOrders((all) => {
+    if (!Object.hasOwn(all, id)) return null;
+    return (all[id] = { ...all[id], ...(typeof patch === "function" ? patch(all[id]) : patch) });
   });
 }

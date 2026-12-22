@@ -1,14 +1,18 @@
-import { ADMIN_COOKIE, adminToken } from "@/lib/admin";
+import { ADMIN_COOKIE } from "@/lib/admin";
+import { audit } from "@/lib/audit";
+import { seeOther } from "@/lib/http";
+import { allow, clearLimit, clientIp } from "@/lib/ratelimit";
+import { authenticate, createSession, SESSION_HOURS } from "@/lib/staff";
 
 export async function POST(req: Request) {
+  const key = `login:${clientIp(req)}`;
+  if (!allow(key, 10, 15 * 60_000)) return seeOther("/admin/login?error=wait");
   const form = await req.formData();
-  const token = adminToken();
-  const url = new URL(req.url);
-  if (!token || form.get("password") !== process.env.ADMIN_PASSWORD) {
-    return Response.redirect(new URL("/admin/login?error=1", url), 303);
-  }
-  const res = Response.redirect(new URL("/admin", url), 303);
-  const headers = new Headers(res.headers);
-  headers.append("Set-Cookie", `${ADMIN_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${url.protocol === "https:" ? "; Secure" : ""}`);
-  return new Response(null, { status: 303, headers });
+  const who = await authenticate(String(form.get("email") ?? "").trim(), String(form.get("password") ?? ""));
+  if (!who) return seeOther("/admin/login?error=1");
+  clearLimit(key);
+  await audit(who, "Signed in");
+  // nginx passes the visitor's real protocol on; the app itself only sees http.
+  const https = (req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol).startsWith("https");
+  return seeOther("/admin", { "Set-Cookie": `${ADMIN_COOKIE}=${await createSession(who.id)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_HOURS * 3600}${https ? "; Secure" : ""}` });
 }

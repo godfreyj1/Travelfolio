@@ -47,9 +47,16 @@ Open http://localhost:3000
 6. After paying, Paystack sends you back to Travelfolio, which checks the payment with Paystack directly. You should see **"Payment received. Your Blueprint is being built."**
 
 ## 6. Check the researcher side
-1. Open http://localhost:3000/admin and sign in with your `ADMIN_PASSWORD`.
-2. Your order appears in the QA queue with status `in_review`. Open it to see the draft Blueprint.
+1. Open http://localhost:3000/admin, leave the email empty and sign in with your `ADMIN_PASSWORD`.
+2. Your order appears in the review queue with status "To review". Open it to see the draft Blueprint.
 3. In the Paystack dashboard (test mode) → Transactions, the payment should show as successful.
+
+## 7. Try a refund
+1. In the admin area, open the order. Under **Billing**, the payment should be marked **Test**.
+2. Click **Refund this payment**, give a reason, tick the box and click **Refund**.
+3. The refund shows as pending or refunded. Click **Get latest status** to ask Paystack again, and check it appears in the Paystack dashboard (test mode).
+
+Paystack can't send notifications to your own computer. If you close the page before returning to the site, open the order and click **Check payments with the payment company** instead.
 
 ## If something goes wrong
 

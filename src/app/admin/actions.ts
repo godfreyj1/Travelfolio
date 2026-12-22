@@ -1,0 +1,249 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { currentStaff, requireCan } from "@/lib/admin";
+import { audit } from "@/lib/audit";
+import { confirmPayment, attemptsOf, refreshRefund, refundPayment, setRefund } from "@/lib/billing";
+import { fmtExact } from "@/lib/currency";
+import { eraseCustomer } from "@/lib/customers";
+import { draftOrder } from "@/lib/pipeline";
+import { changeSettings } from "@/lib/settings";
+import { addStaff, can, changeStaff, checkPassword, listStaff, MIN_PASSWORD, OWNER, ROLES, type Role } from "@/lib/staff";
+import { getOrder, newId, updateOrder } from "@/lib/store";
+
+export interface Result { ok?: string; error?: string }
+
+/** Turns thrown errors into a message for the form. */
+async function attempt(fn: () => Promise<string>): Promise<Result> {
+  try {
+    return { ok: await fn() };
+  } catch (e) {
+    if (e instanceof z.ZodError) return { error: e.issues[0]?.message ?? "Check the form." };
+    return { error: (e as Error).message };
+  }
+}
+
+const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const role = z.enum(Object.keys(ROLES) as [Role, ...Role[]], "Choose a role");
+const password = z.string().min(MIN_PASSWORD, `Use at least ${MIN_PASSWORD} characters for the password`).max(200);
+const money = (what: string) => z.string().regex(/^\d{1,8}([.,]\d{1,2})?$/, `${what}: enter an amount such as 490 or 29.50`).transform((s) => Number(s.replace(",", ".")));
+const market = z.enum(["EUR", "ZAR"], "Choose a market");
+
+// ---- Orders ----
+
+export async function assignOrder(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("review");
+    const id = text(f, "orderId");
+    const to = text(f, "staffId");
+    const person = to === OWNER.id ? OWNER : (await listStaff()).find((s) => s.id === to && s.active && can(s, "review"));
+    if (to && !person) throw new Error("Choose someone who can review orders.");
+    await updateOrder(id, { assignedTo: to || undefined });
+    await audit(who, person ? `Assigned to ${person.name}` : "Unassigned", id);
+    return person ? `Assigned to ${person.name}.` : "Unassigned.";
+  });
+}
+
+export async function markEmailSent(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("review");
+    const id = text(f, "orderId");
+    await updateOrder(id, { emailSentAt: new Date().toISOString() });
+    await audit(who, "Marked the customer's email copy as sent", id);
+    return "Marked as sent.";
+  });
+}
+
+export async function buildDraft(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("review");
+    const id = text(f, "orderId");
+    const o = await getOrder(id);
+    if (!o || o.status !== "paid") throw new Error("This order isn't waiting for a draft.");
+    await draftOrder(id);
+    await audit(who, "Built the draft by hand", id);
+    return "Draft built.";
+  });
+}
+
+// ---- Billing ----
+
+/** Asks the processor about every checkout on an order, for when a payment notice never arrived. */
+export async function checkPayments(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("billing");
+    const id = text(f, "orderId");
+    const o = await getOrder(id);
+    if (!o) throw new Error("Order not found.");
+    let paid = 0;
+    let problem = "";
+    for (const a of attemptsOf(o).filter((x) => x.processor !== "mock")) {
+      try {
+        const r = await confirmPayment(id, a.ref);
+        if (r.paid) paid += 1;
+      } catch (e) {
+        problem = (e as Error).message; // e.g. a checkout that was opened but never used
+      }
+    }
+    await audit(who, `Checked payments with the processor: ${paid} confirmed`, id);
+    if (paid) return `${paid} payment${paid > 1 ? "s" : ""} confirmed.${o.status === "awaiting_payment" ? " Now build the draft." : ""}`;
+    return `No payment found for this order.${problem ? ` The processor said: ${problem}` : ""}`;
+  });
+}
+
+export async function refund(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("billing");
+    const amount = money("Refund").parse(text(f, "amount"));
+    const reason = z.string().min(3, "Give a reason for the refund").max(200).parse(text(f, "reason"));
+    if (f.get("sure") !== "on") throw new Error("Tick the box to confirm.");
+    const r = await refundPayment(text(f, "orderId"), text(f, "paymentRef"), amount, reason, who, f.get("how") === "manual");
+    const shown = fmtExact(r.amount, r.currency);
+    if (r.status === "failed") throw new Error(`The refund was refused, and no money moved. ${r.error ?? ""}`);
+    if (r.status === "check") throw new Error(`We don't know if the ${shown} refund went through. Look it up in the payment company's dashboard, then mark it below. ${r.error ?? ""}`);
+    return r.status === "processed" ? `Refund of ${shown} recorded.` : `Refund of ${shown} accepted. It shows as pending until the payment company finishes it.`;
+  });
+}
+
+export async function updateRefund(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("billing");
+    const orderId = text(f, "orderId");
+    const id = text(f, "refundId");
+    const to = text(f, "to");
+    if (to === "refresh") {
+      const r = await refreshRefund(orderId, id);
+      return `Status: ${r?.status ?? "unknown"}.`;
+    }
+    const status = z.enum(["processed", "failed"]).parse(to);
+    const current = (await getOrder(orderId))?.refunds?.find((r) => r.id === id);
+    if (!current || current.status === "processed" || current.status === "failed") throw new Error("This refund is already settled.");
+    await setRefund(orderId, id, { status });
+    await audit(who, `Marked a refund of ${current.amount} ${current.currency} as ${status}`, orderId);
+    return `Marked as ${status}.`;
+  });
+}
+
+// ---- Customers ----
+
+export async function eraseCustomerData(f: FormData): Promise<Result> {
+  const r = await attempt(async () => {
+    const who = await requireCan("manage");
+    if (text(f, "confirm").toUpperCase() !== "ERASE") throw new Error('Type "ERASE" to confirm.');
+    const n = await eraseCustomer(text(f, "customerId"));
+    await audit(who, `Erased a customer's personal details from ${n} order${n > 1 ? "s" : ""}`);
+    return "Erased.";
+  });
+  if (r.ok) redirect("/admin/customers?erased=1");
+  return r;
+}
+
+// ---- Settings ----
+
+export async function saveFees(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("manage");
+    const read = (c: string) => {
+      const get = (k: string) => {
+        const n = money("Price").parse(text(f, `${c}.${k}`));
+        if (n < 1) throw new Error("Prices must be at least 1.");
+        return n;
+      };
+      return { short: get("short"), long: get("long"), assisted: get("assisted") };
+    };
+    const fees = { EUR: read("EUR"), ZAR: read("ZAR") };
+    await changeSettings(() => ({ fees }));
+    await audit(who, `Changed prices to EUR ${Object.values(fees.EUR).join("/")}, ZAR ${Object.values(fees.ZAR).join("/")}`);
+    return "Prices saved. New checkouts use them straight away.";
+  });
+}
+
+export async function saveSeller(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("manage");
+    const line = z.string().max(300, "Keep each field under 300 characters");
+    const get = (k: string) => line.parse(text(f, k));
+    const email = get("email");
+    if (email) z.string().email("Enter a valid email address").parse(email);
+    const vat = (c: string) => {
+      const number = get(`${c}.number`);
+      const rate = Number(text(f, `${c}.rate`).replace(",", ".") || "0");
+      if (!(rate >= 0 && rate <= 40)) throw new Error("VAT rate must be between 0 and 40.");
+      if (number && !rate) throw new Error("Enter the VAT rate that goes with the VAT number.");
+      return { number, rate };
+    };
+    const next = { seller: { legalName: get("legalName"), address: get("address"), regNo: get("regNo"), email }, vat: { EUR: vat("EUR"), ZAR: vat("ZAR") } };
+    await changeSettings(() => next);
+    await audit(who, "Changed the business details shown on receipts");
+    return "Saved. New receipts use these details; earlier ones keep theirs.";
+  });
+}
+
+export async function addAdSpend(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("analytics");
+    const entry = {
+      id: newId(),
+      date: z.iso.date("Choose a date").parse(text(f, "date")),
+      market: market.parse(text(f, "market")),
+      source: z.string().regex(/^[a-z0-9._-]{1,40}$/, "Source: use the utm_source from your ad link, such as meta or google").parse(text(f, "source").toLowerCase()),
+      amount: money("Amount").parse(text(f, "amount")),
+      currency: market.parse(text(f, "currency")),
+    };
+    await changeSettings((s) => ({ adSpend: [...s.adSpend, entry] }));
+    await audit(who, `Added ad spend: ${entry.amount} ${entry.currency} on ${entry.source}, ${entry.date}`);
+    return "Added.";
+  });
+}
+
+export async function removeAdSpend(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("analytics");
+    const id = text(f, "id");
+    await changeSettings((s) => ({ adSpend: s.adSpend.filter((a) => a.id !== id) }));
+    await audit(who, "Removed an ad spend entry");
+    return "Removed.";
+  });
+}
+
+// ---- Staff ----
+
+export async function createStaff(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("manage");
+    const name = z.string().min(1, "Enter a name").max(80).parse(text(f, "name"));
+    const input = { name, email: z.string().email("Enter a valid email address").parse(text(f, "email")), role: role.parse(text(f, "role")), password: password.parse(String(f.get("password") ?? "")) };
+    await addStaff(input);
+    await audit(who, `Added ${name} as ${ROLES[input.role].label}`);
+    return `${name} can now sign in. Give them their password in person or by phone, and ask them to change it.`;
+  });
+}
+
+export async function editStaff(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("manage");
+    const id = text(f, "id");
+    if (id === who.id) throw new Error("You can't change your own access.");
+    const newPassword = String(f.get("password") ?? "");
+    const active = text(f, "active") === "yes";
+    const patch = { role: role.parse(text(f, "role")), active, password: newPassword ? password.parse(newPassword) : undefined };
+    const name = await changeStaff(id, patch);
+    await audit(who, `Changed ${name}: ${ROLES[patch.role].label}, ${active ? "active" : "switched off"}${newPassword ? ", new password" : ""}`);
+    return "Saved.";
+  });
+}
+
+export async function changeMyPassword(f: FormData): Promise<Result> {
+  const r = await attempt(async () => {
+    const who = await currentStaff();
+    if (!who) throw new Error("You've been signed out. Sign in again.");
+    if (who.id === OWNER.id) throw new Error("The owner password is ADMIN_PASSWORD in the server's settings file.");
+    if (!(await checkPassword(who.id, String(f.get("current") ?? "")))) throw new Error("Your current password isn't right.");
+    await changeStaff(who.id, { password: password.parse(String(f.get("password") ?? "")) });
+    await audit(who, "Changed their password");
+    return "Changed.";
+  });
+  if (r.ok) redirect("/admin/login?changed=1");
+  return r;
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import AutoRefresh from "@/components/AutoRefresh";
 import BlueprintView from "@/components/BlueprintView";
@@ -7,6 +8,7 @@ import MaskedPreview from "@/components/MaskedPreview";
 import { fmt, planningFee } from "@/lib/currency";
 import { HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
 import { CABIN_LABEL } from "@/lib/solver";
+import { getSettings } from "@/lib/settings";
 import { getOrder } from "@/lib/store";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
 
@@ -17,7 +19,8 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
   if (!order) notFound();
   const c = order.check;
   const route = routeLine(c);
-  const blueprintFee = planningFee("blueprint", c.days, c.currency);
+  const { fees } = await getSettings();
+  const blueprintFee = planningFee("blueprint", c.days, c.currency, fees);
   const types = (c.holidayTypes ?? []).map((t) => label(HOLIDAY_TYPES, t)).join(", ");
 
   return (
@@ -33,6 +36,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
       {(order.status === "preview" || order.status === "awaiting_payment") && (
         <div className="space-y-10">
           {sp.payment === "failed" && <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800">We couldn&apos;t confirm your payment, and you have not been charged. Please try again.</p>}
+          {sp.payment === "checking" && <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">We couldn&apos;t reach the payment company to confirm your payment. If you paid, please don&apos;t pay again: refresh this page in a few minutes. Reference: {order.id}</p>}
           <section>
             <h2 className="mb-1 text-xl font-bold">Your Blueprint preview</h2>
             <p className="mb-4 text-sm text-slate-600">Here&apos;s how your budget splits across three options. Buy the Blueprint to unlock the exact flights, hotels, day-by-day plan and booking links.</p>
@@ -41,7 +45,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
           <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">Unlock the full Blueprint · {fmt(blueprintFee, c.currency)}</h2>
             <p className="mb-4 text-sm text-slate-600">A few more details so we can price it exactly. Full refund if we can&apos;t make your numbers work.</p>
-            <DetailsForm orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={planningFee("assisted", c.days, c.currency)} direct={c.routing === "direct"} />
+            <DetailsForm orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={planningFee("assisted", c.days, c.currency, fees)} direct={c.routing === "direct"} />
           </section>
         </div>
       )}
@@ -67,6 +71,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
             )}
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <EmailCopyButton orderId={order.id} email={order.details?.email} already={Boolean(order.emailRequestedAt)} />
+              <Link className="text-sm font-semibold text-brand underline" href={`/order/${order.id}/receipt`}>Payment receipt</Link>
               <span className="text-xs text-slate-600">Bookmark this page to come back any time. Reference: {order.id}</span>
             </div>
           </div>
@@ -78,7 +83,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
         </div>
       )}
 
-      {order.status === "refunded" && <div className="card text-sm">This order was refunded.</div>}
+      {order.status === "refunded" && <div className="card text-sm">This order was refunded. <Link className="font-semibold text-brand underline" href={`/order/${order.id}/receipt`}>View receipt</Link></div>}
     </div>
   );
 }

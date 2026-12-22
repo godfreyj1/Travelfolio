@@ -68,6 +68,7 @@ PUBLIC_BASE_URL=https://travelfolio.co.za
 DATA_DIR=/var/lib/travelfolio
 ADMIN_PASSWORD=choose-a-long-password
 STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
 PAYSTACK_SECRET_KEY=sk_test_...
 DUFFEL_ACCESS_TOKEN=duffel_test_...
 GOOGLE_MAPS_API_KEY=...
@@ -132,7 +133,7 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d travelfolio.co.za -d www.travelfolio.co.za   # free HTTPS certificate
 ```
 
-Open `https://travelfolio.co.za`, and `https://travelfolio.co.za/admin` for the researcher queue.
+Open `https://travelfolio.co.za`, and `https://travelfolio.co.za/admin` for the admin area. Then follow "First-time setup" in [ADMIN.md](ADMIN.md), including the payment notification addresses.
 
 ## Updating the site
 
@@ -145,7 +146,7 @@ sudo systemctl restart travelfolio
 ```
 
 ## Backups
-Orders live in `/var/lib/travelfolio/orders.json`. Back it up daily, for example with a cron job that copies it off the server, or use Xneelo's volume snapshots if your plan offers them.
+Everything lives in the folder `/var/lib/travelfolio` (orders, payments, staff, settings, visitor counts, activity log). Back up the whole folder daily, and keep the copy private because it holds customer details, for example with a cron job that copies it off the server, or use Xneelo's volume snapshots if your plan offers them.
 
 ## Logs
 `sudo journalctl -u travelfolio -f`

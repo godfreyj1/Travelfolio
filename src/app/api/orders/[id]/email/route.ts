@@ -9,6 +9,6 @@ export async function POST(_req: Request, ctx: RouteContext<"/api/orders/[id]/em
   const { id } = await ctx.params;
   const order = await getOrder(id);
   if (!order || !["in_review", "published"].includes(order.status)) return Response.json({ error: "Not found" }, { status: 404 });
-  await updateOrder(id, { emailRequestedAt: new Date().toISOString() });
+  await updateOrder(id, { emailRequestedAt: new Date().toISOString(), emailSentAt: undefined });
   return Response.json({ ok: true, email: order.details?.email });
 }

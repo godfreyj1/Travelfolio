@@ -13,8 +13,10 @@ Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 | `/order/[id]/demo-checkout` | Pretend payment page for walking through the journey without a live processor |
 | `/order/[id]/return` | Confirms payment server-side, then drafts the Blueprint in the background |
 | `/blueprint/[id]` | Shareable full Blueprint page (after payment) |
-| `/admin` | Researcher QA queue (password: `ADMIN_PASSWORD`), flags orders older than 20 h |
-| `/admin/orders/[id]` | Edit every line, entry notes, re-run the engine, mark prices verified, publish |
+| `/order/[id]/receipt` | Printable receipt for the planning fee, including refunds and VAT when set |
+| `/admin` | Overview: review queue, late orders, payments that need attention. The full admin area (orders, billing, analytics, customers, staff, settings, activity) is described in [docs/ADMIN.md](docs/ADMIN.md) |
+| `/admin/orders/[id]` | Edit every line, entry notes, re-run the engine, mark prices verified, publish, assign, refund |
+| `/api/webhooks/paystack`, `/api/webhooks/stripe` | Signed payment notifications, so a payment counts even if the customer never returns to the site |
 | `/sample` | Sample Blueprint (Lisbon to Japan, Tokyo then Kyoto, open-jaw, Premium Economy, €4,200) |
 | `/terms` | Draft terms and privacy notice (needs a lawyer before launch) |
 
@@ -54,17 +56,24 @@ npm run dev                  # http://localhost:3000
 
 In development, if the real payment can't start, the form offers **"Continue with a demo payment"**, which opens a pretend checkout page. On a production build, set `ALLOW_MOCK_PAYMENTS=1` only for a demo site.
 
+## Tests
+
+```bash
+npm test        # payments, refunds, receipts, staff sign-in, reports
+```
+
 ## Deploy
 
 On Xneelo: see [docs/DEPLOY-XNEELO.md](docs/DEPLOY-XNEELO.md). To test Paystack locally: [docs/TEST-PAYSTACK-LOCALLY.md](docs/TEST-PAYSTACK-LOCALLY.md).
 
 
-Orders are stored in a JSON file (`DATA_DIR`), so deploy to a host with a persistent disk (a small VPS, Render or Railway with a volume). On serverless hosts such as Vercel the file is not kept: move `src/lib/store.ts` to Postgres first.
+Orders, settings, staff and visitor counts are stored in JSON files (`DATA_DIR`), for one server process only, so deploy to a host with a persistent disk (a small VPS, Render or Railway with a volume). On serverless hosts such as Vercel the file is not kept: move `src/lib/jsonfile.ts` and `src/lib/audit.ts` to Postgres first.
 
 ## Known gaps before launch
 
 - Live API adapters need testing with real keys. Trains between cities are estimates with a comparison link; a rail API (e.g. Trainline or Rail Europe partner APIs) is not connected.
 - Season, weekday and country data in `src/lib/places.ts` are rough placeholders; replace with fare history and a maintained country dataset.
 - No email provider yet: "Email me a copy" is recorded and flagged in the researcher queue, and the researcher sends the link.
-- Payment webhooks not added (payment is confirmed on the return page only).
+- Payment webhooks and refunds are tested against simulated processor answers, **not yet with real Paystack or Stripe test keys**.
+- EUR receipts are proof of payment, not official Portuguese invoices. Ask an accountant about certified invoicing software before selling in Portugal.
 - Terms and privacy text is a placeholder for legal review.

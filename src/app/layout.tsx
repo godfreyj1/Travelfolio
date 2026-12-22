@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import TrackVisit from "@/components/TrackVisit";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </nav>
           </div>
         </header>
+        <TrackVisit />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-slate-200 bg-white text-xs text-slate-500">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-5 py-6">

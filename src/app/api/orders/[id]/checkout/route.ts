@@ -1,5 +1,7 @@
 import { planningFee } from "@/lib/currency";
+import { attemptsOf } from "@/lib/billing";
 import { demoAllowed, startCheckout } from "@/lib/payments";
+import { getSettings } from "@/lib/settings";
 import { getOrder, updateOrder } from "@/lib/store";
 import { DetailsSchema } from "@/lib/validate";
 
@@ -12,14 +14,18 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   const details = DetailsSchema.safeParse(body?.details);
   if (!details.success) return Response.json({ error: details.error.issues[0]?.message ?? "Invalid details" }, { status: 400 });
   const tier = body?.tier === "assisted" ? "assisted" : "blueprint";
-  const fee = { amount: planningFee(tier, order.check.days, order.check.currency), currency: order.check.currency };
+  const fee = { amount: planningFee(tier, order.check.days, order.check.currency, (await getSettings()).fees), currency: order.check.currency };
   const demo = body?.demo === true;
   if (demo && !demoAllowed()) return Response.json({ error: "Demo payments are switched off on this site." }, { status: 403 });
-  const updated = (await updateOrder(id, { details: details.data, tier, fee, status: "awaiting_payment", demoPayment: demo }))!;
+  const updated = (await updateOrder(id, (o) => (["preview", "awaiting_payment"].includes(o.status)
+    ? { attempts: attemptsOf(o), details: details.data, tier, fee, status: "awaiting_payment" }
+    : {})))!;
+  if (updated.status !== "awaiting_payment") return Response.json({ error: "Order already paid" }, { status: 409 });
   const base = process.env.PUBLIC_BASE_URL ?? new URL(req.url).origin;
   try {
-    const { url, ref } = await startCheckout(updated, base, demo);
-    await updateOrder(id, { paymentRef: ref });
+    const { url, attempt } = await startCheckout(updated, base, demo);
+    // Keep every checkout: the customer may go back and pay an earlier one.
+    await updateOrder(id, (o) => ({ paymentRef: attempt.ref, attempts: [...(o.attempts ?? []).filter((a) => a.ref !== attempt.ref), attempt] }));
     return Response.json({ url });
   } catch (e) {
     console.error("[checkout]", e);

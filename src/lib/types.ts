@@ -181,6 +181,7 @@ export interface BudgetCheckResult {
   cheapestPossible: number;
   currency: Currency;
   usingLiveData: boolean;
+  blueprintFee?: number; // current planning fee for this trip length
 }
 
 export interface Insight {
@@ -228,4 +229,66 @@ export interface Order {
   demoPayment?: boolean;
   emailRequestedAt?: string;
   emailSentAt?: string;
+  assignedTo?: string; // staff id
+  attribution?: Attribution;
+  attempts?: PaymentAttempt[]; // every checkout started
+  payments?: Payment[]; // every payment confirmed by the processor
+  refunds?: Refund[];
+  statusBeforeRefund?: OrderStatus;
+}
+
+/** Where the visitor came from, e.g. an ad's utm_source. No personal identifiers. */
+export interface Attribution {
+  source: string;
+  campaign?: string;
+}
+
+export type Processor = "stripe" | "paystack" | "mock";
+/** live: real money. test: processor test keys. demo: the pretend checkout page. */
+export type PaymentMode = "live" | "test" | "demo";
+
+export interface PaymentAttempt extends Money {
+  ref: string; // Paystack reference or Stripe Checkout session id
+  processor: Processor;
+  mode: PaymentMode;
+  tier: Tier;
+  startedAt: string;
+}
+
+/** Who issued a receipt, copied at payment time so later settings changes don't alter it. */
+export interface Seller {
+  legalName: string;
+  address: string;
+  regNo: string;
+  email: string;
+  vatNumber: string;
+  vatRate: number; // percent, included in the price; 0 when not registered
+}
+
+export interface Payment extends Money {
+  ref: string;
+  processor: Processor;
+  mode: PaymentMode;
+  tier: Tier;
+  paidAt: string;
+  receiptNo: string;
+  customerName: string;
+  seller?: Seller;
+  processorFee?: number; // what the processor kept, when it tells us
+  processorId?: string; // Stripe payment intent
+}
+
+/** requested: sending to the processor. check: we don't know if the processor accepted it. */
+export type RefundStatus = "requested" | "pending" | "processed" | "failed" | "check";
+
+export interface Refund extends Money {
+  id: string;
+  paymentRef: string;
+  reason: string;
+  via: "processor" | "manual" | "dashboard"; // dashboard: started in Paystack/Stripe directly
+  status: RefundStatus;
+  by: string;
+  at: string;
+  processorRef?: string;
+  error?: string;
 }

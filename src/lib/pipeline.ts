@@ -3,7 +3,7 @@ import { draftItinerary } from "./ai";
 import { freeInsights, fullInsights } from "./insights";
 import { solve } from "./solver";
 import { getOrder, updateOrder } from "./store";
-import type { BlueprintDetails, BudgetCheckInput, PlanOption } from "./types";
+import type { BlueprintDetails, BudgetCheckInput, Order, OrderStatus, PlanOption } from "./types";
 
 /** Defaults used before the traveller has given the paid-step details. */
 export function defaultDetails(check: BudgetCheckInput): BlueprintDetails {
@@ -29,15 +29,27 @@ export async function previewOrder(id: string) {
   return updateOrder(id, { options, insights: freeInsights(order.check, flights) });
 }
 
+/** Drafting takes a while; a refund made in the meantime must stand. */
+const afterDraft = (o: Order): OrderStatus => (o.status === "refunded" ? "refunded" : "in_review");
+
 export async function draftOrder(id: string) {
   const order = await getOrder(id);
   if (!order || !order.details) return null;
   const options = await plan(order.check, order.details);
   if (!options.length) {
-    return updateOrder(id, { status: "in_review", options: [], reviewerNotes: "No flights met the routing/connection rules. Researcher to source manually." });
+    return updateOrder(id, (o) => ({ status: afterDraft(o), options: [], reviewerNotes: "No flights met the routing/connection rules. Researcher to source manually." }));
   }
   const draft = await draftItinerary(order.check, order.details, options[0]);
   const flights = options[0].lines.find((l) => l.category === "flights")?.amount ?? 0;
   const insights = [...freeInsights(order.check, flights), ...fullInsights(order.check, options[0])];
-  return updateOrder(id, { status: "in_review", options, insights, itinerary: draft.days, entry: draft.entry, pricesVerifiedAt: undefined });
+  return updateOrder(id, (o) => ({ status: afterDraft(o), options, insights, itinerary: draft.days, entry: draft.entry, pricesVerifiedAt: undefined }));
+}
+
+/** For background use after a payment: a failure is logged and shows up on the admin overview. */
+export async function draftSafely(id: string) {
+  try {
+    await draftOrder(id);
+  } catch (e) {
+    console.error("[draft] failed", id, e);
+  }
 }

@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { ModeBadge, StatusBadge } from "@/components/admin/Badges";
+import Tile from "@/components/admin/Tile";
+import { requirePage } from "@/lib/admin";
+import { alerts, isLate, isOpen, paidAt } from "@/lib/attention";
+import { ledger, totals } from "@/lib/billing";
+import { fmt, fmtExact } from "@/lib/currency";
+import { dayOf, hoursSince, today } from "@/lib/dates";
+import { liveProviders } from "@/lib/providers";
+import { getSettings } from "@/lib/settings";
+import { can, listStaff, OWNER } from "@/lib/staff";
+import { listOrders } from "@/lib/store";
+import { tripTitle } from "@/lib/trip";
+
+export default async function AdminHome() {
+  const who = await requirePage("orders");
+  const [orders, staff, settings] = await Promise.all([listOrders(), listStaff(), getSettings()]);
+  const queue = orders.filter(isOpen).sort((a, b) => paidAt(a).localeCompare(paidAt(b)));
+  const money = can(who, "billing");
+  const todo = alerts(orders).filter((a) => money || !a.money);
+  const month = today().slice(0, 7);
+  const rows = ledger(orders).filter((r) => r.mode === "live" && dayOf(r.paidAt).startsWith(month));
+  const names = new Map([[OWNER.id, OWNER.name], ...staff.map((s) => [s.id, s.name] as [string, string])]);
+  const p = liveProviders();
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold">Overview</h1>
+        <p className="mt-1 text-xs text-slate-500">Data sources: flights {p.flights} · hotels {p.hotels} · transfers {p.transfers} · activities {p.activities}</p>
+      </div>
+      {can(who, "manage") && !settings.seller.legalName && (
+        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Receipts don&apos;t show your business name yet. <Link href="/admin/settings" className="font-semibold underline">Add your business details</Link></p>
+      )}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Tile label="Blueprints to review" value={queue.length} />
+        <Tile label="Due or overdue" value={queue.filter(isLate).length} note="Paid 20 or more hours ago" />
+        {money && (["ZAR", "EUR"] as const).map((c) => {
+          const t = totals(rows, c);
+          return <Tile key={c} label={`Kept this month, ${c}`} value={fmtExact(t.net, c)} note={`${t.count} live payment${t.count === 1 ? "" : "s"}, after refunds and known fees`} />;
+        })}
+      </div>
+
+      {todo.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-bold">Needs attention</h2>
+          <ul className="divide-y divide-slate-200 rounded-2xl border border-amber-300 bg-amber-50 text-sm">
+            {todo.map((a, i) => (
+              <li key={i} className="flex flex-wrap justify-between gap-2 px-4 py-3"><span>{a.text}</span><Link className="font-mono text-brand underline" href={`/admin/orders/${a.orderId}`}>{a.orderId}</Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold">Review queue, oldest first</h2>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Trip</th><th>Fee</th><th>Waiting</th><th>Assigned to</th><th>Status</th></tr></thead>
+            <tbody>
+              {queue.length === 0 && <tr><td colSpan={6} className="text-center text-slate-500">Nothing to review. Paid orders appear here.</td></tr>}
+              {queue.map((o) => (
+                <tr key={o.id}>
+                  <td><Link className="font-mono text-brand underline" href={`/admin/orders/${o.id}`}>{o.id}</Link></td>
+                  <td>{tripTitle(o.check)} · {o.check.days}d · cap {fmt(o.check.budget, o.check.currency)}</td>
+                  <td className="whitespace-nowrap">{o.fee ? fmtExact(o.fee.amount, o.fee.currency) : "-"} {ledger([o])[0] && <ModeBadge mode={ledger([o])[0].mode} />}</td>
+                  <td className={`whitespace-nowrap ${isLate(o) ? "font-bold text-rose-700" : ""}`}>{hoursSince(paidAt(o))} h</td>
+                  <td>{(o.assignedTo && names.get(o.assignedTo)) ?? "Nobody"}</td>
+                  <td><StatusBadge status={o.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** Reads per-request data (cookies, orders); render on demand. */
+export const instant = false;

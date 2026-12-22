@@ -1,19 +1,26 @@
 /**
- * Planning-fee checkout. We only ever charge the planning fee; travel itself
- * is paid by the traveller directly to suppliers.
+ * Talks to the payment processors. We only ever charge the planning fee;
+ * travel itself is paid by the traveller directly to suppliers.
  * EUR -> Stripe Checkout. ZAR -> Paystack when configured, else Stripe.
  * With no keys configured, a mock checkout marks the order paid (dev only).
- * NOT YET TESTED against live keys.
+ * Recording payments and refunds on orders happens in billing.ts.
  */
-import type { Currency, Order } from "./types";
-
-export type Processor = "stripe" | "paystack" | "mock";
+import { createHmac, timingSafeEqual } from "crypto";
+import type { Currency, Order, Payment, PaymentAttempt, PaymentMode, Processor, Refund, RefundStatus } from "./types";
 
 export function processorFor(currency: Currency, demo = false): Processor {
   if (demo || process.env.DEMO_PAYMENTS === "1") return "mock";
   if (currency === "ZAR" && process.env.PAYSTACK_SECRET_KEY) return "paystack";
   if (process.env.STRIPE_SECRET_KEY) return "stripe";
   return "mock";
+}
+
+const keyOf = (p: Processor) => (p === "paystack" ? process.env.PAYSTACK_SECRET_KEY : process.env.STRIPE_SECRET_KEY) ?? "";
+
+/** Only a key we recognise as live counts as real money. */
+export function modeOf(p: Processor): PaymentMode {
+  if (p === "mock") return "demo";
+  return /^[a-z]+_live_/.test(keyOf(p)) ? "live" : "test";
 }
 
 /**
@@ -25,11 +32,35 @@ export function demoAllowed() {
   return process.env.NODE_ENV !== "production" || process.env.ALLOW_MOCK_PAYMENTS === "1" || process.env.DEMO_PAYMENTS === "1";
 }
 
-export async function startCheckout(order: Order, baseUrl: string, demo = false): Promise<{ url: string; ref: string; processor: Processor }> {
+export const toCents = (amount: number) => Math.round(amount * 100);
+
+/** Answer we understood and that said no. Anything else (timeouts, 5xx) means "unknown". */
+export class ProcessorError extends Error {}
+
+async function call(p: "stripe" | "paystack", method: "GET" | "POST", path: string, body?: URLSearchParams | object, idempotencyKey?: string) {
+  const form = body instanceof URLSearchParams;
+  const res = await fetch(`${p === "stripe" ? "https://api.stripe.com/v1" : "https://api.paystack.co"}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${keyOf(p)}`,
+      ...(body ? { "Content-Type": form ? "application/x-www-form-urlencoded" : "application/json" } : {}),
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
+    body: form ? body : body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(20_000),
+  });
+  const json = await res.json().catch(() => null);
+  const name = p === "stripe" ? "Stripe" : "Paystack";
+  if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 409) throw new ProcessorError(`${name}: ${json?.error?.message ?? json?.message ?? res.status}`);
+  if (!res.ok || !json || json.status === false) throw new Error(`${name}: ${json?.error?.message ?? json?.message ?? res.status}`);
+  return json;
+}
+
+export async function startCheckout(order: Order, baseUrl: string, demo = false): Promise<{ url: string; attempt: PaymentAttempt }> {
   const fee = order.fee!;
   const processor = processorFor(fee.currency, demo);
   const ret = `${baseUrl}/order/${order.id}/return`;
-  const name = order.tier === "assisted" ? "Travelfolio Assisted Booking" : "Travelfolio Trip Blueprint";
+  const attempt = (ref: string): PaymentAttempt => ({ ...fee, ref, processor, mode: modeOf(processor), tier: order.tier, startedAt: new Date().toISOString() });
 
   if (processor === "stripe") {
     const body = new URLSearchParams({
@@ -40,64 +71,97 @@ export async function startCheckout(order: Order, baseUrl: string, demo = false)
       "metadata[order_id]": order.id,
       "line_items[0][quantity]": "1",
       "line_items[0][price_data][currency]": fee.currency.toLowerCase(),
-      "line_items[0][price_data][unit_amount]": String(Math.round(fee.amount * 100)),
-      "line_items[0][price_data][product_data][name]": name,
+      "line_items[0][price_data][unit_amount]": String(toCents(fee.amount)),
+      "line_items[0][price_data][product_data][name]": tierName(order.tier),
     });
     if (order.details?.email) body.set("customer_email", order.details.email);
-    const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, "Content-Type": "application/x-www-form-urlencoded" },
-      body,
-    });
-    const json = await res.json();
-    if (!res.ok) throw new Error(`Stripe: ${json?.error?.message ?? res.status}`);
-    return { url: json.url, ref: json.id, processor };
+    const json = await call("stripe", "POST", "/checkout/sessions", body);
+    return { url: json.url, attempt: attempt(json.id) };
   }
 
   if (processor === "paystack") {
     const reference = `tf_${order.id}_${Date.now()}`;
-    const res = await fetch("https://api.paystack.co/transaction/initialize", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: order.details?.email,
-        amount: Math.round(fee.amount * 100),
-        currency: "ZAR",
-        reference,
-        callback_url: ret,
-        metadata: { order_id: order.id },
-      }),
+    const json = await call("paystack", "POST", "/transaction/initialize", {
+      email: order.details?.email,
+      amount: toCents(fee.amount),
+      currency: fee.currency,
+      reference,
+      callback_url: ret,
+      metadata: { order_id: order.id },
     });
-    const json = await res.json();
-    if (!res.ok || !json.status) throw new Error(`Paystack: ${json?.message ?? res.status}`);
-    return { url: json.data.authorization_url, ref: reference, processor };
+    return { url: json.data.authorization_url, attempt: attempt(reference) };
   }
 
   if (!demoAllowed()) throw new Error("No payment processor configured");
-  return { url: `${baseUrl}/order/${order.id}/demo-checkout`, ref: `demo_${order.id}`, processor };
+  return { url: `${baseUrl}/order/${order.id}/demo-checkout`, attempt: attempt(`demo_${order.id}`) };
 }
 
-/** Confirms payment server-side; never trust the redirect alone. */
-export async function verifyPayment(order: Order, params: URLSearchParams): Promise<boolean> {
-  const fee = order.fee!;
-  const processor = processorFor(fee.currency, order.demoPayment);
-  if (processor === "stripe") {
-    const id = params.get("session_id");
-    if (!id || id !== order.paymentRef) return false;
-    const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(id)}`, {
-      headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
-    });
-    const json = await res.json();
-    return res.ok && json.payment_status === "paid" && json.client_reference_id === order.id;
+export const tierName = (tier: Order["tier"]) => (tier === "assisted" ? "Travelfolio Assisted Booking" : "Travelfolio Trip Blueprint");
+
+export interface Confirmed {
+  paidAt?: string;
+  processorFee?: number;
+  processorId?: string;
+}
+
+/** Asks the processor whether this checkout was really paid, for the right amount. Never trust the redirect alone. */
+export async function verifyAttempt(orderId: string, a: PaymentAttempt): Promise<Confirmed | null> {
+  if (a.processor === "mock") return demoAllowed() ? {} : null;
+  if (a.processor === "stripe") {
+    const s = await call("stripe", "GET", `/checkout/sessions/${encodeURIComponent(a.ref)}`);
+    const ok = s.payment_status === "paid" && s.client_reference_id === orderId && s.amount_total === toCents(a.amount) && s.currency === a.currency.toLowerCase();
+    return ok ? { processorId: typeof s.payment_intent === "string" ? s.payment_intent : undefined } : null;
   }
-  if (processor === "paystack") {
-    const ref = params.get("reference") ?? params.get("trxref");
-    if (!ref || ref !== order.paymentRef) return false;
-    const res = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(ref)}`, {
-      headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
-    });
-    const json = await res.json();
-    return res.ok && json.data?.status === "success" && json.data?.amount === Math.round(fee.amount * 100) && json.data?.currency === "ZAR";
+  const { data } = await call("paystack", "GET", `/transaction/verify/${encodeURIComponent(a.ref)}`);
+  if (data?.status !== "success" || data.amount !== toCents(a.amount) || data.currency !== a.currency) return null;
+  return { paidAt: data.paid_at ?? undefined, processorFee: typeof data.fees === "number" ? data.fees / 100 : undefined };
+}
+
+const STRIPE_REFUND: Record<string, RefundStatus> = { succeeded: "processed", pending: "pending", requires_action: "pending", failed: "failed", canceled: "failed" };
+const PAYSTACK_REFUND: Record<string, RefundStatus> = { processed: "processed", pending: "pending", processing: "pending", "needs-attention": "check", failed: "failed" };
+export const refundStatus = (p: Processor, s: string): RefundStatus => (p === "stripe" ? STRIPE_REFUND : PAYSTACK_REFUND)[s] ?? "check";
+
+export async function sendRefund(orderId: string, pay: Payment, r: Refund): Promise<{ status: RefundStatus; processorRef?: string }> {
+  if (pay.processor === "mock") return { status: "processed" };
+  if (pay.processor === "stripe") {
+    const intent = pay.processorId ?? (await call("stripe", "GET", `/checkout/sessions/${encodeURIComponent(pay.ref)}`)).payment_intent;
+    const json = await call("stripe", "POST", "/refunds", new URLSearchParams({
+      payment_intent: intent, amount: String(toCents(r.amount)), "metadata[order_id]": orderId, "metadata[refund_id]": r.id,
+    }), r.id);
+    return { status: refundStatus("stripe", json.status), processorRef: json.id };
   }
-  return params.get("mock") === "1" && demoAllowed();
+  // Our own reference stops Paystack from making the same refund twice.
+  const { data } = await call("paystack", "POST", "/refund", {
+    transaction: pay.ref, amount: toCents(r.amount), currency: r.currency, reference: r.id, merchant_note: `Order ${orderId}: ${r.reason}`.slice(0, 200),
+  });
+  return { status: refundStatus("paystack", data?.status), processorRef: data?.id === undefined ? undefined : String(data.id) };
+}
+
+export async function fetchRefund(p: Processor, processorRef: string): Promise<RefundStatus> {
+  if (p === "mock") return "processed";
+  if (p === "stripe") return refundStatus(p, (await call("stripe", "GET", `/refunds/${encodeURIComponent(processorRef)}`)).status);
+  return refundStatus(p, (await call("paystack", "GET", `/refund/${encodeURIComponent(processorRef)}`)).data?.status);
+}
+
+const hexEqual = (a: string, b: string) => {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
+
+/** Paystack signs the raw body with the secret key (x-paystack-signature, HMAC SHA-512). */
+export function paystackSigned(raw: string, signature: string | null): boolean {
+  const key = process.env.PAYSTACK_SECRET_KEY;
+  return Boolean(key && signature && hexEqual(createHmac("sha512", key).update(raw).digest("hex"), signature));
+}
+
+/** Stripe-Signature: t=<seconds>,v1=<HMAC SHA-256 of "t.body">. Rejects anything older than five minutes. */
+export function stripeSigned(raw: string, header: string | null, now = Date.now()): boolean {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!secret || !header) return false;
+  const parts = header.split(",").map((p) => p.trim().split("=") as [string, string]);
+  const t = parts.find(([k]) => k === "t")?.[1];
+  if (!t || !(Math.abs(now / 1000 - Number(t)) <= 300)) return false;
+  const expected = createHmac("sha256", secret).update(`${t}.${raw}`).digest("hex");
+  return parts.some(([k, v]) => k === "v1" && hexEqual(expected, v ?? ""));
 }
