@@ -7,6 +7,7 @@ import { audit } from "@/lib/audit";
 import { confirmPayment, attemptsOf, refreshRefund, refundPayment, setRefund } from "@/lib/billing";
 import { fmtExact } from "@/lib/currency";
 import { changeVat, closeRequest, saveNumbers } from "@/lib/invoicing";
+import { giveBack, logCall, OUTCOMES, takeCall } from "@/lib/calls";
 import { eraseCustomer } from "@/lib/customers";
 import { draftOrder } from "@/lib/pipeline";
 import { isCountry } from "@/lib/countries";
@@ -149,6 +150,43 @@ export async function settleInvoiceRequest(f: FormData): Promise<Result> {
     await audit(who, status === "sent" ? "Marked the customer's invoice as sent" : "Declined an invoice request", id);
     return status === "sent" ? "Marked as sent." : "Declined. Email the customer to explain why.";
   });
+}
+
+// ---- Assisted bookings ----
+
+export async function claimCall(f: FormData): Promise<Result> {
+  const ref = text(f, "ref");
+  const r = await attempt(async () => {
+    const who = await requireCan("calls");
+    await audit(who, "Took this assisted booking", await takeCall(ref, who));
+    return "Taken.";
+  });
+  if (r.ok) redirect(`/admin/calls/${encodeURIComponent(ref)}`);
+  return r;
+}
+
+export async function returnCall(f: FormData): Promise<Result> {
+  const r = await attempt(async () => {
+    const who = await requireCan("calls");
+    await audit(who, "Gave back this assisted booking", await giveBack(text(f, "ref"), who));
+    return "Given back.";
+  });
+  if (r.ok) redirect("/admin/calls");
+  return r;
+}
+
+export async function recordCall(f: FormData): Promise<Result> {
+  let done = false;
+  const r = await attempt(async () => {
+    const who = await requireCan("calls");
+    const outcome = z.enum(["no_answer", "call_again", "done"], "Choose the result").parse(text(f, "outcome"));
+    const note = z.string().min(2, "Add a short note").max(500).parse(text(f, "note"));
+    await audit(who, `Assisted booking call: ${OUTCOMES[outcome]}`, await logCall(text(f, "ref"), who, outcome, note));
+    done = outcome === "done";
+    return "Saved.";
+  });
+  if (r.ok && done) redirect("/admin/calls");
+  return r;
 }
 
 // ---- Customers ----

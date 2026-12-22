@@ -6,7 +6,7 @@ import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 const fmt = (n: number, c: Currency) =>
   new Intl.NumberFormat(c === "EUR" ? "en-IE" : "en-ZA", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
 
-export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct, countries }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number; direct: boolean; countries: Array<{ code: string; name: string }> }) {
+export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct, countries, callTimes }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number; direct: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
   const [d, setD] = useState<BlueprintDetails>({
     email: "", name: "", nationality: "", bags: 1, fareFlex: "nonrefundable", maxStops: direct ? 0 : 2, minLayoverHours: 1.5,
     neighbourhood: "rail", ground: ["public"], priority: "cabin", notes: "", country: "",
@@ -29,7 +29,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
     setBusy(true); setErr(null); setDemoOffer(false);
     const r = await fetch(`/api/orders/${orderId}/checkout`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tier, demo, details: { ...d, secondNationality: d.secondNationality || undefined } }),
+      body: JSON.stringify({ tier, demo, details: { ...d, phone: tier === "assisted" ? d.phone : undefined, secondNationality: d.secondNationality || undefined } }),
     });
     const j = await r.json();
     if (!r.ok) { setErr(j.error); setDemoOffer(Boolean(j.demoAvailable)); setBusy(false); return; }
@@ -123,9 +123,16 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
         <label className={`card cursor-pointer p-4 ${tier === "assisted" ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <input type="radio" className="sr-only" checked={tier === "assisted"} onChange={() => setTier("assisted")} />
           <span className="font-semibold">Assisted Booking · {fmt(assistedFee, currency)}</span>
-          <span className="mt-1 block text-xs text-slate-600">Blueprint plus a guided booking session on your own card.</span>
+          <span className="mt-1 block text-xs text-slate-600">Blueprint plus a phone call to guide you through booking, on your own card.</span>
         </label>
       </fieldset>
+
+      {tier === "assisted" && <>
+        <div><label className="label" htmlFor="phone">Phone number, with country code</label><input id="phone" type="tel" autoComplete="tel" className="input" required maxLength={22} placeholder="+351 912 345 678" value={d.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></div>
+        <div><label className="label" htmlFor="callTime">Best time to call, your local time</label>
+          <select id="callTime" className="input" value={d.callTime ?? "any"} onChange={(e) => set("callTime", e.target.value as NonNullable<BlueprintDetails["callTime"]>)}>{Object.entries(callTimes).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+        <p className="text-xs text-slate-600 sm:col-span-2">Our booking assistants work from a call centre in South Africa. They see your name, phone number and trip plan, and will never ask for card details, passwords or PINs.</p>
+      </>}
 
       <label className="flex items-start gap-2 text-xs text-slate-600 sm:col-span-2">
         <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5" />

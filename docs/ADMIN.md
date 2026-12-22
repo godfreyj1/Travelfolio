@@ -13,14 +13,18 @@ Open `/admin`. As the owner, leave the email empty and use `ADMIN_PASSWORD` from
 
 ## Who can do what
 
-| | Owner | Finance | Researcher |
-| --- | --- | --- | --- |
-| See orders | Yes | Yes | Yes |
-| Edit and publish Blueprints | Yes | | Yes |
-| Payments, refunds, spreadsheets | Yes | Yes | |
-| Analytics and ad spend | Yes | Yes | |
-| Customer list | Yes | Yes | |
-| Erase customers, staff, settings, activity log | Yes | | |
+| | Owner | Finance | Trip support | Call centre |
+| --- | --- | --- | --- | --- |
+| See orders | Yes | Yes | Yes | |
+| Edit and publish Blueprints | Yes | | Yes | |
+| Payments, refunds, spreadsheets | Yes | Yes | | |
+| Analytics and ad spend | Yes | Yes | | |
+| Customer list | Yes | Yes | | |
+| Erase customers, staff, settings, activity log | Yes | | | |
+| Assisted bookings: take, call, record | Yes | | | Yes |
+
+## Assisted bookings
+Call centre agents get their own accounts with the **Call centre** role. They take bookings from **Assisted**, call the customer and record the result. Contract, privacy and VAT points to settle first: [CALL-CENTRE.md](CALL-CENTRE.md).
 
 ## Refunds
 Open the order → Billing → **Refund this payment**. Full and partial refunds work. A full refund closes the customer's Blueprint.

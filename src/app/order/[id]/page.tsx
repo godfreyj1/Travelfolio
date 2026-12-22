@@ -7,6 +7,7 @@ import EmailCopyButton from "@/components/EmailCopyButton";
 import MaskedPreview from "@/components/MaskedPreview";
 import { bookingRefOf } from "@/lib/billing";
 import { fmt, planningFee } from "@/lib/currency";
+import { CALL_TIMES } from "@/lib/calls";
 import { COUNTRIES } from "@/lib/countries";
 import { HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
 import { CABIN_LABEL } from "@/lib/solver";
@@ -47,7 +48,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
           <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">Unlock the full Blueprint · {fmt(blueprintFee, c.currency)}</h2>
             <p className="mb-4 text-sm text-slate-600">A few more details so we can price it exactly. Full refund if we can&apos;t make your numbers work.</p>
-            <DetailsForm countries={COUNTRIES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={planningFee("assisted", c.days, c.currency, fees)} direct={c.routing === "direct"} />
+            <DetailsForm countries={COUNTRIES} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={planningFee("assisted", c.days, c.currency, fees)} direct={c.routing === "direct"} />
           </section>
         </div>
       )}
@@ -77,6 +78,9 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
               <span className="text-xs text-slate-600">Bookmark this page to come back any time. Booking reference: <b>{bookingRefOf(order)}</b></span>
             </div>
           </div>
+          {order.tier === "assisted" && !order.call?.doneAt && (
+            <p className="card text-sm"><b>Your guided booking call:</b> we&apos;ll call {order.details?.phone ? `you on the number ending ${order.details.phone.replace(/\D/g, "").slice(-3)}` : "you"} once your Blueprint is ready ({CALL_TIMES[order.details?.callTime ?? "any"].toLowerCase()}). Have this page open. You book and pay on each supplier&apos;s own site: we&apos;ll never ask for card details, passwords or PINs.</p>
+          )}
           {order.options && order.options.length > 0 ? (
             <BlueprintView check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} verifiedAt={order.pricesVerifiedAt} insights={order.insights} />
           ) : (

@@ -19,6 +19,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   const details = DetailsSchema.safeParse(body?.details);
   if (!details.success) return Response.json({ error: details.error.issues[0]?.message ?? "Invalid details" }, { status: 400 });
   const tier = body?.tier === "assisted" ? "assisted" : "blueprint";
+  if (tier === "assisted" && !details.data.phone) return Response.json({ error: "Enter your phone number so we can call you." }, { status: 400 });
+  // The number is only for the call, so it isn't kept for customers who don't want one.
+  if (tier !== "assisted") Object.assign(details.data, { phone: undefined, callTime: undefined });
   const fee = { amount: planningFee(tier, order.check.days, order.check.currency, (await getSettings()).fees), currency: order.check.currency };
   const demo = body?.demo === true;
   if (demo && !demoAllowed()) return Response.json({ error: "Demo payments are switched off on this site." }, { status: 403 });
