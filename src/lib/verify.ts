@@ -1,0 +1,79 @@
+/**
+ * Automatic Blueprint checks, run by the platform after every draft (no
+ * person). Two kinds:
+ *  - rule checks the platform can always prove itself (budget arithmetic,
+ *    cap, 90-minute connections, every night covered, car inside the trip);
+ *  - source checks: which parts came from a live third-party API and which
+ *    are still estimates. An estimate is never labelled as verified.
+ */
+import { MIN_CONNECTION_MINUTES } from "./solver";
+import { addDays } from "./trip";
+import type { BlueprintDetails, BudgetCheckInput, PartCheck, PlanOption } from "./types";
+
+/** The approved API each part needs before it can be shown as a live price. */
+export const NEEDS: Record<string, string> = {
+  Flights: "Duffel (set DUFFEL_ACCESS_TOKEN)",
+  Hotels: "a hotel supplier API, e.g. Booking.com Demand API, Expedia Rapid or Hotelbeds",
+  "Between cities": "a rail and coach API, e.g. Trainline Partner Solutions or Rail Europe",
+  "Car hire": "a car-hire broker API, e.g. DiscoverCars or Rentalcars partner feed",
+  "Airport & local transport": "transit fares (Google Routes gives journey times only)",
+  Sightseeing: "an activities API, e.g. GetYourGuide or Viator partner API",
+  "Entry & visa rules": "a visa and entry-rules API, e.g. Sherpa or IATA Timatic",
+};
+
+function source(part: string, sources: string[], at: string): PartCheck {
+  const live = sources.length > 0 && sources.every((s) => !s.includes("estimate"));
+  const partly = !live && sources.some((s) => s !== "estimate");
+  const name = [...new Set(sources.flatMap((s) => s.split("+")).filter((s) => s !== "estimate"))].join(", ");
+  return live
+    ? { part, status: "live", source: name, checkedAt: at, note: `Live price from ${name}. Prices can still change until you book.` }
+    : { part, status: "estimate", source: partly ? `${name} + estimate` : "estimate", checkedAt: at,
+        note: `${partly ? `Journey times from ${name}; price is` : "Price is"} a Travelfolio estimate. Confirm it on the booking link before you pay.`, needs: NEEDS[part] ?? "a supplier API" };
+}
+
+export function verifyBlueprint(check: BudgetCheckInput, details: BlueprintDetails, options: PlanOption[], hasEntry: boolean): PartCheck[] {
+  const at = new Date().toISOString();
+  const out: PartCheck[] = [];
+  const rule = (part: string, ok: boolean, good: string, bad: string) =>
+    out.push({ part, status: ok ? "passed" : "failed", source: "Travelfolio checks", checkedAt: at, note: ok ? good : bad });
+
+  if (!options.length) {
+    rule("Flights found", false, "", "No flights met the routing and connection rules.");
+    return out;
+  }
+  // Rule checks on every option the customer sees.
+  const sumsOk = options.every((o) => Math.abs(o.lines.reduce((s, l) => s + l.amount, 0) - o.total) <= 1);
+  rule("Budget arithmetic", sumsOk, "Every line adds up to the totals shown.", "A total doesn't match its lines.");
+  const capOk = options[0].underCapBy >= 0;
+  rule("Hard budget cap", capOk, "The recommended plan is under your cap, including the buffer.", "Even the closest plan is over the cap.");
+  const minConn = Math.max(MIN_CONNECTION_MINUTES, details.minLayoverHours * 60);
+  const connOk = options.every((o) => o.flight.legs.every((l) => l.times.minConnectionMinutes === undefined || l.times.minConnectionMinutes >= minConn));
+  rule("Connections", connOk, `Every connection is at least ${Math.round(minConn)} minutes.`, `A connection is shorter than ${Math.round(minConn)} minutes.`);
+  const directOk = check.routing !== "direct" || options.every((o) => o.flight.legs.every((l) => l.times.stops === 0));
+  rule("Direct flights", directOk, check.routing === "direct" ? "All flights are direct, as you asked." : "Connections allowed, as you asked.", "A flight has a stop although you asked for direct only.");
+  const nights = check.days - 1;
+  const nightsOk = options.every((o) => o.hotels.reduce((s, h) => s + h.nights, 0) === nights);
+  rule("Every night covered", nightsOk, `A hotel is booked for all ${nights} nights.`, "Some nights have no hotel.");
+  if (check.carHire) {
+    const end = addDays(check.departDate, check.days - 1);
+    const carOk = check.carHire.pickupDate >= check.departDate && check.carHire.dropoffDate <= end;
+    rule("Car hire dates", carOk, "The car is collected and returned within your trip.", "The car dates fall outside the trip.");
+  }
+
+  // Where each priced part came from (recommended plan).
+  const o = options[0];
+  out.push(source("Flights", [o.flight.source], at));
+  out.push(source("Hotels", o.hotels.map((h) => h.source), at));
+  if (o.hops.length) out.push(source("Between cities", o.hops.map((h) => h.source), at));
+  if (o.car) out.push(source("Car hire", [o.car.source], at));
+  out.push(source("Airport & local transport", [o.transfer.source], at));
+  if (o.activities.length) out.push(source("Sightseeing", o.activities.map((a) => a.source), at));
+  if (hasEntry) {
+    out.push({ part: "Entry & visa rules", status: "estimate", source: "AI draft", checkedAt: at,
+      note: "General guidance only. Confirm with the official government or airline source before you travel.", needs: NEEDS["Entry & visa rules"] });
+  }
+  return out;
+}
+
+export const allLive = (checks: PartCheck[]) => checks.every((c) => c.status === "live" || c.status === "passed");
+export const anyFailed = (checks: PartCheck[]) => checks.some((c) => c.status === "failed");

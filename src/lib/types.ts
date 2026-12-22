@@ -238,6 +238,16 @@ export interface EntryNotes {
   touristTax: string;
 }
 
+/** One automatic check on a Blueprint. "estimate" is never shown as verified. */
+export interface PartCheck {
+  part: string;
+  status: "passed" | "failed" | "live" | "estimate";
+  source: string;
+  checkedAt: string;
+  note: string; // shown to the customer
+  needs?: string; // staff only: the API that would make this part live
+}
+
 export type OrderStatus = "preview" | "awaiting_payment" | "paid" | "drafted" | "in_review" | "published" | "refunded";
 export type Tier = "blueprint" | "assisted";
 
@@ -255,7 +265,8 @@ export interface Order {
   itinerary?: DayPlan[];
   entry?: EntryNotes;
   reviewerNotes?: string;
-  pricesVerifiedAt?: string;
+  pricesVerifiedAt?: string; // set only when every priced part came from a live API
+  checks?: PartCheck[]; // automatic checks from the last draft
   publishedAt?: string;
   demoPayment?: boolean;
   emailRequestedAt?: string;

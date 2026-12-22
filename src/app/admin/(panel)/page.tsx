@@ -37,8 +37,8 @@ export default async function AdminHome() {
         <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Sales from {behind.length} day{behind.length === 1 ? " haven\u2019t" : "s haven\u2019t"} been handed over for invoicing. <Link href="/admin/invoices" className="font-semibold underline">Open daily sales</Link></p>
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Tile label="Blueprints to review" value={queue.length} />
-        <Tile label="Due or overdue" value={queue.filter(isLate).length} note="Paid 20 or more hours ago" />
+        <Tile label="Blueprints needing a person" value={queue.length} note="Paid Blueprints publish automatically" />
+        <Tile label="Overdue" value={queue.filter(isLate).length} note="Paid over an hour ago, not published" />
         {money && (["ZAR", "EUR"] as const).map((c) => {
           const t = totals(rows, c);
           return <Tile key={c} label={`Kept this month, ${c}`} value={fmtExact(t.net, c)} note={`${t.count} live payment${t.count === 1 ? "" : "s"}, after refunds and known fees`} />;
@@ -57,12 +57,12 @@ export default async function AdminHome() {
       )}
 
       <section>
-        <h2 className="mb-3 text-lg font-bold">Review queue, oldest first</h2>
+        <h2 className="mb-3 text-lg font-bold">Blueprints the platform couldn&apos;t finish, oldest first</h2>
         <div className="table-wrap">
           <table>
             <thead><tr><th>Order</th><th>Trip</th><th>Fee</th><th>Waiting</th><th>Assigned to</th><th>Status</th></tr></thead>
             <tbody>
-              {queue.length === 0 && <tr><td colSpan={6} className="text-center text-slate-500">Nothing to review. Paid orders appear here.</td></tr>}
+              {queue.length === 0 && <tr><td colSpan={6} className="text-center text-slate-500">Nothing waiting. Paid Blueprints are checked and published automatically.</td></tr>}
               {queue.map((o) => (
                 <tr key={o.id}>
                   <td><Link className="font-mono text-brand underline" href={`/admin/orders/${o.id}`}>{o.id}</Link></td>

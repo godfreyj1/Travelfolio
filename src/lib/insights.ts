@@ -1,7 +1,7 @@
 /**
  * Traveller value-adds: season and cheaper-date tips (shown free in the
  * preview) plus money, watch-out and disruption notes (full Blueprint).
- * All figures are estimates and say so; a researcher checks them before publishing.
+ * All figures are estimates and say so.
  */
 import { fmt } from "./currency";
 import { countryInfo, findPlace, lowMonths, seasonOf } from "./places";
