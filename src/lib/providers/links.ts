@@ -9,6 +9,16 @@ const cabinWord: Record<Cabin, string> = {
   first: "first class",
 };
 
+/**
+ * One flight leg on Google Flights, pre-filled with route, date, cabin and
+ * travellers. Google fills single routes from text reliably; it does not fill
+ * multi-city trips from text, so multi-city plans get one link per leg.
+ */
+export function legSearchLink(from: string, to: string, date: string, cabin: Cabin, adults: number) {
+  const q = `One way flights from ${from} to ${to} on ${date} ${cabinWord[cabin]} ${adults} adult${adults > 1 ? "s" : ""}`;
+  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
+}
+
 /** Google Flights search for one-way, return or multi-city trips. */
 export function flightSearchLink(legs: Array<{ from: string; to: string; date: string }>, cabin: Cabin, adults: number) {
   let q: string;

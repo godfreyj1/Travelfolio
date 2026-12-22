@@ -108,6 +108,22 @@ export interface FlightLeg {
   cabin: Cabin;
   summary: string; // e.g. "Lisbon → Tokyo, 1 stop, 2h40 connection"
   times: LegTimes;
+  /** The actual flights on this leg, when a live supplier named them. Hidden in the free preview. */
+  flights?: FlightSegment[];
+  /** Search for this one leg, pre-filled with route, date, cabin and travellers. */
+  searchUrl?: string;
+}
+
+/** One flight within a leg, e.g. TAP Air Portugal TP 1234, LIS 07:40 → FRA 11:20. */
+export interface FlightSegment {
+  airline: string; // marketing (ticket-selling) airline
+  airlineCode: string; // IATA code, e.g. "TP"
+  flightNumber: string; // e.g. "TP 1234"
+  operatedBy?: string; // set when another airline flies it
+  from: string;
+  to: string;
+  departAt: string; // local "YYYY-MM-DDTHH:MM"
+  arriveAt: string;
 }
 
 export interface FlightOption {
