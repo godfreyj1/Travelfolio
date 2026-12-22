@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { attribution } from "@/lib/attribution";
 import { HOLIDAY_TYPES, REASONS } from "@/lib/labels";
 import { COUNTRY_TRIPS, PLACES, countryInfo, findPlace, suggestStops } from "@/lib/places";
@@ -61,6 +61,14 @@ export default function BudgetCheckForm() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<BudgetCheckResult | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  // Bring the verdict into view as soon as it arrives; the form is long, so it is often off-screen.
+  useEffect(() => {
+    if (!res || !resultRef.current) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultRef.current.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    resultRef.current.focus({ preventScroll: true });
+  }, [res]);
 
   const toggleType = (t: HolidayType) =>
     setF((p) => ({ ...p, holidayTypes: p.holidayTypes.includes(t) ? p.holidayTypes.filter((x) => x !== t) : [...p.holidayTypes, t] }));
@@ -395,7 +403,7 @@ export default function BudgetCheckForm() {
         </div>
       </form>
 
-      <div className="lg:col-span-2" aria-live="polite">
+      <div ref={resultRef} tabIndex={-1} className="scroll-mt-6 outline-none lg:col-span-2" aria-live="polite">
         {!res ? (
           <div className="card bg-brand-soft/60 text-sm text-slate-600">
             <p className="font-semibold text-ink">What you get in under 15 seconds</p>
