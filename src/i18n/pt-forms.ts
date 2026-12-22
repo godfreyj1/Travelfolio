@@ -93,7 +93,10 @@ export const PT_FORMS: Messages = {
   "Phone number, with country code": "Número de telefone, com o indicativo do país", "Best time to call, your local time": "Melhor altura para ligar, na sua hora local",
   "Our booking assistants work from a call centre in South Africa. They see your name, phone number and trip plan, and will never ask for card details, passwords or PINs.": "Os nossos assistentes de reservas trabalham num centro de atendimento na África do Sul. Têm acesso ao seu nome, número de telefone e plano de viagem, e nunca lhe pedirão dados do cartão, palavras-passe ou PIN.",
   "I understand Travelfolio sells a planning service, not a travel package. I book and pay suppliers myself. I agree to the": "Compreendo que a Travelfolio vende um serviço de planeamento e não uma viagem organizada. As reservas e os pagamentos aos fornecedores são feitos por mim. Aceito os",
-  "terms and privacy notice": "termos e a política de privacidade",
+  "Terms of Use": "Termos de Utilização", "and have read the": "e li a", "Privacy Policy": "Política de Privacidade",
+  "Please start straight away. I understand that I lose my": "Peço que comecem de imediato. Compreendo que perco o", "14-day right to cancel": "direito de livre resolução de 14 dias",
+  "once my Blueprint has been delivered.": "quando o meu Blueprint for entregue.", "once my guided booking is finished.": "quando a minha reserva orientada estiver concluída.",
+  "Please don't write health details, passport numbers or card details here.": "Não escreva aqui dados de saúde, números de passaporte nem dados de cartões.",
   "Redirecting to payment…": "A encaminhar para o pagamento…", "Pay {amount} securely": "Pagar {amount} em segurança",
   "Continue with a demo payment instead (no money moves)": "Continuar com um pagamento de demonstração (sem movimentar dinheiro)",
 

@@ -22,7 +22,7 @@ The public site is in English (UK) and European Portuguese (same addresses under
 | `/admin/orders/[id]` | Edit every line, entry notes, re-run the engine, mark prices verified, publish, assign, refund |
 | `/api/webhooks/stripe` | Signed payment notifications, so a payment counts even if the customer never returns to the site |
 | `/sample` | Sample Blueprint (Lisbon to Japan, Tokyo then Kyoto, open-jaw, Premium Economy, €4,200) |
-| `/terms` | Draft terms and privacy notice (needs a lawyer before launch) |
+| `/privacy`, `/terms`, `/cookies` | Privacy Policy, Terms of Use and Cookie Policy, in English and Portuguese (need a lawyer before launch). Text and open points: [docs/LEGAL.md](docs/LEGAL.md) |
 
 ### How the engine works
 
@@ -82,4 +82,4 @@ Orders, settings, staff and visitor counts are stored in JSON files (`DATA_DIR`)
 - No email provider yet: "Email me a copy" is recorded and flagged on the admin overview, and staff send the link.
 - Payment webhooks and refunds are tested against simulated processor answers, **not yet with real Stripe test keys**.
 - Every sale is invoiced by a separate certified invoicing system, not chosen yet. Daily sales are ready as Excel and over an API ([docs/INVOICING-API.md](docs/INVOICING-API.md)); the connector to the chosen system still has to be written.
-- Terms and privacy text is a placeholder for legal review.
+- The legal pages need a lawyer's review: [docs/LEGAL.md](docs/LEGAL.md).

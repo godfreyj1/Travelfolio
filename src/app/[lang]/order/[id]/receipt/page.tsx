@@ -48,6 +48,10 @@ export default async function Receipt(props: PageProps<"/[lang]/order/[id]/recei
             </table>
             <p className="mt-6"><span className="text-slate-600">{t("Booking reference")}</span> <b>{bookingRefOf(order)}</b></p>
             <p className="mt-3 text-xs text-slate-500">{t("This is a proof of payment, not an invoice. It covers our planning fee only. Flights, stays and activities are booked and paid for directly with each supplier.")} {t("Payment reference")} {p.ref}.</p>
+            {order.agreement && <p className="mt-3 text-xs text-slate-500">
+              {t("When you ordered ({date}), you accepted our Terms of Use of {version} and asked us to start straight away.", { date: dateTime(order.agreement.at, lang), version: order.agreement.termsVersion })}{" "}
+              {p.tier === "assisted" ? t("You accepted that you lose the 14-day right to cancel once your guided booking is finished.") : t("You accepted that you lose the 14-day right to cancel once your Blueprint has been delivered.")}
+            </p>}
           </article>
         );
       })}

@@ -1,5 +1,6 @@
 /** What search engines are told about the public pages: titles, addresses, languages and the sitemap. */
 import type { Metadata } from "next";
+import { COMPANY } from "./company";
 import type { FeeTable } from "./currency";
 import { publicUrl } from "./http";
 import type { Currency } from "./types";
@@ -20,7 +21,9 @@ export const PUBLIC_PAGES: Record<string, Locale[]> = {
   "/": ["en", "pt"],
   "/sample": ["en", "pt"],
   "/invoice": ["en", "pt"],
-  "/terms": ["en"],
+  "/terms": ["en", "pt"],
+  "/privacy": ["en", "pt"],
+  "/cookies": ["en", "pt"],
 };
 
 export const siteUrl = () => publicUrl() || "http://localhost:3000";
@@ -60,7 +63,7 @@ const orgId = () => `${siteUrl()}/#organization`;
 export const siteSchema = (description: string, locale: Locale = "en") => ({
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": orgId(), name: "Travelfolio", url: pageUrl("/"), logo: `${siteUrl()}/logo.png`, description },
+    { "@type": "Organization", "@id": orgId(), name: "Travelfolio", url: pageUrl("/"), logo: `${siteUrl()}/logo.png`, description, legalName: COMPANY.name, vatID: `PT${COMPANY.taxNumber}`, address: { "@type": "PostalAddress", ...COMPANY.postal } },
     { "@type": "WebSite", "@id": `${pageUrl("/", locale)}#website`, name: "Travelfolio", url: pageUrl("/", locale), inLanguage: LOCALES[locale].hreflang, publisher: { "@id": orgId() } },
   ],
 });

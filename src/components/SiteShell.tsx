@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import TrackVisit from "@/components/TrackVisit";
 import { translator } from "@/i18n";
+import { COMPANY } from "@/lib/company";
 import { href, HTML_LANG, type Lang } from "@/lib/i18n";
 import LanguageSwitch from "./LanguageSwitch";
 import "@/app/globals.css";
@@ -36,7 +37,14 @@ export default function SiteShell({ lang, languageSwitch = true, children }: { l
         <footer className="border-t border-slate-200 bg-white text-xs text-slate-500">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-5 py-6">
             <p>{t("© Travelfolio. We sell trip-planning Blueprints, not travel packages. You book and pay suppliers directly.")}</p>
-            <p className="flex gap-4"><Link href={href(lang, "/invoice")} className="hover:text-brand">{t("Request an invoice")}</Link><Link href={href(lang, "/terms")} className="hover:text-brand">{t("Terms & privacy")}</Link></p>
+            <nav aria-label={t("Legal")} className="flex flex-wrap gap-x-4 gap-y-2">
+              <Link href={href(lang, "/invoice")} className="hover:text-brand">{t("Request an invoice")}</Link>
+              <Link href={href(lang, "/privacy")} className="hover:text-brand">{t("Privacy Policy")}</Link>
+              <Link href={href(lang, "/terms")} className="hover:text-brand">{t("Terms of Use")}</Link>
+              <Link href={href(lang, "/cookies")} className="hover:text-brand">{t("Cookie Policy")}</Link>
+              {/* Portuguese law wants this link on the site of every company that sells to consumers. */}
+              {COMPANY.complaintsBook && <a href="https://www.livroreclamacoes.pt" lang="pt-PT" className="hover:text-brand">Livro de Reclamações</a>}
+            </nav>
           </div>
         </footer>
       </body>

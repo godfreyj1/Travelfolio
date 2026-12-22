@@ -17,7 +17,7 @@ export const PT_PAGES: Messages = {
   // Header, footer, not found
   "Sample Blueprint": "Exemplo de Blueprint", "Pricing": "Preços", "Check my budget": "Verificar o meu orçamento",
   "© Travelfolio. We sell trip-planning Blueprints, not travel packages. You book and pay suppliers directly.": "© Travelfolio. Vendemos Blueprints de planeamento de viagens, não viagens organizadas. Reserva e paga diretamente aos fornecedores.",
-  "Request an invoice": "Pedir fatura", "Terms & privacy": "Termos e privacidade",
+  "Request an invoice": "Pedir fatura", "Legal": "Informação legal", "Cookie Policy": "Política de Cookies",
   "Page not found": "Página não encontrada", "This page doesn't exist or has moved.": "Esta página não existe ou mudou de endereço.", "Go to the home page": "Ir para a página inicial",
 
   // Home
@@ -78,6 +78,9 @@ export const PT_PAGES: Messages = {
   "Pay Travelfolio": "Pagar à Travelfolio", "Card number": "Número do cartão", "Expiry": "Validade", "Pay {amount}": "Pagar {amount}", "Cancel and go back": "Cancelar e voltar", "On the live site this step is Stripe.": "No site real, este passo é feito na Stripe.",
   "Back to your trip": "Voltar à sua viagem", "Need your invoice?": "Precisa da fatura?", "Ask us to send it": "Peça-nos que a enviemos",
   "TEST: no money was charged": "TESTE: não foi cobrado qualquer valor", "DEMO: no money was charged": "DEMONSTRAÇÃO: não foi cobrado qualquer valor",
+  "When you ordered ({date}), you accepted our Terms of Use of {version} and asked us to start straight away.": "Quando fez o pedido ({date}), aceitou os nossos Termos de Utilização de {version} e pediu que começássemos de imediato.",
+  "You accepted that you lose the 14-day right to cancel once your Blueprint has been delivered.": "Aceitou que perde o direito de livre resolução de 14 dias quando o seu Blueprint for entregue.",
+  "You accepted that you lose the 14-day right to cancel once your guided booking is finished.": "Aceitou que perde o direito de livre resolução de 14 dias quando a sua reserva orientada estiver concluída.",
   "Reg. no. {n}": "N.º de registo {n}", "Paid by": "Pago por", "Total paid": "Total pago", "Refund": "Reembolso", "(on its way)": "(em curso)", "Payment reference": "Referência do pagamento",
   "This is a proof of payment, not an invoice. It covers our planning fee only. Flights, stays and activities are booked and paid for directly with each supplier.": "Este documento é um comprovativo de pagamento, não uma fatura. Refere-se apenas à nossa taxa de planeamento. Os voos, o alojamento e as atividades são reservados e pagos diretamente a cada fornecedor.",
 
