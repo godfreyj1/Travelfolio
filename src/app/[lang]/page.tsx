@@ -3,16 +3,22 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import BudgetCheckForm from "@/components/BudgetCheckForm";
 import JsonLd from "@/components/JsonLd";
+import { translator } from "@/i18n";
 import { DEFAULT_FEES, fmtExact } from "@/lib/currency";
+import { asLang, href, type Lang } from "@/lib/i18n";
 import { pageMeta, schemaPrices, serviceSchema, siteSchema } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 
 const about = "Travelfolio plans a whole trip, with flights, stays, transport and sightseeing, inside a budget you set. You book and pay each supplier directly.";
 
-export const metadata = pageMeta("/", {
-  title: "Trip planner that fits your whole budget · Travelfolio",
-  description: "Tell us where, how long, your cabin class and the most you can spend. We plan flights, stays, transport and sights to fit. Start with a free budget check.",
-});
+export async function generateMetadata(props: PageProps<"/[lang]">) {
+  const lang = asLang((await props.params).lang);
+  const t = translator(lang);
+  return pageMeta("/", {
+    title: t("Trip planner that fits your whole budget · Travelfolio"),
+    description: t("Tell us where, how long, your cabin class and the most you can spend. We plan flights, stays, transport and sights to fit. Start with a free budget check."),
+  }, lang);
+}
 
 const steps = [
   ["Set your rules", "Pick one place, your own multi-city route or a whole country. Choose return, open-jaw or multi-city flights, your cabin class, hotel level and the most you want to spend."],
@@ -20,35 +26,40 @@ const steps = [
   ["Book directly in minutes", "Your Blueprint is built and checked automatically in about a minute, with line-by-line costs and direct links to book under your own name, with zero hidden markups."],
 ];
 
-const blueprintPrice = (fees: typeof DEFAULT_FEES, c: "EUR" | "ZAR") => `${fmtExact(fees[c].short, c)} / ${fmtExact(fees[c].long, c)}`;
+const blueprintPrice = (fees: typeof DEFAULT_FEES, c: "EUR" | "ZAR", lang: Lang) => `${fmtExact(fees[c].short, c, lang)} / ${fmtExact(fees[c].long, c, lang)}`;
 
-const tiersFor = (fees: typeof DEFAULT_FEES) => [
-  { name: "Free Budget Check", eur: "€0", zar: "R0", what: "Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips.", how: "Instant estimate" },
-  { name: "Trip Blueprint", eur: blueprintPrice(fees, "EUR"), zar: blueprintPrice(fees, "ZAR"), what: "Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days.", how: "Built and checked automatically in about a minute", featured: true },
-  { name: "Assisted Booking", eur: fmtExact(fees.EUR.assisted, "EUR"), zar: fmtExact(fees.ZAR.assisted, "ZAR"), what: "Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name.", how: "Booking assistant by phone" },
-];
+const tiersFor = (fees: typeof DEFAULT_FEES, lang: Lang) => {
+  const t = translator(lang);
+  return [
+  { name: t("Free Budget Check"), eur: fmtExact(0, "EUR", lang), zar: "R0", what: t("Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips."), how: t("Instant estimate") },
+  { name: t("Trip Blueprint"), eur: blueprintPrice(fees, "EUR", lang), zar: blueprintPrice(fees, "ZAR", lang), what: t("Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days."), how: t("Built and checked automatically in about a minute"), featured: true },
+  { name: t("Assisted Booking"), eur: fmtExact(fees.EUR.assisted, "EUR", lang), zar: fmtExact(fees.ZAR.assisted, "ZAR"), what: t("Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name."), how: t("Booking assistant by phone") },
+  ];
+};
 
-export default function Home() {
+export default async function Home(props: PageProps<"/[lang]">) {
+  const lang = asLang((await props.params).lang);
+  const t = translator(lang);
   return (
     <>
-      <JsonLd data={siteSchema(about)} />
+      <JsonLd data={siteSchema(t(about), lang)} />
       <section className="bg-gradient-to-b from-brand-soft to-[#f8fafc]">
         <div className="mx-auto max-w-6xl px-5 pt-14 pb-10">
           <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-            One city, several cities or a whole country. Give us your cabin class, days and hard budget. <span className="text-brand">We build the whole trip to fit.</span>
+            {t("One city, several cities or a whole country. Give us your cabin class, days and hard budget.")} <span className="text-brand">{t("We build the whole trip to fit.")}</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-600">
-            Stop bouncing between flight tabs, hotel filters, train maps and ticket sites only to blow past your limit. Tell us what you can spend. We source the flights, stays, transfers and sightseeing inside one realistic number.
+            {t("Stop bouncing between flight tabs, hotel filters, train maps and ticket sites only to blow past your limit. Tell us what you can spend. We source the flights, stays, transfers and sightseeing inside one realistic number.")}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href="#check" className="btn">Check if my budget works (free)</a>
-            <Link href="/sample" className="btn-ghost">See a sample budget breakdown</Link>
+            <a href="#check" className="btn">{t("Check if my budget works (free)")}</a>
+            <Link href={href(lang, "/sample")} className="btn-ghost">{t("See a sample budget breakdown")}</Link>
           </div>
         </div>
       </section>
 
       <section id="check" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-10">
-        <h2 className="mb-5 text-2xl font-bold">Free budget check</h2>
+        <h2 className="mb-5 text-2xl font-bold">{t("Free budget check")}</h2>
         <Suspense fallback={<div className="card h-96 animate-pulse bg-brand-mist" />}>
           <BudgetCheckForm />
         </Suspense>
@@ -56,36 +67,36 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-5 py-10">
         <div className="grid gap-5 md:grid-cols-3">
-          {steps.map(([t, d], i) => (
-            <div key={t} className="card">
+          {steps.map(([title, text], i) => (
+            <div key={title} className="card">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">{i + 1}</div>
-              <h3 className="mt-3 font-semibold">{t}</h3>
-              <p className="mt-2 text-sm text-slate-600">{d}</p>
+              <h3 className="mt-3 font-semibold">{t(title)}</h3>
+              <p className="mt-2 text-sm text-slate-600">{t(text)}</p>
             </div>
           ))}
         </div>
         <p className="mt-6 rounded-xl bg-brand-mist px-5 py-4 text-sm text-slate-700">
-          <strong>Counted inside your budget:</strong> baggage rules, airport transfers, trains and short flights between cities, connections of at least 90 minutes and local transit. Optionally insurance, meals and seat selection too. Full planning-fee refund if your numbers cannot work.
+          <strong>{t("Counted inside your budget:")}</strong> {t("baggage rules, airport transfers, trains and short flights between cities, connections of at least 90 minutes and local transit. Optionally insurance, meals and seat selection too. Full planning-fee refund if your numbers cannot work.")}
         </p>
       </section>
 
       <section id="pricing" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-10">
-        <h2 className="mb-5 text-2xl font-bold">Pricing</h2>
-        <Suspense fallback={<PriceCards fees={DEFAULT_FEES} />}>
-          <CurrentPrices />
+        <h2 className="mb-5 text-2xl font-bold">{t("Pricing")}</h2>
+        <Suspense fallback={<PriceCards fees={DEFAULT_FEES} lang={lang} />}>
+          <CurrentPrices lang={lang} />
         </Suspense>
         <p className="mt-4 text-xs text-slate-500">
-          We refund the planning fee in full if we cannot build a realistic itinerary inside your stated budget and cabin class, or if you decline the closest trade-off option. Prices in a Blueprint are verified at the time shown and can change before you book.
+          {t("We refund the planning fee in full if we cannot build a realistic itinerary inside your stated budget and cabin class, or if you decline the closest trade-off option. Prices in a Blueprint are verified at the time shown and can change before you book.")}
         </p>
       </section>
     </>
   );
 }
 
-function PriceCards({ fees }: { fees: typeof DEFAULT_FEES }) {
+function PriceCards({ fees, lang }: { fees: typeof DEFAULT_FEES; lang: Lang }) {
   return (
     <div className="grid gap-5 md:grid-cols-3">
-      {tiersFor(fees).map((t) => (
+      {tiersFor(fees, lang).map((t) => (
         <div key={t.name} className={`card ${t.featured ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <h3 className="font-semibold">{t.name}</h3>
           <p className="mt-2 text-2xl font-bold text-brand">{t.eur}</p>
@@ -99,21 +110,22 @@ function PriceCards({ fees }: { fees: typeof DEFAULT_FEES }) {
 }
 
 /** Prices can be changed on /admin/settings, so read them per request. */
-async function CurrentPrices() {
+async function CurrentPrices({ lang }: { lang: Lang }) {
   await connection();
+  const t = translator(lang);
   const { fees } = await getSettings();
   const p = schemaPrices(fees);
-  const [free, blueprint, assisted] = tiersFor(fees);
+  const [free, blueprint, assisted] = tiersFor(fees, lang);
   return (
     <>
-      <PriceCards fees={fees} />
+      <PriceCards fees={fees} lang={lang} />
       <JsonLd
         data={serviceSchema([
           { name: free.name, description: free.what, prices: p.free },
-          { name: `${blueprint.name}, up to 7 days`, description: blueprint.what, prices: p.short },
-          { name: `${blueprint.name}, 8+ days`, description: blueprint.what, prices: p.long },
+          { name: `${blueprint.name}, ${t("up to 7 days")}`, description: blueprint.what, prices: p.short },
+          { name: `${blueprint.name}, ${t("8+ days")}`, description: blueprint.what, prices: p.long },
           { name: assisted.name, description: assisted.what, prices: p.assisted },
-        ], about)}
+        ], t(about), lang)}
       />
     </>
   );

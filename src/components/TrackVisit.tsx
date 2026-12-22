@@ -9,7 +9,7 @@ let counted = false;
 export default function TrackVisit() {
   useEffect(() => {
     const from = attribution();
-    if (counted || /^\/(admin|order|blueprint)(\/|$)/.test(window.location.pathname)) return;
+    if (counted || /^(\/pt)?\/(admin|order|blueprint)(\/|$)/.test(window.location.pathname)) return;
     counted = true;
     fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(from), keepalive: true }).catch(() => undefined);
   }, []);

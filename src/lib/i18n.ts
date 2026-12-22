@@ -26,3 +26,5 @@ const fill = (s: string, values: Record<string, string | number>) => s.replace(/
 
 /** The English text is the key; a text with no translation stays in English. */
 export const translatorFor = (messages?: Messages): Translate => (english, values = {}) => fill(messages?.[english] ?? english, values);
+/** For code that also runs for staff, who work in English. */
+export const plain = translatorFor();
