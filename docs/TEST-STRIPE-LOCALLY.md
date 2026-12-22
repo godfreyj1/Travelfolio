@@ -43,13 +43,14 @@ Open http://localhost:3000
 2. Choose a destination (for example Mauritius), set a budget such as **R60,000**, and click **Check if my budget works**.
 3. Click **Get my verified Blueprint**, fill in the details form, tick the terms box and click **Pay**.
 4. You should land on Stripe's checkout page showing R490 or R850.
-5. Pay with Stripe's test card `4242 4242 4242 4242`, any future expiry date and any three-digit CVC. To see a declined payment, use `4000 0000 0000 0002`. More cards are at https://docs.stripe.com/testing.
+5. Pay with Stripe's test card `4242 4242 4242 4242`, any future expiry date, any three-digit CVC and a billing address in the country you ordered from. To see a declined payment, use `4000 0000 0000 0002`. More cards are at https://docs.stripe.com/testing.
 6. After paying, Stripe sends you back to Travelfolio, which checks the payment with Stripe directly. You should see **"Payment received. Your Blueprint is being built."**
 
 ## 6. Check the researcher side
 1. Open http://localhost:3000/admin, leave the email empty and sign in with your `ADMIN_PASSWORD`.
 2. Your order appears in the review queue with status "To review". Open it to see the draft Blueprint.
 3. In the Stripe dashboard (test mode) → Payments, the payment should show as successful. Check that it was charged in ZAR, and which currency it was converted to.
+4. Back on the order page, **Billing** should show the billing address you typed and a card country. Test cards belong to fixed countries (`4242...` counts as a US card), and an order on your own computer has no real internet address, so a South African test order will normally say its VAT **needs checking**. That's expected here. For a Portuguese card, use `4000 0062 0000 0007`.
 
 ## 7. Try a refund
 1. In the admin area, open the order. Under **Billing**, the payment should be marked **Test**.
