@@ -7,7 +7,9 @@ Days follow Portuguese time. A day can be fetched once it has ended. Its sales a
 ## By hand
 Admin → Invoices → Daily sales → **Download**. You get an Excel file with a **Sales** sheet and a **Refunds** sheet.
 
-## Automatic Excel file on the server
+## Automatic Excel file on your own server
+Not for Render, where scheduled jobs can't reach the disk. There, use the download above or the API below.
+
 1. Add a key to `/opt/travelfolio/app/.env.local` and restart the site:
    ```bash
    echo "INVOICING_API_KEY=$(openssl rand -hex 32)" | sudo -u travelfolio tee -a /opt/travelfolio/app/.env.local > /dev/null

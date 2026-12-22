@@ -1,0 +1,36 @@
+# Putting Travelfolio on Render
+
+Render runs the server for you, including system updates and the HTTPS certificate. [render.yaml](../render.yaml) holds the settings: Frankfurt, one always-on service, and a 5 GB disk for orders, payments, staff and settings.
+
+Cost on 22 December 2026, before VAT: $7 a month for the 512 MB service and $1.25 for the disk ([prices](https://render.com/pricing)). Traffic above 5 GB a month is $0.15 per GB. Check the prices when you sign up.
+
+## Set up
+1. Create an account at [render.com](https://render.com) on the free Hobby plan and connect GitHub, giving access to the `travelfolio` repository only.
+2. Click **New > Blueprint** and connect `travelfolio`. The branch is `main`. ("Blueprint" is also Render's name for a settings file. It isn't a Travelfolio Blueprint.)
+3. If Render asks for these values, fill in what you have. You can add or change them later under the service's **Environment** page. Never send them in chat.
+
+   | Name | Value |
+   | --- | --- |
+   | `ADMIN_PASSWORD` | A long password for `/admin` |
+   | `PUBLIC_BASE_URL` | Your domain, such as `https://your-domain`. Leave it out until the domain works: the site then uses its Render address |
+   | `STRIPE_SECRET_KEY` | Start with the test key (`sk_test_...`) |
+   | `STRIPE_WEBHOOK_SECRET` | Comes from step 6 |
+   | `DUFFEL_ACCESS_TOKEN`, `GOOGLE_MAPS_API_KEY`, `ANTHROPIC_API_KEY` | When you have them |
+
+4. Check that the region says **Frankfurt**. It can't be changed later. Then click **Deploy Blueprint**.
+5. When it's live, open the `onrender.com` address and sign in at `/admin`.
+6. In Stripe, add the payment notification address as described in [ADMIN.md](ADMIN.md), and put its secret in `STRIPE_WEBHOOK_SECRET`.
+7. Domain: service → **Settings → Custom Domains → Add**, then add the DNS records Render shows and click **Verify** ([Render's guide](https://render.com/docs/custom-domains)). Then set `PUBLIC_BASE_URL` and update the address in Stripe.
+
+Where other guides say `.env.local`, use the **Environment** page.
+
+## Check before launch
+- **Customer location.** VAT proof, the call centre address limit and sign-in limits need the visitor's real internet address. On Render the site reads it from `cf-connecting-ip`, as [Render describes](https://render.com/articles/host-pocketbase-on-render). Make a test payment, open the order in `/admin`, and check that the internet address country is the country you're in.
+- **Memory.** 512 MB should do for the start: we measured up to 266 MB on the public pages, without making a Blueprint. If the service restarts for lack of memory, change `plan` in `render.yaml` to `1c-2g` ($25 instead of $7).
+
+## Daily running
+- **Updates**: a change merged into `main` goes live by itself. The site is away for a few seconds each time, because it has a disk.
+- **Backups**: Render copies the disk once a day and keeps each copy for 7 days ([disks](https://render.com/docs/disks)). Restoring one loses everything after it. For longer, download the spreadsheets from `/admin` regularly.
+- **Daily sales**: download them under Admin → Invoices, or let the invoicing system fetch them over the API ([INVOICING-API.md](INVOICING-API.md)). The key is `INVOICING_API_KEY` on the Environment page, made by Render. `scripts/daily-export.sh` isn't used here, because Render's scheduled jobs can't reach the disk.
+- **Old personal data**: the site deletes it itself, shortly after each start and then once a day.
+- **One copy only**: don't add instances. The files work for one running copy.

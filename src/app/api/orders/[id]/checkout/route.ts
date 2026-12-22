@@ -3,6 +3,7 @@ import { attemptsOf } from "@/lib/billing";
 import { demoAllowed, startCheckout } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { countryOfIp } from "@/lib/geo";
+import { publicUrl } from "@/lib/http";
 import { clientIp } from "@/lib/ratelimit";
 import { getOrder, updateOrder } from "@/lib/store";
 import { checkEuVat, HOME } from "@/lib/vat";
@@ -35,7 +36,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
     country, business: business === true, taxNumber: billing?.taxNumber, ip, ipCountry: countryOfIp(ip),
     vatCheck: business && billing?.taxNumber && inEu(country) && country !== HOME ? await checkEuVat(billing.taxNumber, country) : undefined,
   };
-  const base = process.env.PUBLIC_BASE_URL ?? new URL(req.url).origin;
+  const base = publicUrl() || new URL(req.url).origin;
   try {
     const { url, attempt } = await startCheckout(updated, base, demo);
     // Keep every checkout: the customer may go back and pay an earlier one.

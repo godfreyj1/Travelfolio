@@ -67,7 +67,7 @@ npm test        # payments, refunds, invoice requests, staff sign-in, reports
 
 ## Deploy
 
-On Xneelo: see [docs/DEPLOY-XNEELO.md](docs/DEPLOY-XNEELO.md). To test payments locally: [docs/TEST-STRIPE-LOCALLY.md](docs/TEST-STRIPE-LOCALLY.md).
+On Render, in Frankfurt: see [docs/DEPLOY-RENDER.md](docs/DEPLOY-RENDER.md). For a Linux server you maintain yourself, [docs/DEPLOY-XNEELO.md](docs/DEPLOY-XNEELO.md) still works. To test payments locally: [docs/TEST-STRIPE-LOCALLY.md](docs/TEST-STRIPE-LOCALLY.md).
 
 
 Orders, settings, staff and visitor counts are stored in JSON files (`DATA_DIR`), for one server process only, so deploy to a host with a persistent disk (a small VPS, Render or Railway with a volume). On serverless hosts such as Vercel the file is not kept: move `src/lib/jsonfile.ts` and `src/lib/audit.ts` to Postgres first.
