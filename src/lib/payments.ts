@@ -1,16 +1,20 @@
 /**
  * Talks to the payment processors. We only ever charge the planning fee;
  * travel itself is paid by the traveller directly to suppliers.
- * EUR -> Stripe Checkout. ZAR -> Paystack when configured, else Stripe.
+ * Every currency goes through Stripe Checkout, paid out to one bank account.
+ * The Paystack code is kept but takes ZAR only with PAYSTACK_ENABLED=1.
  * With no keys configured, a mock checkout marks the order paid (dev only).
  * Recording payments and refunds on orders happens in billing.ts.
  */
 import { createHmac, timingSafeEqual } from "crypto";
 import type { Currency, Order, Payment, PaymentAttempt, PaymentMode, Processor, Refund, RefundStatus } from "./types";
 
+/** Off by default, so a leftover PAYSTACK_SECRET_KEY changes nothing. */
+export const paystackOn = () => process.env.PAYSTACK_ENABLED === "1" && Boolean(process.env.PAYSTACK_SECRET_KEY);
+
 export function processorFor(currency: Currency, demo = false): Processor {
   if (demo || process.env.DEMO_PAYMENTS === "1") return "mock";
-  if (currency === "ZAR" && process.env.PAYSTACK_SECRET_KEY) return "paystack";
+  if (currency === "ZAR" && paystackOn()) return "paystack";
   if (process.env.STRIPE_SECRET_KEY) return "stripe";
   return "mock";
 }

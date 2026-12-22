@@ -17,7 +17,7 @@ Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 | `/invoice` | Customers request an invoice with their booking reference and email |
 | `/admin` | Overview: review queue, late orders, payments that need attention. The full admin area (orders, billing, analytics, customers, staff, settings, activity) is described in [docs/ADMIN.md](docs/ADMIN.md) |
 | `/admin/orders/[id]` | Edit every line, entry notes, re-run the engine, mark prices verified, publish, assign, refund |
-| `/api/webhooks/paystack`, `/api/webhooks/stripe` | Signed payment notifications, so a payment counts even if the customer never returns to the site |
+| `/api/webhooks/stripe` | Signed payment notifications, so a payment counts even if the customer never returns to the site |
 | `/sample` | Sample Blueprint (Lisbon to Japan, Tokyo then Kyoto, open-jaw, Premium Economy, €4,200) |
 | `/terms` | Draft terms and privacy notice (needs a lawyer before launch) |
 
@@ -43,7 +43,7 @@ Every provider has a built-in estimate so the whole flow runs with no keys. A li
 | Hotels | Estimates + Booking.com search links with affiliate ID | No live price API yet |
 | Activities | Estimates + GetYourGuide search links with partner ID | Live API needs partner approval |
 | AI itinerary | Anthropic Claude | Written, not yet tested with a real key |
-| Payments | Stripe Checkout (EUR), Paystack (ZAR) | Written, **not yet tested with real keys** |
+| Payments | Stripe Checkout (EUR and ZAR). Paystack code is kept but off unless `PAYSTACK_ENABLED=1` | Written, **not yet tested with real keys** |
 
 Estimates come from `src/lib/places.ts` (20 cities, rough placeholder prices). Replace with a real corridor dataset before marketing.
 
@@ -65,7 +65,7 @@ npm test        # payments, refunds, invoice requests, staff sign-in, reports
 
 ## Deploy
 
-On Xneelo: see [docs/DEPLOY-XNEELO.md](docs/DEPLOY-XNEELO.md). To test Paystack locally: [docs/TEST-PAYSTACK-LOCALLY.md](docs/TEST-PAYSTACK-LOCALLY.md).
+On Xneelo: see [docs/DEPLOY-XNEELO.md](docs/DEPLOY-XNEELO.md). To test payments locally: [docs/TEST-STRIPE-LOCALLY.md](docs/TEST-STRIPE-LOCALLY.md).
 
 
 Orders, settings, staff and visitor counts are stored in JSON files (`DATA_DIR`), for one server process only, so deploy to a host with a persistent disk (a small VPS, Render or Railway with a volume). On serverless hosts such as Vercel the file is not kept: move `src/lib/jsonfile.ts` and `src/lib/audit.ts` to Postgres first.
@@ -76,6 +76,6 @@ Orders, settings, staff and visitor counts are stored in JSON files (`DATA_DIR`)
 - Car hire is an estimate (`src/lib/providers/cars.ts`) with a search link; connect a car-hire broker partner API and set `CAR_AFFILIATE_URL` before launch.
 - Season, weekday and country data in `src/lib/places.ts` are rough placeholders; replace with fare history and a maintained country dataset.
 - No email provider yet: "Email me a copy" is recorded and flagged in the researcher queue, and the researcher sends the link.
-- Payment webhooks and refunds are tested against simulated processor answers, **not yet with real Paystack or Stripe test keys**.
+- Payment webhooks and refunds are tested against simulated processor answers, **not yet with real Stripe test keys**.
 - Official invoices come from a separate certified invoicing system. The hand-over is a CSV download; there is no direct connection yet. Ask an accountant which sales need an invoice: Portuguese VAT law asks for one per sale, requested or not.
 - Terms and privacy text is a placeholder for legal review.

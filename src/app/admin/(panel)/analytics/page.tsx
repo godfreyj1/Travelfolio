@@ -65,7 +65,7 @@ export default async function Analytics(props: PageProps<"/admin/analytics">) {
             ))}</tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-slate-500">Refunds count against the day of the original payment. Kept is after refunds and Paystack fees; Stripe fees aren&apos;t included. Ad spend in another currency is converted at the site&apos;s FX_EUR_ZAR rate.</p>
+        <p className="mt-2 text-xs text-slate-500">Refunds count against the day of the original payment. Kept is after refunds but before Stripe&apos;s fees. Ad spend in another currency is converted at the site&apos;s FX_EUR_ZAR rate.</p>
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
