@@ -7,7 +7,7 @@ import { findPlace } from "@/lib/places";
 import { legSummary } from "@/lib/timefmt";
 
 const CATS: Array<[PlanOption["lines"][number]["category"], string]> = [
-  ["flights", "Flights + bags"], ["lodging", "Lodging (taxes incl.)"], ["intercity", "Between cities"], ["transport", "Airport & local transport"],
+  ["flights", "Flights + bags"], ["lodging", "Lodging (taxes incl.)"], ["intercity", "Between cities"], ["car", "Car hire"], ["transport", "Airport & local transport"],
   ["sightseeing", "Sightseeing & timed tickets"], ["extras", "Extras you included"], ["buffer", "Contingency & FX buffer"],
 ];
 
@@ -116,6 +116,12 @@ export default function BlueprintView({ check, options, itinerary, entry, verifi
                   </li>
                 ))}
               </ul>
+            )}
+            {recommended.car && (
+              <p className="mt-3 border-t pt-3 text-sm text-slate-600">
+                <b>Hire car:</b> {recommended.car.label}. {recommended.car.breakdown}.{" "}
+                <a href={recommended.car.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">Compare car hire</a>
+              </p>
             )}
             <p className="mt-3 border-t pt-3 text-sm">{recommended.transfer.label}</p>
             <p className="text-sm text-slate-600">Estimated airport to hotel: ~{recommended.transfer.minutes} minutes</p>

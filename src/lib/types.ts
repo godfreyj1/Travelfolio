@@ -20,6 +20,34 @@ export interface Extras {
   seats: boolean;
 }
 
+export type CarClass = "mini" | "economy" | "compact" | "intermediate" | "suv" | "premium" | "van";
+export type CarSpot = "airport" | "city";
+
+/** Hire car the traveller wants included. */
+export interface CarHire {
+  pickupCity: string; // city code from places.ts
+  pickupAt: CarSpot;
+  pickupDate: string; // YYYY-MM-DD
+  pickupTime: string; // HH:MM
+  dropoffCity: string;
+  dropoffAt: CarSpot;
+  dropoffDate: string;
+  dropoffTime: string;
+  carClass: CarClass;
+  transmission: "automatic" | "manual";
+  driverAge: number; // main driver
+  extras: { childSeats: number; gps: boolean; additionalDriver: boolean; fullCover: boolean };
+}
+
+export interface CarOption {
+  label: string;
+  days: number;
+  price: number; // rental incl. fees and chosen extras, all in request currency
+  breakdown: string;
+  bookingUrl: string;
+  source: string;
+}
+
 export type GroundMode = "public" | "private_transfer" | "rental_car" | "step_free" | "self";
 
 /** Step 1 (free) fields from the business case intake schema. */
@@ -31,6 +59,7 @@ export interface BudgetCheckInput {
   stops: Stop[]; // cities in visiting order; nights add up to days - 1
   flightPattern: FlightPattern;
   extras: Extras;
+  carHire?: CarHire; // only when the traveller asks for a hire car
   departDate: string; // YYYY-MM-DD
   days: number;
   flexDays: number; // +/- days of flexibility
@@ -151,7 +180,7 @@ export interface ActivityOption {
 }
 
 export interface PlanLine {
-  category: "flights" | "lodging" | "intercity" | "transport" | "sightseeing" | "extras" | "buffer";
+  category: "flights" | "lodging" | "intercity" | "car" | "transport" | "sightseeing" | "extras" | "buffer";
   label: string;
   amount: number;
   detail?: string;
@@ -167,6 +196,7 @@ export interface PlanOption {
   flight: FlightOption;
   hotels: HotelOption[]; // one per stop
   hops: HopOption[];
+  car?: CarOption;
   transfer: TransferOption;
   activities: ActivityOption[];
 }
@@ -176,7 +206,7 @@ export type Verdict = "feasible" | "tight" | "unrealistic";
 export interface BudgetCheckResult {
   verdict: Verdict;
   message: string;
-  split: { flights: number; lodging: number; intercity: number; transport: number; sightseeing: number; extras: number; buffer: number };
+  split: { flights: number; lodging: number; intercity: number; car: number; transport: number; sightseeing: number; extras: number; buffer: number };
   insights?: Insight[]; // free tips: season and cheaper dates
   cheapestPossible: number;
   currency: Currency;

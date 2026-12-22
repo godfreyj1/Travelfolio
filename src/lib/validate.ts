@@ -3,6 +3,8 @@ import { normalizeCheck } from "./trip";
 import type { BudgetCheckInput } from "./types";
 
 const cabin = z.enum(["economy", "premium_economy", "business", "first"]);
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 10:00");
 const iata = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "Use a 3-letter airport or city code");
 
 export const BudgetCheckSchema = z.object({
@@ -14,7 +16,18 @@ export const BudgetCheckSchema = z.object({
   flightPattern: z.enum(["return", "open_jaw", "multi_city"]).default("open_jaw"),
   extras: z.object({ insurance: z.boolean().default(false), dailySpend: z.boolean().default(false), seats: z.boolean().default(false) })
     .default({ insurance: false, dailySpend: false, seats: false }),
-  departDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  carHire: z.object({
+    pickupCity: iata, pickupAt: z.enum(["airport", "city"]), pickupDate: isoDate, pickupTime: hhmm,
+    dropoffCity: iata, dropoffAt: z.enum(["airport", "city"]), dropoffDate: isoDate, dropoffTime: hhmm,
+    carClass: z.enum(["mini", "economy", "compact", "intermediate", "suv", "premium", "van"]),
+    transmission: z.enum(["automatic", "manual"]),
+    driverAge: z.coerce.number().int().min(18).max(99),
+    extras: z.object({
+      childSeats: z.coerce.number().int().min(0).max(4).default(0), gps: z.boolean().default(false),
+      additionalDriver: z.boolean().default(false), fullCover: z.boolean().default(false),
+    }).default({ childSeats: 0, gps: false, additionalDriver: false, fullCover: false }),
+  }).optional(),
+  departDate: isoDate,
   days: z.coerce.number().int().min(0).max(60).default(0), // computed from the stops for multi-city trips
   flexDays: z.coerce.number().int().min(0).max(7).default(0),
   cabin,
@@ -58,6 +71,11 @@ export function parseCheck(body: unknown): { check: BudgetCheckInput } | { error
   if (d.stops.reduce((a, s) => a + s.nights, 0) > 59) return { error: "Trips can be up to 60 days" };
   if (d.tripType === "multi" && d.stops.length < 2) return { error: "Add at least two cities" };
   if (d.tripType === "country" && !d.country && !d.stops.length) return { error: "Choose a country" };
+  if (d.carHire) {
+    const c = d.carHire;
+    if (`${c.dropoffDate}T${c.dropoffTime}` <= `${c.pickupDate}T${c.pickupTime}`) return { error: "Car drop-off must be after pick-up" };
+    if (c.pickupDate < d.departDate) return { error: "Car pick-up can't be before your trip starts" };
+  }
   try {
     return { check: normalizeCheck({ ...d, destination: d.destination ?? d.stops[0]?.code ?? "" }) };
   } catch (e) {

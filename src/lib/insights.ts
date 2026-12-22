@@ -59,6 +59,12 @@ export function fullInsights(check: BudgetCheckInput, plan?: PlanOption): Insigh
     out.push({ kind: "money", title: `Money and plugs in ${c.name}`,
       text: `Currency: ${c.currency}. Plugs: ${c.plugs}. Tipping: ${c.tipping}.${c.note ? ` ${c.note}` : ""} Use a card without foreign transaction fees and always pay in the local currency when a card machine offers a conversion.` });
   }
+  if (check.carHire) {
+    const country = findPlace(check.carHire.pickupCity)?.country ?? "";
+    const left = ["GB", "JP", "ZA", "TH", "MU", "SG", "TZ"].includes(country);
+    out.push({ kind: "watch", title: "Before you collect the hire car",
+      text: `${left ? "Traffic drives on the left here. " : ""}Bring your licence and check whether you need an International Driving Permit. The main driver needs a credit card (not debit) in their own name for the deposit, which can be large. Photograph the car at pick-up and return it with the agreed fuel level.${check.carHire.transmission === "automatic" && !["US", "JP", "AE", "SG"].includes(country) ? " Automatics are scarcer here, so book early." : ""}${check.carHire.pickupCity !== check.carHire.dropoffCity ? " Confirm the one-way fee before you pay." : ""}` });
+  }
   out.push({ kind: "watch", title: "Costs that catch travellers out",
     text: "Checked-bag and seat fees, resort or city taxes paid at the hotel, card conversion fees, airport transport at night when trains stop, and visa or travel-authorisation fees. Your Blueprint already counts bags and hotel taxes; check the rest before you book." });
   if (check.extras && !check.extras.insurance) {
