@@ -11,13 +11,16 @@ import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from
 import type { SearchContext } from "./providers/types";
 import { freeInsights } from "./insights";
 import { estimateCar } from "./providers/cars";
-import { contextFor, hopsFor, slicesFor } from "./trip";
+import { addDays, contextFor, hopsFor, slicesFor } from "./trip";
 import type {
   ActivityOption, BlueprintDetails, HolidayType, BudgetCheckInput, BudgetCheckResult, Cabin,
   CarOption, FlightOption, HopOption, HotelOption, PlanLine, PlanOption, TransferOption,
 } from "./types";
 
 export { addDays, contextFor } from "./trip";
+
+/** Days between leaving home and landing at the first stop (0 = same day). */
+export const arrivalOffset = (f: FlightOption) => Math.max(0, f.legs[0]?.times.arriveDayOffset ?? 0);
 
 export const CABINS: Cabin[] = ["economy", "premium_economy", "business", "first"];
 export const MIN_CONNECTION_MINUTES = 90;
@@ -180,7 +183,8 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
 
   const [flightLists, hotelLists, transferList, actList, hopList] = await Promise.all([
     Promise.all(uniquePairs.map(([o, b]) => flights.search(ctx, slicesFor(check, ctx.itinerary, o, b)))),
-    Promise.all(ctx.itinerary.map((stop) => Promise.all(starsList.map((s) => hotels.search(ctx, stop, s))).then((l) => l.flat()))),
+    // Stops after the first don't depend on the flight; the first stop is searched per arrival day below.
+    Promise.all(ctx.itinerary.slice(1).map((stop) => Promise.all(starsList.map((s) => hotels.search(ctx, stop, s))).then((l) => l.flat()))),
     transfers.search(ctx),
     activities.search(ctx),
     // A hire car covers any move between cities made while it's rented.
@@ -192,16 +196,31 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
   const minConn = Math.max(MIN_CONNECTION_MINUTES, (details?.minLayoverHours ?? 0) * 60);
   const allFlights = flightLists.flat().filter((f) => f.legs.every((l) => l.times.minConnectionMinutes === undefined || l.times.minConnectionMinutes >= minConn));
 
+  // The first hotel night starts when the outbound flight lands, which can be
+  // a day or two after departure (overnight long-haul). Search the first stop
+  // once per arrival day that any flight has.
+  const offsets = [...new Set(allFlights.map(arrivalOffset))];
+  const firstStop = ctx.itinerary[0];
+  const firstLists = new Map(await Promise.all(offsets.map(async (off) => {
+    const stop = { ...firstStop, checkin: addDays(firstStop.checkin, off), nights: Math.max(0, firstStop.nights - off) };
+    const list = (await Promise.all(starsList.map((s) => hotels.search(ctx, stop, s)))).flat();
+    return [off, list] as const;
+  })));
+
   // Group hotels into stays: the same standard and area type in every city.
-  const tiers = new Set(hotelLists[0].map((h) => h.tier));
-  const stays: Stay[] = [];
-  for (const tier of tiers) {
-    const hs = hotelLists.map((list) => list.find((h) => h.tier === tier));
-    if (hs.some((h) => !h)) continue;
-    const hotelsForTier = hs as HotelOption[];
-    const lodging = hotelsForTier.reduce((s, h) => s + (h.nightly + h.taxesPerNight) * h.nights * h.rooms, 0);
-    const nights = hotelsForTier.reduce((s, h) => s + h.nights, 0);
-    stays.push({ tier, stars: hotelsForTier[0].stars, hotels: hotelsForTier, lodging, nightlyAvg: lodging / nights });
+  const staysByOffset = new Map<number, Stay[]>();
+  for (const [off, firstList] of firstLists) {
+    const lists = [firstList, ...hotelLists];
+    const stays: Stay[] = [];
+    for (const tier of new Set(firstList.map((h) => h.tier))) {
+      const hs = lists.map((list) => list.find((h) => h.tier === tier));
+      if (hs.some((h) => !h)) continue;
+      const hotelsForTier = hs as HotelOption[];
+      const lodging = hotelsForTier.reduce((s, h) => s + (h.nightly + h.taxesPerNight) * h.nights * h.rooms, 0);
+      const nights = Math.max(1, hotelsForTier.reduce((s, h) => s + h.nights, 0));
+      stays.push({ tier, stars: hotelsForTier[0].stars, hotels: hotelsForTier, lodging, nightlyAvg: lodging / nights });
+    }
+    staysByOffset.set(off, stays);
   }
   const hopsCost = hopList.reduce((s, h) => s + h.price, 0);
   const car = check.carHire ? estimateCar(check.carHire, check.currency) : undefined;
@@ -218,7 +237,7 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
 
   const pw = { cabin: { cabin: 3, hotel: 1, sights: 1 }, hotel: { cabin: 1, hotel: 3, sights: 1 }, sightseeing: { cabin: 1, hotel: 1, sights: 3 } }[details?.priority ?? "cabin"];
   const combos: Combo[] = [];
-  for (const f of allFlights) for (const s of stays) for (const t of allTransfers) {
+  for (const f of allFlights) for (const s of staysByOffset.get(arrivalOffset(f)) ?? []) for (const t of allTransfers) {
     for (let n = 0; n <= maxActs; n++) combos.push(cost(ctx, f, s, hopsCost, carCost, t, actsSorted.slice(0, n)));
   }
   if (!combos.length) return { options: [], cheapest: null, fits: false, noFlights: true };

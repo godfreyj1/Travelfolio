@@ -84,7 +84,10 @@ function mockDraft(check: BudgetCheckInput, details: BlueprintDetails, plan: Pla
     const day = i + 1;
     const h = cityOn(day);
     const city = h.city;
-    if (day === 1) return { day, city, title: `Arrive in ${city}`, morning: "Flight arrives; airport transfer to hotel.", afternoon: "Check in, short walk around the hotel neighbourhood.", evening: "Early dinner nearby.", advanceBooking: [] };
+    const date = addDays(check.departDate, day - 1);
+    const landsLater = plan.hotels[0].checkin > check.departDate;
+    if (day === 1 && landsLater) return { day, city, title: `Fly to ${city}`, morning: "Check in at the airport about 3 hours before departure.", afternoon: "Long-haul flight; rest on board.", evening: "Overnight on the plane. No hotel needed tonight.", advanceBooking: [] };
+    if ((day === 1 && !landsLater) || (landsLater && date === plan.hotels[0].checkin)) return { day, city, title: `Arrive in ${city}`, morning: "Flight arrives; airport transfer to hotel.", afternoon: "Check in, short walk around the hotel neighbourhood.", evening: "Early dinner nearby.", advanceBooking: [] };
     if (day === check.days) return { day, city: cityOn(day - 1).city, title: "Departure", morning: "Check out; leave luggage at the hotel.", afternoon: "Transfer to the airport with a 3-hour buffer before departure.", evening: "Flight home.", advanceBooking: [] };
     const prev = cityOn(day - 1).city;
     if (prev !== city) {

@@ -44,3 +44,29 @@ describe("test-mode supplier data", () => {
     expect(flights?.note).toMatch(/Test-mode/);
   });
 });
+
+describe("overnight flights", () => {
+  const tokyo: BudgetCheckInput = normalizeCheck({
+    ...check, destination: "TYO", tripType: "single", stops: [], flightPattern: "return", days: 8, budget: 5000,
+  });
+
+  it("starts the first hotel night on the day the flight lands", async () => {
+    const { options } = await solve(tokyo, details, "full", true);
+    expect(options.length).toBeGreaterThan(0);
+    for (const o of options) {
+      const out = o.flight.legs[0].times;
+      const landing = new Date(Date.parse(`${out.date}T00:00:00Z`) + out.arriveDayOffset * 86_400_000).toISOString().slice(0, 10);
+      expect(o.hotels[0].checkin).toBe(landing);
+      expect(o.hotels[0].nights).toBe(7 - out.arriveDayOffset);
+    }
+    expect(anyFailed(verifyBlueprint(tokyo, details, options, false))).toBe(false);
+  });
+
+  it("flags a hotel that starts before the flight lands", async () => {
+    const { options } = await solve(tokyo, details, "full", true);
+    const o = options.find((x) => x.flight.legs[0].times.arriveDayOffset > 0);
+    expect(o).toBeDefined();
+    const early = [{ ...o!, hotels: [{ ...o!.hotels[0], checkin: tokyo.departDate, nights: 7 }] }];
+    expect(verifyBlueprint(tokyo, details, early, false).find((c) => c.part === "Hotel from arrival")?.status).toBe("failed");
+  });
+});

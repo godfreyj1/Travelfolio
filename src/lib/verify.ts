@@ -56,11 +56,15 @@ export function verifyBlueprint(check: BudgetCheckInput, details: BlueprintDetai
   rule("Connections", connOk, `Every connection is at least ${Math.round(minConn)} minutes.`, `A connection is shorter than ${Math.round(minConn)} minutes.`);
   const directOk = check.routing !== "direct" || options.every((o) => o.flight.legs.every((l) => l.times.stops === 0));
   rule("Direct flights", directOk, check.routing === "direct" ? "All flights are direct, as you asked." : "Connections allowed, as you asked.", "A flight has a stop although you asked for direct only.");
-  const nights = check.days - 1;
-  const nightsOk = options.every((o) => o.hotels.reduce((s, h) => s + h.nights, 0) === nights);
-  rule("Every night covered", nightsOk, `A hotel is booked for all ${nights} nights.`, "Some nights have no hotel.");
+  // The first night is the night the outbound flight lands; nights on the plane need no hotel.
+  const landing = (o: PlanOption) => addDays(o.flight.legs[0].times.date, o.flight.legs[0].times.arriveDayOffset);
+  const arrivalOk = options.every((o) => o.hotels[0]?.checkin === landing(o));
+  rule("Hotel from arrival", arrivalOk, `Your first hotel night starts on ${landing(options[0])}, the day you land.`, "The first hotel check-in doesn't match the day the flight lands.");
+  const end = addDays(check.departDate, check.days - 1);
+  const nightsFor = (o: PlanOption) => Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${landing(o)}T00:00:00Z`)) / 86_400_000);
+  const nightsOk = options.every((o) => o.hotels.reduce((s, h) => s + h.nights, 0) === nightsFor(o));
+  rule("Every night covered", nightsOk, `A hotel is booked for all ${nightsFor(options[0])} nights from landing to departure.`, "Some nights have no hotel, or a night is paid twice.");
   if (check.carHire) {
-    const end = addDays(check.departDate, check.days - 1);
     const carOk = check.carHire.pickupDate >= check.departDate && check.carHire.dropoffDate <= end;
     rule("Car hire dates", carOk, "The car is collected and returned within your trip.", "The car dates fall outside the trip.");
   }
