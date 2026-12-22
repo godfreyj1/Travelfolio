@@ -1,7 +1,7 @@
 import { saveFees, saveSeller, saveVat } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { requirePage } from "@/lib/admin";
-import { demoAllowed, modeOf } from "@/lib/payments";
+import { demoAllowed, modeOf, paystackOn } from "@/lib/payments";
 import { apiKeyReady } from "@/lib/invoicing";
 import { getSettings, MARKET_LABEL } from "@/lib/settings";
 
@@ -14,8 +14,8 @@ export default async function SettingsPage() {
   const set = (k: string) => Boolean(process.env[k]);
   const keyState = (on: boolean, p: "paystack" | "stripe") => (on ? (modeOf(p) === "live" ? "Connected, live: real money" : "Connected, test mode: no real money") : "Not connected");
   const status: Array<[string, string]> = [
-    ["Paystack (ZAR)", keyState(set("PAYSTACK_SECRET_KEY"), "paystack")],
-    ["Stripe (EUR)", keyState(set("STRIPE_SECRET_KEY"), "stripe")],
+    [paystackOn() ? "Stripe (EUR)" : "Stripe (EUR and ZAR)", keyState(set("STRIPE_SECRET_KEY"), "stripe")],
+    ...(paystackOn() ? [["Paystack (ZAR)", keyState(true, "paystack")] as [string, string]] : []),
     ["Demo checkout", demoAllowed() ? "On: anyone can get a Blueprint without paying. Switch it off before launch" : "Off"],
     ["Live flight prices (Duffel)", set("DUFFEL_ACCESS_TOKEN") ? "Connected" : "Not connected, using estimates"],
     ["Transfers (Google Maps)", set("GOOGLE_MAPS_API_KEY") ? "Connected" : "Not connected, using estimates"],
@@ -80,7 +80,7 @@ export default async function SettingsPage() {
         <p className="mt-4 text-slate-600">Keys are set in <code>.env.local</code> on the server and are never shown here.</p>
         <h3 className="mt-5 mb-2 font-semibold">Payment notifications (webhooks)</h3>
         <p className="mb-2 text-slate-600">These record a payment even if the customer closes the page before returning to the site.</p>
-        <p><b>Paystack:</b> paste <code className="break-all">{base}/api/webhooks/paystack</code> into Settings, API Keys &amp; Webhooks.</p>
+        {paystackOn() && <p><b>Paystack:</b> paste <code className="break-all">{base}/api/webhooks/paystack</code> into Settings, API Keys &amp; Webhooks.</p>}
         <p className="mt-1"><b>Stripe:</b> add <code className="break-all">{base}/api/webhooks/stripe</code> as a snapshot webhook endpoint, then set STRIPE_WEBHOOK_SECRET. {set("STRIPE_WEBHOOK_SECRET") ? "The secret is set." : "The secret isn't set yet."}</p>
       </section>
     </div>

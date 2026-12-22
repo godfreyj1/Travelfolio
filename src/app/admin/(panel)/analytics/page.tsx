@@ -43,7 +43,7 @@ export default async function Analytics(props: PageProps<"/admin/analytics">) {
         <Tile label="Trips sold" value={a.sold} note={`${a.tiers[0][1]} Blueprint, ${a.tiers[1][1]} Assisted`} />
         <Tile label="Checks that became sales" value={pct(share(a.sold, checks))} note={`${a.sold} of ${checks} budget checks`} />
         <Tile label="Sales with a refund" value={pct(share(a.refundedSales, a.sold))} note={`${a.refundedSales} of ${a.sold}`} />
-        <Tile label="Typical time to publish" value={a.medianHours === null ? "-" : `${a.medianHours.toFixed(1)} h`} note={a.onTime === null ? "Nothing published yet" : `${pct(a.onTime)} within the promised 24 hours`} />
+        <Tile label="Typical time to publish" value={a.medianHours === null ? "-" : `${a.medianHours.toFixed(1)} h`} note={a.onTime === null ? "Nothing published yet" : `${pct(a.onTime)} published within an hour of payment`} />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -65,7 +65,7 @@ export default async function Analytics(props: PageProps<"/admin/analytics">) {
             ))}</tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-slate-500">Refunds count against the day of the original payment. Kept is after refunds and Paystack fees; Stripe fees aren&apos;t included. Ad spend in another currency is converted at the site&apos;s FX_EUR_ZAR rate.</p>
+        <p className="mt-2 text-xs text-slate-500">Refunds count against the day of the original payment. Kept is after refunds but before Stripe&apos;s fees. Ad spend in another currency is converted at the site&apos;s FX_EUR_ZAR rate.</p>
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">

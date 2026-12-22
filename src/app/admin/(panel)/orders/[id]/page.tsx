@@ -3,6 +3,7 @@ import { assignOrder, buildDraft, markEmailSent } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { StatusBadge } from "@/components/admin/Badges";
 import OrderBilling from "@/components/admin/OrderBilling";
+import CheckList from "@/components/CheckList";
 import ReviewPanel from "@/components/ReviewPanel";
 import { requirePage } from "@/lib/admin";
 import { readAudit } from "@/lib/audit";
@@ -54,13 +55,14 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
       {review && !unpaid && (
         <div className="card flex flex-wrap items-end gap-6">
           <ActionForm action={assignOrder} hidden={{ orderId: o.id }} submit="Assign" variant="btn-ghost" className="flex flex-wrap items-end gap-3">
-            <div><label className="label" htmlFor="staffId">Researcher</label>
+            <div><label className="label" htmlFor="staffId">Handled by</label>
               <select id="staffId" name="staffId" defaultValue={o.assignedTo ?? ""} className="input"><option value="">Nobody</option>{reviewers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
           </ActionForm>
           {o.emailRequestedAt && !o.emailSentAt && <ActionForm action={markEmailSent} hidden={{ orderId: o.id }} submit="I've sent the email copy" variant="btn-ghost" />}
           {o.status === "paid" && <ActionForm action={buildDraft} hidden={{ orderId: o.id }} submit="Build the draft now" />}
         </div>
       )}
+      {o.checks && <CheckList checks={o.checks} staff />}
       {o.tier === "assisted" && !unpaid && <p className="card text-sm"><b>Assisted booking:</b> {o.call?.doneAt ? `finished by ${o.call.log.at(-1)?.by ?? "the call centre"}, ${dateTime(o.call.doneAt)}` : o.call?.agentName ? `with ${o.call.agentName}, ${o.call.log.length} call${o.call.log.length === 1 ? "" : "s"} so far` : o.status === "published" ? "waiting for the call centre" : "goes to the call centre once the Blueprint is published"}. {d?.phone ?? "No phone number."}</p>}
       {can(who, "billing") && <OrderBilling order={o} />}
       {review && !unpaid && o.status !== "refunded" && o.status !== "paid" && (o.options ? <ReviewPanel order={o} /> : <p className="text-sm">Draft not ready yet. Refresh in a minute.</p>)}

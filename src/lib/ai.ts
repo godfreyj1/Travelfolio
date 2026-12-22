@@ -1,7 +1,7 @@
 /**
  * AI orchestration: turns the chosen plan into a day-by-day itinerary and a
  * first draft of entry/transit notes. Entry notes are always marked for human
- * verification; the reviewer checks them before publishing.
+ * verification; the Blueprint labels them as guidance to confirm with official sources.
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
@@ -34,7 +34,7 @@ export interface Draft { days: DayPlan[]; entry: EntryNotes }
 const SYSTEM = `You are the itinerary planner for Travelfolio, a travel planning service that builds trips under a hard budget.
 Write a realistic day-by-day plan for the trip you are given. The trip may visit several cities in order; set each day's city, and on travel days between cities plan around the train or flight given in the brief. Group each day's morning, afternoon and evening by neighbourhood to avoid cross-city transit. Day 1 is arrival and the last day is departure, so keep them light and account for the airport transfer time.
 Use only the paid activities listed in the plan; everything else you suggest must be free (walks, parks, markets, viewpoints). List under advanceBooking the activities that day that need tickets bought ahead.
-For entry notes, give the traveller's likely passport-validity, visa and airside-transit-visa situation for the destination and any layover hubs, and the local tourist tax. Say plainly when you are not certain; a human researcher verifies these notes against official sources before the traveller sees them.
+For entry notes, give the traveller's likely passport-validity, visa and airside-transit-visa situation for the destination and any layover hubs, and the local tourist tax. Say plainly when you are not certain; the traveller is told to confirm these notes with official sources.
 Shape the free time around the traveller's holiday types and reason for travel (for example quieter romantic evenings for a honeymoon, child-friendly pacing for a family trip). If they arrange their own transport, say which local option suits each day. If they have a hire car, plan the pick-up and drop-off days around it and suggest drives that suit it.
 Keep each field to one or two sentences.`;
 
@@ -106,9 +106,9 @@ function mockDraft(check: BudgetCheckInput, details: BlueprintDetails, plan: Pla
   return {
     days,
     entry: {
-      passportValidity: "To be verified by our researcher: most countries require 3–6 months' validity beyond your return date.",
-      visa: `To be verified by our researcher for ${details.nationality} passport holders.`,
-      transit: "To be verified by our researcher for each layover airport on your route.",
+      passportValidity: "Most countries require 3–6 months' validity beyond your return date. Confirm with the destination's official government site.",
+      visa: `Check the visa rules for ${details.nationality} passport holders on the destination's official government site before booking.`,
+      transit: "Check airside-transit rules for each layover airport with your airline before booking.",
       touristTax: tax ? `Included in the lodging line (for example ${fmt(tax.taxesPerNight, check.currency)} per room per night in ${tax.city}, paid at the property).` : "None expected; to be confirmed.",
     },
   };

@@ -54,7 +54,7 @@ export default async function Call(props: PageProps<"/admin/calls/[ref]">) {
       </section>
       <section>
         <h2 className="mb-3 text-lg font-bold">The plan, with booking links</h2>
-        {o.options?.length ? <BlueprintView check={o.check} options={o.options} itinerary={o.itinerary} verifiedAt={o.pricesVerifiedAt} /> : <p className="card text-sm">There is no plan on this order. Tell your manager.</p>}
+        {o.options?.length ? <BlueprintView check={o.check} options={o.options} itinerary={o.itinerary} checks={o.checks} /> : <p className="card text-sm">There is no plan on this order. Tell your manager.</p>}
       </section>
     </div>
   );

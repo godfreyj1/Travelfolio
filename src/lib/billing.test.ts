@@ -7,7 +7,7 @@ import { POST as paystackHook } from "@/app/api/webhooks/paystack/route";
 import { analyse, rangeFor } from "./analytics";
 import { applyRefundNotice, confirmPayment, ledger, paymentsOf, refundPayment, setRefund, vatInside } from "./billing";
 import { toCsv } from "./csv";
-import { stripeSigned } from "./payments";
+import { processorFor, startCheckout, stripeSigned } from "./payments";
 import { changeSettings } from "./settings";
 import { addStaff, authenticate, changeStaff, createSession, listStaff, OWNER, readSession } from "./staff";
 import { getOrder, listOrders, saveOrder } from "./store";
@@ -35,6 +35,26 @@ beforeEach(() => {
 });
 
 describe("payments", () => {
+  it("sends euro and rand to Stripe even if a Paystack key is still set", async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
+    try {
+      expect([processorFor("EUR"), processorFor("ZAR")]).toEqual(["stripe", "stripe"]);
+      fetchMock.mockImplementation(async () => reply({ id: "cs_test_1", url: "https://checkout.stripe.com/x" }));
+      await order("z");
+      const { attempt: a } = await startCheckout((await getOrder("z"))!, "http://x");
+      const [url, init] = fetchMock.mock.calls[0];
+      const sent = init!.body as URLSearchParams;
+      expect(url).toBe("https://api.stripe.com/v1/checkout/sessions");
+      expect(sent.get("line_items[0][price_data][currency]")).toBe("zar");
+      expect(sent.get("line_items[0][price_data][unit_amount]")).toBe("49000");
+      expect(a).toMatchObject({ processor: "stripe", mode: "test", currency: "ZAR", ref: "cs_test_1" });
+      vi.stubEnv("PAYSTACK_ENABLED", "1");
+      expect([processorFor("EUR"), processorFor("ZAR")]).toEqual(["stripe", "paystack"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("records a payment once when the return page and the webhook arrive together", async () => {
     await order("a");
     fetchMock.mockImplementation(async () => paid());

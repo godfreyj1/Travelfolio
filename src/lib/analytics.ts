@@ -89,7 +89,7 @@ export function analyse(orders: Order[], traffic: Traffic, adSpend: AdSpend[], r
     sold: sales.length,
     refundedSales: sales.filter((s) => s.refunded > 0).length,
     medianHours: median(hours),
-    onTime: share(hours.filter((h) => h <= 24).length, hours.length),
+    onTime: share(hours.filter((h) => h <= 1).length, hours.length),
     verdicts: (["feasible", "tight", "unrealistic"] as Verdict[]).map((v) => [v, verdicts[v] ?? 0] as [Verdict, number]),
     destinations: top(destinations, 8),
     tiers: (["blueprint", "assisted"] as const).map((t) => [t, sales.filter((s) => s.tier === t).length] as const),

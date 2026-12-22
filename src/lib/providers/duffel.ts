@@ -4,8 +4,11 @@
  * our own balance, which would mean holding customer travel funds. The
  * customer books via the public search link instead.
  *
- * NOT YET TESTED against a live key. Check the request shape and the
- * Duffel-Version header against the current Duffel docs when the key arrives.
+ * Request shape and the v2 header were confirmed with a test token
+ * (2026-12-22). Test tokens return offers with live_mode false, including
+ * Duffel's fictional "Duffel Airways" (IATA ZZ): we drop ZZ always, and mark
+ * other test-mode fares with source "duffel-test" so they are never shown
+ * as a live, bookable price.
  */
 import { convert } from "../currency";
 import type { Cabin, FlightLeg, FlightOption, LegTimes } from "../types";
@@ -27,7 +30,8 @@ interface DuffelOffer {
   id: string;
   total_amount: string;
   total_currency: string;
-  owner: { name: string };
+  owner: { name: string; iata_code?: string };
+  live_mode?: boolean;
   conditions?: { refund_before_departure?: { allowed?: boolean } | null };
   slices: Array<{ segments: DuffelSegment[] }>;
   passengers?: Array<{ baggages?: Array<{ type: string; quantity: number }> }>;
@@ -53,7 +57,8 @@ async function offerRequest(ctx: SearchContext, slices: Array<{ origin: string; 
   });
   if (!res.ok) throw new Error(`Duffel ${res.status}: ${await res.text()}`);
   const json = (await res.json()) as { data: { offers: DuffelOffer[] } };
-  return json.data.offers ?? [];
+  // "ZZ" is Duffel Airways, a fictional airline that only exists in test mode.
+  return (json.data.offers ?? []).filter((o) => o.owner.iata_code !== "ZZ");
 }
 
 function priceIn(offer: DuffelOffer, ctx: SearchContext): number | null {
@@ -87,6 +92,9 @@ function times(slice: { segments: DuffelSegment[] }): LegTimes {
   };
 }
 
+/** "duffel" only when every offer used is a live-mode offer. */
+const sourceOf = (offers: DuffelOffer[]) => (offers.every((o) => o.live_mode === true) ? "duffel" : "duffel-test");
+
 function checkedBags(offer: DuffelOffer) {
   const b = offer.passengers?.[0]?.baggages?.find((x) => x.type === "checked");
   return b?.quantity ?? 0;
@@ -116,7 +124,7 @@ export const duffelFlights: FlightProvider = {
             stops: Math.max(...legs.map((l) => l.times.stops)),
             bagsIncluded: checkedBags(o), bagFeeEach: bagFee,
             refundable: Boolean(o.conditions?.refund_before_departure?.allowed),
-            price, bookingUrl: link, source: "duffel",
+            price, bookingUrl: link, source: sourceOf([o]),
           };
         })
         .filter((x): x is FlightOption => x !== null)
@@ -138,7 +146,7 @@ export const duffelFlights: FlightProvider = {
         cabinOut: slices[0].cabin, cabinBack: slices[slices.length - 1].cabin,
         stops: Math.max(...legs.map((l) => l.times.stops)),
         bagsIncluded: Math.min(...pick.map((x) => checkedBags(x.o))), bagFeeEach: bagFee,
-        refundable: false, price: pick.reduce((a, x) => a + x.p!, 0), bookingUrl: link, source: "duffel",
+        refundable: false, price: pick.reduce((a, x) => a + x.p!, 0), bookingUrl: link, source: sourceOf(pick.map((x) => x.o)),
       });
     }
     return result;

@@ -50,8 +50,8 @@ export default async function Billing(props: PageProps<"/admin/billing">) {
           <section key={c} aria-label={c} className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile label={`Received, ${c}`} value={fmtExact(t.gross, c)} note={`${t.count} payment${t.count === 1 ? "" : "s"}`} />
             <Tile label="Refunded" value={fmtExact(t.refunded, c)} />
-            <Tile label="Processor fees" value={fmtExact(t.fees, c)} note="Paystack only; see Stripe for its fees" />
-            <Tile label="Kept" value={fmtExact(t.net, c)} />
+            <Tile label="Processor fees" value={t.fees ? fmtExact(t.fees, c) : "-"} note="Stripe's fees are in the Stripe dashboard" />
+            <Tile label="Kept" value={fmtExact(t.net, c)} note="Before Stripe's fees" />
           </section>
         );
       })}

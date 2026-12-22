@@ -6,7 +6,7 @@ import { getOrder, updateOrder } from "@/lib/store";
 
 const PAID = ["paid", "drafted", "in_review", "published"];
 
-/** Reviewer actions: save edits, re-run the draft, verify prices, publish. Refunds are in the billing actions. */
+/** Staff fix-ups after an automatic check fails: save edits, re-run the engine, publish. Refunds are in the billing actions. */
 export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[id]">) {
   const who = await currentStaff();
   if (!who) return Response.json({ error: "You've been signed out. Sign in again." }, { status: 401 });
@@ -32,13 +32,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[i
       await audit(who, "Re-ran the engine", id);
       return Response.json(drafted);
     }
-    case "verify-prices": {
-      const verified = await updateOrder(id, { pricesVerifiedAt: new Date().toISOString() });
-      await audit(who, "Marked prices as verified", id);
-      return Response.json(verified);
-    }
     case "publish": {
-      if (!order.pricesVerifiedAt) return Response.json({ error: "Mark prices as verified first" }, { status: 400 });
+      if (!order.options?.length) return Response.json({ error: "There's no plan to publish. Re-run the engine or refund." }, { status: 400 });
       const published = await updateOrder(id, (o) => (o.status === "refunded" ? {} : { status: "published", publishedAt: o.publishedAt ?? new Date().toISOString() }));
       await audit(who, "Published the Blueprint", id);
       return Response.json(published);

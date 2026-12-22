@@ -84,7 +84,7 @@ export default function MaskedPreview({ check, options, insights = [] }: { check
       </div>
       <InsightList insights={insights} title="Tips for your dates" />
       <p className="rounded-xl bg-brand-mist px-4 py-3 text-xs text-slate-700">
-        Airlines, flight numbers and exact times, hotel names, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Times shown are approximate. Your final Blueprint is refined with the details you give below and checked by a travel researcher.
+        Airlines, flight numbers and exact times, hotel names, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Times shown are approximate. Your final Blueprint is refined with the details you give below and checked automatically.
       </p>
     </div>
   );

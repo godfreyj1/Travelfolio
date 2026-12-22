@@ -8,14 +8,14 @@ import { getSettings } from "@/lib/settings";
 const steps = [
   ["Set your rules", "Pick one place, your own multi-city route or a whole country. Choose return, open-jaw or multi-city flights, your cabin class, hotel level and the most you want to spend."],
   ["We solve the trade-offs", "Our engine pairs real routes, stays in every city, trains or flights between them, ground transport and sights to stay under your cap, and shows two smart alternatives, like keeping business class by switching to a boutique 3-star near rail."],
-  ["Book directly in minutes", "Every verified Blueprint arrives within 24 hours with line-by-line costs and direct links to book under your own name, with zero hidden markups."],
+  ["Book directly in minutes", "Your Blueprint is built and checked automatically in about a minute, with line-by-line costs and direct links to book under your own name, with zero hidden markups."],
 ];
 
 const blueprintPrice = (fees: typeof DEFAULT_FEES, c: "EUR" | "ZAR") => `${fmtExact(fees[c].short, c)} / ${fmtExact(fees[c].long, c)}`;
 
 const tiersFor = (fees: typeof DEFAULT_FEES) => [
   { name: "Free Budget Check", eur: "€0", zar: "R0", what: "Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips.", how: "Instant estimate" },
-  { name: "Trip Blueprint", eur: blueprintPrice(fees, "EUR"), zar: blueprintPrice(fees, "ZAR"), what: "Verified flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days.", how: "AI draft + human check within 24 hours", featured: true },
+  { name: "Trip Blueprint", eur: blueprintPrice(fees, "EUR"), zar: blueprintPrice(fees, "ZAR"), what: "Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days.", how: "Built and checked automatically in about a minute", featured: true },
   { name: "Assisted Booking", eur: fmtExact(fees.EUR.assisted, "EUR"), zar: fmtExact(fees.ZAR.assisted, "ZAR"), what: "Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name.", how: "Booking assistant by phone" },
 ];
 

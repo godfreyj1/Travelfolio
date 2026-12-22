@@ -1,8 +1,9 @@
-/** Preview (free, masked) -> payment -> AI draft -> human review. */
+/** Preview (free, masked) -> payment -> AI draft -> automatic checks -> published. */
 import { draftItinerary } from "./ai";
 import { freeInsights, fullInsights } from "./insights";
 import { solve } from "./solver";
 import { getOrder, updateOrder } from "./store";
+import { allLive, anyFailed, verifyBlueprint } from "./verify";
 import type { BlueprintDetails, BudgetCheckInput, Order, OrderStatus, PlanOption } from "./types";
 
 /** Defaults used before the traveller has given the paid-step details. */
@@ -29,20 +30,32 @@ export async function previewOrder(id: string) {
   return updateOrder(id, { options, insights: freeInsights(order.check, flights) });
 }
 
-/** Drafting takes a while; a refund made in the meantime must stand. */
-const afterDraft = (o: Order): OrderStatus => (o.status === "refunded" ? "refunded" : "in_review");
+/**
+ * Drafting takes a while; a refund made in the meantime must stand. A Blueprint
+ * that passes the automatic checks is published straight away; one that fails
+ * goes to "in_review", which the admin shows as needing a person.
+ */
+const afterDraft = (o: Order, failed: boolean): OrderStatus => (o.status === "refunded" ? "refunded" : failed ? "in_review" : "published");
 
 export async function draftOrder(id: string) {
   const order = await getOrder(id);
   if (!order || !order.details) return null;
   const options = await plan(order.check, order.details);
   if (!options.length) {
-    return updateOrder(id, (o) => ({ status: afterDraft(o), options: [], reviewerNotes: "No flights met the routing/connection rules. Researcher to source manually." }));
+    const checks = verifyBlueprint(order.check, order.details, [], false);
+    return updateOrder(id, (o) => ({ status: afterDraft(o, true), options: [], checks, reviewerNotes: "No flights met the routing/connection rules. Contact the customer: change the trip or refund." }));
   }
   const draft = await draftItinerary(order.check, order.details, options[0]);
   const flights = options[0].lines.find((l) => l.category === "flights")?.amount ?? 0;
   const insights = [...freeInsights(order.check, flights), ...fullInsights(order.check, options[0])];
-  return updateOrder(id, (o) => ({ status: afterDraft(o), options, insights, itinerary: draft.days, entry: draft.entry, pricesVerifiedAt: undefined }));
+  const checks = verifyBlueprint(order.check, order.details, options, Boolean(draft.entry));
+  const failed = anyFailed(checks);
+  const now = new Date().toISOString();
+  return updateOrder(id, (o) => ({
+    status: afterDraft(o, failed), options, insights, itinerary: draft.days, entry: draft.entry, checks,
+    pricesVerifiedAt: allLive(checks) ? now : undefined,
+    publishedAt: failed ? o.publishedAt : (o.publishedAt ?? now),
+  }));
 }
 
 /** For background use after a payment: a failure is logged and shows up on the admin overview. */

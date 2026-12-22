@@ -1,6 +1,7 @@
 import { fmt } from "@/lib/currency";
 import { CABIN_LABEL } from "@/lib/solver";
-import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PlanOption } from "@/lib/types";
+import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PartCheck, PlanOption } from "@/lib/types";
+import CheckList from "./CheckList";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
 import InsightList from "./InsightList";
 import { findPlace } from "@/lib/places";
@@ -11,8 +12,18 @@ const CATS: Array<[PlanOption["lines"][number]["category"], string]> = [
   ["sightseeing", "Sightseeing & timed tickets"], ["extras", "Extras you included"], ["buffer", "Contingency & FX buffer"],
 ];
 
-export default function BlueprintView({ check, options, itinerary, entry, verifiedAt, insights = [] }: {
-  check: BudgetCheckInput; options: PlanOption[]; itinerary?: DayPlan[]; entry?: EntryNotes; verifiedAt?: string; insights?: Insight[];
+function summary(checks: PartCheck[]) {
+  const priced = checks.filter((c) => c.status === "live" || c.status === "estimate");
+  if (!priced.length) return "Prices are estimates. Confirm each one on its booking link before you pay.";
+  const live = priced.filter((c) => c.status === "live").map((c) => c.part.toLowerCase());
+  if (live.length === priced.length) return "Every price below came from a live supplier feed when this Blueprint was built. Prices can change until you book.";
+  return live.length
+    ? `Live prices: ${live.join(", ")}. Everything else is an estimate; confirm it on the booking link before you pay.`
+    : "Prices are estimates. Confirm each one on its booking link before you pay.";
+}
+
+export default function BlueprintView({ check, options, itinerary, entry, checks = [], insights = [] }: {
+  check: BudgetCheckInput; options: PlanOption[]; itinerary?: DayPlan[]; entry?: EntryNotes; checks?: PartCheck[]; insights?: Insight[];
 }) {
   const c = check.currency;
   const city = (code: string) => findPlace(code)?.city ?? code;
@@ -32,7 +43,7 @@ export default function BlueprintView({ check, options, itinerary, entry, verifi
         {route && <p className="mt-1 text-sm font-semibold text-slate-700">Route: {route}</p>}
         <p className="mt-1 text-lg font-semibold">Hard budget ceiling: {fmt(check.budget, c)}</p>
         <p className="mt-1 text-xs text-slate-500">
-          {verifiedAt ? `Prices last verified ${new Date(verifiedAt).toUTCString()}. Fares can change; book within 24–48 hours.` : "Prices not yet verified by a researcher."}
+          {summary(checks)}
         </p>
       </div>
 
@@ -162,6 +173,8 @@ export default function BlueprintView({ check, options, itinerary, entry, verifi
           </ul>
         </section>
       )}
+
+      <CheckList checks={checks} />
 
       <InsightList insights={insights} title="Money, watch-outs and what to do if plans change" />
 
