@@ -55,7 +55,8 @@ export const pt: LegalTexts = {
             ["**Duffel** (Reino Unido)", "Preços de voos", "Percurso, datas, classe, número de adultos e idades das crianças. Sem nomes nem contactos"],
             ["**Google Maps**", "Tempos de percurso", "Apenas nomes de cidades"],
             ["**O nosso centro de atendimento na África do Sul**", "Chamadas da Reserva Assistida, se a comprar", "Nome, número de telefone, país e plano da viagem. Não recebe o seu email, a nacionalidade, as notas nem os pagamentos"],
-            ["**Software de faturação e serviços de email**", "Emitir faturas e escrever-lhe", "Nome, email, dados da fatura e o que comprou"],
+            ["**Software de faturação**", "Emitir faturas", "Nome, email, dados da fatura e o que comprou"],
+            ["**Xneelo** (África do Sul)", "O nosso email", "As mensagens entre si e nós, com o seu nome, o seu email e o que nelas consta sobre a sua encomenda"],
             ["**Autoridades fiscais e o serviço VIES da UE**", "Obrigações fiscais", "Registos de faturas e de IVA, ou o número de IVA a verificar"],
           ] },
           "Também podemos comunicar dados a tribunais, autoridades ou consultores quando a lei o exigir ou para nos defendermos num processo. Se o negócio passar para outra empresa, os seus dados podem acompanhá-lo com a mesma proteção, e avisaremos antes.",
@@ -66,7 +67,7 @@ export const pt: LegalTexts = {
           { list: [
             "**Estados Unidos** (Render, Cloudflare e, em alguns casos, Stripe e Anthropic): os dados estão protegidos pelo Quadro de Privacidade de Dados UE-EUA, quando a empresa está certificada, ou pelas cláusulas contratuais-tipo da UE.",
             "**Reino Unido** (Duffel): a Comissão Europeia decidiu que o Reino Unido protege adequadamente os dados pessoais.",
-            "**África do Sul** (centro de atendimento): não existe uma decisão desse tipo para a África do Sul. Não daremos ao centro de atendimento acesso aos dados dos clientes enquanto não estiverem assinadas com ele as cláusulas contratuais-tipo da UE.",
+            "**África do Sul** (Xneelo e centro de atendimento): não existe uma decisão desse tipo para a África do Sul. As condições de tratamento de dados da Xneelo obrigam-na a cumprir o RGPD e a POPIA. Não daremos ao centro de atendimento acesso aos dados dos clientes enquanto não estiverem assinadas com ele as cláusulas contratuais-tipo da UE.",
           ] },
           `Escreva para ${mail} se quiser saber mais sobre estas garantias ou obter uma cópia.`,
         ] },

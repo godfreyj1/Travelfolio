@@ -58,7 +58,8 @@ export const en: LegalTexts = {
             ["**Duffel** (United Kingdom)", "Flight prices", "Route, dates, cabin, number of adults and children's ages. No names or contact details"],
             ["**Google Maps**", "Journey times", "City names only"],
             ["**Our call centre in South Africa**", "Assisted Booking calls, if you buy them", "Name, phone number, country and trip plan. Not your email, nationality, notes or payments"],
-            ["**Invoicing software and email services**", "Issuing invoices and writing to you", "Name, email, invoice details and what you bought"],
+            ["**Invoicing software**", "Issuing invoices", "Name, email, invoice details and what you bought"],
+            ["**Xneelo** (South Africa)", "Our email", "Messages between you and us, with your name, email address and what they say about your order"],
             ["**Tax authorities, and the EU's VIES service**", "Duties under tax law", "Invoice and VAT records, or the VAT number to be checked"],
           ] },
           "We may also give data to courts, authorities or advisers when the law requires it or to defend a legal claim. If the business moves to another company, your data may move with it under the same protection, and we'll tell you first.",
@@ -69,7 +70,7 @@ export const en: LegalTexts = {
           { list: [
             "**United States** (Render, Cloudflare, and in some cases Stripe and Anthropic): protected by the EU-US Data Privacy Framework where the company is certified, or by the EU's standard contractual clauses.",
             "**United Kingdom** (Duffel): the European Commission has decided that the UK protects personal data adequately.",
-            "**South Africa** (call centre): there is no such decision for South Africa. We won't give the call centre access to customers' details until the EU's standard contractual clauses with it are signed.",
+            "**South Africa** (Xneelo and the call centre): there is no such decision for South Africa. Xneelo's data processing terms commit it to follow the GDPR and POPIA. We won't give the call centre access to customers' details until the EU's standard contractual clauses with it are signed.",
           ] },
           `Write to ${mail} if you want to know more about these safeguards or get a copy.`,
         ] },

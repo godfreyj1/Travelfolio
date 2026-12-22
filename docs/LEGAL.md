@@ -27,4 +27,5 @@
 3. Which company details must the site show, such as the registry office and share capital?
 4. Could the step-free choice and the free-text notes count as health data, and is the notice enough?
 5. Does POPIA apply to the Portuguese company, and is the South African section enough? Does the Electronic Communications and Transactions Act need more on the site (section 43)?
-6. Is the Lisbon arbitration centre the right one to name?
+6. Xneelo handles our email in South Africa, which has no EU adequacy decision. Its [data processing agreement](https://xneelo.co.za/legal/client-data-processing-agreement/) applies by itself and names the GDPR and the EU's standard contractual clauses, but we couldn't see that the clauses cover data going from us to Xneelo. Are they enough, or is an EU email provider better?
+7. Is the Lisbon arbitration centre the right one to name?
