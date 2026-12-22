@@ -21,7 +21,7 @@ export interface VatSettings {
   keepYears: number; // full calendar years after the sale that proof is kept
 }
 
-export const DEFAULT_VAT: VatSettings = { number: "", rate: 23, automated: { blueprint: false, assisted: false }, outsideEu: { blueprint: true, assisted: true }, countries: [], keepYears: 10 };
+export const DEFAULT_VAT: VatSettings = { number: "", rate: 23, automated: { blueprint: true, assisted: false }, outsideEu: { blueprint: true, assisted: true }, countries: [], keepYears: 10 };
 
 export const TREATMENT: Record<VatTreatment, string> = {
   portugal: "Portuguese VAT",

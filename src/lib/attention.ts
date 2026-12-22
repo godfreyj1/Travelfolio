@@ -10,14 +10,15 @@ export interface Alert { orderId: string; text: string; money: boolean }
 
 export const isOpen = (o: Order) => ["paid", "drafted", "in_review"].includes(o.status);
 export const paidAt = (o: Order) => ledger([o]).at(-1)?.paidAt ?? o.createdAt;
-/** Blueprints are promised within 24 hours; flag them with four hours to go. */
-export const isLate = (o: Order) => isOpen(o) && hoursSince(paidAt(o)) >= 20;
+/** Blueprints build and publish automatically within minutes; anything still open after an hour needs a person. */
+export const isLate = (o: Order) => isOpen(o) && hoursSince(paidAt(o)) >= 1;
 
 export function alerts(orders: Order[]): Alert[] {
   const out: Alert[] = [];
   for (const o of orders) {
     const say = (text: string, money = false) => out.push({ orderId: o.id, text, money });
-    if (isLate(o)) say(`Due: paid ${hoursSince(paidAt(o))} hours ago and not published`);
+    if (o.status === "in_review") say(o.checks?.find((c) => c.status === "failed")?.note ? `Automatic check failed: ${o.checks.find((c) => c.status === "failed")!.note} Change the trip with the customer or refund.` : "Automatic check failed. Change the trip with the customer or refund.");
+    else if (isLate(o)) say(`Paid ${hoursSince(paidAt(o))} hours ago and not published`);
     if (o.status === "paid" && Date.now() - new Date(paidAt(o)).getTime() > 10 * 60_000) say("Paid, but the draft wasn't built");
     if (o.emailRequestedAt && !o.emailSentAt) say("Customer is waiting for an email copy");
     for (const p of ledger([o])) if (vatOf(p)?.review) say(`VAT needs checking: ${vatOf(p)!.reason}`, true);

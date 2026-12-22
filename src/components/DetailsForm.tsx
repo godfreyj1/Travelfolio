@@ -118,7 +118,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
         <label className={`card cursor-pointer p-4 ${tier === "blueprint" ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <input type="radio" className="sr-only" checked={tier === "blueprint"} onChange={() => setTier("blueprint")} />
           <span className="font-semibold">Trip Blueprint · {fmt(blueprintFee, currency)}</span>
-          <span className="mt-1 block text-xs text-slate-600">Verified plan with direct booking links within 24 hours.</span>
+          <span className="mt-1 block text-xs text-slate-600">Full plan with direct booking links, ready in about a minute.</span>
         </label>
         <label className={`card cursor-pointer p-4 ${tier === "assisted" ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <input type="radio" className="sr-only" checked={tier === "assisted"} onChange={() => setTier("assisted")} />

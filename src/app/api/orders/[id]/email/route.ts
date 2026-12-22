@@ -3,7 +3,7 @@ import { getOrder, updateOrder } from "@/lib/store";
 /**
  * The traveller asks for a copy of their Blueprint by email. No email
  * provider is connected yet, so the request is recorded and shown in the
- * researcher queue, and the researcher sends the link.
+ * admin "needs attention" list, and staff send the link.
  */
 export async function POST(_req: Request, ctx: RouteContext<"/api/orders/[id]/email">) {
   const { id } = await ctx.params;

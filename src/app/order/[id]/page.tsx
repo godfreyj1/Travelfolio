@@ -66,10 +66,10 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
         <div className="space-y-6">
           <div className={`card ${order.status === "published" ? "border-emerald-300 bg-emerald-50" : "border-amber-300 bg-amber-50"}`}>
             {order.status === "published" ? (
-              <p className="text-sm font-semibold text-emerald-900">Verified by a Travelfolio researcher. Book each part below, under your own name.</p>
+              <p className="text-sm font-semibold text-emerald-900">Your Blueprint is ready. We checked it automatically: see &quot;How we checked this Blueprint&quot; for which prices are live. Book each part below, under your own name.</p>
             ) : (
               <p className="text-sm text-amber-900">
-                <b>Your Blueprint is ready to view.</b> A travel researcher is now checking live fares, baggage rules, transfer times and entry rules, and will mark it verified within 24 hours. You can start booking now, or wait for the verified version.
+                <b>We couldn&apos;t complete your Blueprint automatically.</b> Our team has been alerted and will contact you. If your trip can&apos;t be made to work, you&apos;ll get a full refund of the planning fee.
               </p>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -82,9 +82,9 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
             <p className="card text-sm"><b>Your guided booking call:</b> we&apos;ll call {order.details?.phone ? `you on the number ending ${order.details.phone.replace(/\D/g, "").slice(-3)}` : "you"} once your Blueprint is ready ({CALL_TIMES[order.details?.callTime ?? "any"].toLowerCase()}). Have this page open. You book and pay on each supplier&apos;s own site: we&apos;ll never ask for card details, passwords or PINs.</p>
           )}
           {order.options && order.options.length > 0 ? (
-            <BlueprintView check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} verifiedAt={order.pricesVerifiedAt} insights={order.insights} />
+            <BlueprintView check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} checks={order.checks} insights={order.insights} />
           ) : (
-            <div className="card text-sm">Our researcher is sourcing flights for this route by hand and will update this page within 24 hours.</div>
+            <div className="card text-sm">No flights on this route met your routing and connection rules, so we couldn&apos;t build the plan. We&apos;ll contact you to change the trip or refund the planning fee in full.</div>
           )}
         </div>
       )}
