@@ -194,6 +194,12 @@ describe("staff", () => {
   it("owner signs in with ADMIN_PASSWORD only", async () => {
     expect(await authenticate("", "owner-password")).toEqual(OWNER);
     expect(await authenticate("", "")).toBeNull();
+    expect(await authenticate("", "Owner-password")).toBeNull();
+    process.env.ADMIN_PASSWORD = " owner-password\n"; // pasted with stray spaces
+    expect(await authenticate("", "owner-password")).toEqual(OWNER);
+    expect((await readSession(await createSession(OWNER.id)))?.id).toBe(OWNER.id);
+    process.env.ADMIN_PASSWORD = "  ";
+    expect(await authenticate("", "  ")).toBeNull();
     delete process.env.ADMIN_PASSWORD;
     expect(await authenticate("", "")).toBeNull();
   });

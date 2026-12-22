@@ -28,6 +28,9 @@ Where other guides say `.env.local`, use the **Environment** page.
 - **Customer location.** VAT proof, the call centre address limit and sign-in limits need the visitor's real internet address. On Render the site reads it from `cf-connecting-ip`, as [Render describes](https://render.com/articles/host-pocketbase-on-render). Make a test payment, open the order in `/admin`, and check that the internet address country is the country you're in.
 - **Memory.** 512 MB should do for the start: we measured up to 266 MB on the public pages, without making a Blueprint. If the service restarts for lack of memory, change `plan` in `render.yaml` to `1c-2g` ($25 instead of $7).
 
+## If the owner password doesn't work
+Leave the email empty. The message on the sign-in page says whether the site has no owner password or a different one. Compare what you type with `ADMIN_PASSWORD` under the service's **Environment**. A value on the service itself wins over the same name in a linked environment group, so keep it in one place only. Then choose **Save and deploy**. After 10 attempts, wait 15 minutes.
+
 ## If a payment can't start
 Admin → **Activity** shows the reason, such as a missing or wrong Stripe key. **Settings → Connections** shows whether a Stripe key is set. Fix the value under **Environment**, then choose **Save and deploy**.
 
