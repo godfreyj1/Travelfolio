@@ -3,7 +3,7 @@ import BlueprintView from "@/components/BlueprintView";
 import { isAdmin } from "@/lib/admin";
 import { getOrder } from "@/lib/store";
 
-export default async function BlueprintPage(props: PageProps<"/blueprint/[id]">) {
+export default async function BlueprintPage(props: PageProps<"/[lang]/blueprint/[id]">) {
   const { id } = await props.params;
   const order = await getOrder(id);
   if (!order || !order.options) notFound();

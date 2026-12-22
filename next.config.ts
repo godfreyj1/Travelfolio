@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The public site and the admin area have separate root layouts, so "not found" needs its own page.
+  experimental: { globalNotFound: true },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

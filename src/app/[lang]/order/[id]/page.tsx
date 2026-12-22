@@ -15,7 +15,7 @@ import { getSettings } from "@/lib/settings";
 import { getOrder } from "@/lib/store";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
 
-export default async function OrderPage(props: PageProps<"/order/[id]">) {
+export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) {
   const { id } = await props.params;
   const sp = await props.searchParams;
   const order = await getOrder(id);

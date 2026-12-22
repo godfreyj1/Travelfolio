@@ -12,7 +12,7 @@ import { tripTitle } from "@/lib/trip";
 export const metadata = { title: "Proof of payment · Travelfolio", robots: { index: false } };
 
 /** Printable proof of payment for each payment on an order. For the customer and for staff. */
-export default async function Receipt(props: PageProps<"/order/[id]/receipt">) {
+export default async function Receipt(props: PageProps<"/[lang]/order/[id]/receipt">) {
   const { id } = await props.params;
   const order = await getOrder(id);
   const payments = order ? paymentsOf(order) : [];

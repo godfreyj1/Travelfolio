@@ -5,7 +5,7 @@ import { demoAllowed } from "@/lib/payments";
 import { getOrder } from "@/lib/store";
 
 /** Pretend payment page so the full traveller journey can be walked through without a live processor. */
-export default async function DemoCheckout(props: PageProps<"/order/[id]/demo-checkout">) {
+export default async function DemoCheckout(props: PageProps<"/[lang]/order/[id]/demo-checkout">) {
   const { id } = await props.params;
   const order = await getOrder(id);
   if (!order || !order.fee || order.status !== "awaiting_payment" || !demoAllowed()) notFound();
