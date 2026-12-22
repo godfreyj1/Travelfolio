@@ -25,7 +25,8 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 type Case = [string, CustomerPlace | undefined, VatSettings, string, number, boolean];
-const AUTO = { ...S, automated: { blueprint: true, assisted: false } };
+const AUTO = S;
+const MANUAL = { ...S, automated: { blueprint: false, assisted: false } };
 it.each(([
   ["no VAT number yet", from("ZA", "ZA", "ZA", "ZA"), { ...S, number: "" }, "not_registered", 0, false],
   ["Portugal", from("PT"), S, "portugal", 23, false],
@@ -36,7 +37,7 @@ it.each(([
   ["South Africa once registered there", from("ZA", "ZA", "ZA", "ZA"), { ...S, countries: [{ country: "ZA", rate: 15 }] }, "country", 15, false],
   ["German consumer", from("DE", "DE", "DE", "DE"), S, "portugal", 23, false],
   ["German consumer, One Stop Shop, automated product", from("DE", "DE", "DE"), { ...AUTO, countries: [{ country: "DE", rate: 19 }] }, "country", 19, false],
-  ["German consumer, One Stop Shop, product with human work", from("DE", "DE", "DE"), { ...S, countries: [{ country: "DE", rate: 19 }] }, "portugal", 23, false],
+  ["German consumer, One Stop Shop, product with human work", from("DE", "DE", "DE"), { ...MANUAL, countries: [{ country: "DE", rate: 19 }] }, "portugal", 23, false],
   ["German consumer, automated, under the EU limit", from("DE", "DE", "DE"), AUTO, "portugal", 23, false],
   ["German business, valid number", from("DE", "DE", "DE", "DE", checked("valid")), S, "eu_business", 0, false],
   ["German business, VIES down", from("DE", "DE", "DE", "DE", checked("unknown")), S, "portugal", 23, true],
