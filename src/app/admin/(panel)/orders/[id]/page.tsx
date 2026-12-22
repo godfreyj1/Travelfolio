@@ -9,6 +9,7 @@ import { readAudit } from "@/lib/audit";
 import { fmt } from "@/lib/currency";
 import { dateTime } from "@/lib/dates";
 import { can, listStaff, OWNER } from "@/lib/staff";
+import { estimateCar } from "@/lib/providers/cars";
 import { getOrder } from "@/lib/store";
 import { tripTitle } from "@/lib/trip";
 
@@ -18,6 +19,7 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
   const o = await getOrder(id);
   if (!o) notFound();
   const d = o.details;
+  const car = o.check.carHire;
   const review = can(who, "review");
   const unpaid = o.status === "preview" || o.status === "awaiting_payment";
   const reviewers = [OWNER, ...(await listStaff()).filter((s) => s.active && can(s, "review"))];
@@ -33,6 +35,9 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
         <p><b>Cap:</b> {fmt(o.check.budget, o.check.currency)}</p>
         <p><b>Hotel level:</b> {o.check.hotelStars}★ · <b>Routing:</b> {o.check.routing}</p>
         <p><b>Holiday:</b> {(o.check.holidayTypes ?? []).join(", ") || "not given"} · <b>Reason:</b> {o.check.reason}</p>
+        {car && <p className="md:col-span-3"><b>Car hire:</b> {estimateCar(car, o.check.currency).label}. Driver aged {car.driverAge}. Extras: {[
+          car.extras.childSeats && `${car.extras.childSeats} child seat(s)`, car.extras.gps && "GPS", car.extras.additionalDriver && "additional driver", car.extras.fullCover && "zero-excess cover",
+        ].filter(Boolean).join(", ") || "none"}</p>}
         {o.demoPayment && <p className="font-semibold text-amber-700">Demo payment (no money received)</p>}
         {o.emailRequestedAt && <p className="font-semibold text-brand md:col-span-3">Customer asked for an email copy on {dateTime(o.emailRequestedAt)}. {o.emailSentAt ? `Sent ${dateTime(o.emailSentAt)}.` : `Send them this address: /order/${o.id}`}</p>}
         {d && <>
