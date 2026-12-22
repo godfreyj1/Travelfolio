@@ -35,7 +35,7 @@ const SYSTEM = `You are the itinerary planner for Travelfolio, a travel planning
 Write a realistic day-by-day plan for the trip you are given. The trip may visit several cities in order; set each day's city, and on travel days between cities plan around the train or flight given in the brief. Group each day's morning, afternoon and evening by neighbourhood to avoid cross-city transit. Day 1 is arrival and the last day is departure, so keep them light and account for the airport transfer time.
 Use only the paid activities listed in the plan; everything else you suggest must be free (walks, parks, markets, viewpoints). List under advanceBooking the activities that day that need tickets bought ahead.
 For entry notes, give the traveller's likely passport-validity, visa and airside-transit-visa situation for the destination and any layover hubs, and the local tourist tax. Say plainly when you are not certain; a human researcher verifies these notes against official sources before the traveller sees them.
-Shape the free time around the traveller's holiday types and reason for travel (for example quieter romantic evenings for a honeymoon, child-friendly pacing for a family trip). If they arrange their own transport, say which local option suits each day.
+Shape the free time around the traveller's holiday types and reason for travel (for example quieter romantic evenings for a honeymoon, child-friendly pacing for a family trip). If they arrange their own transport, say which local option suits each day. If they have a hire car, plan the pick-up and drop-off days around it and suggest drives that suit it.
 Keep each field to one or two sentences.`;
 
 export async function draftItinerary(check: BudgetCheckInput, details: BlueprintDetails, plan: PlanOption): Promise<Draft> {
@@ -51,6 +51,7 @@ export async function draftItinerary(check: BudgetCheckInput, details: Blueprint
     travellers: { adults: check.adults, childAges: check.childAges },
     nationality: details.nationality, secondNationality: details.secondNationality,
     groundTransport: plan.transfer.label,
+    hireCar: plan.car?.label,
     paidActivities: plan.activities.map((a) => ({ title: a.title, city: a.city, hours: a.durationHours, leadTime: a.leadTimeWarning })),
     mobility: details.ground, notes: details.notes,
     holidayTypes: check.holidayTypes, reasonForTravel: check.reason, hotelStarsRequired: check.hotelStars,

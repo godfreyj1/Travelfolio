@@ -4,7 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { HOLIDAY_TYPES, REASONS } from "@/lib/labels";
 import { COUNTRY_TRIPS, PLACES, countryInfo, findPlace, suggestStops } from "@/lib/places";
+import { CAR_CLASS_LABEL } from "@/lib/providers/cars";
+import { addDays } from "@/lib/trip";
 import type {
+  CarClass, CarHire,
   BudgetCheckInput, BudgetCheckResult, Cabin, Currency, FlightPattern, HolidayType, Stop, TravelReason, TripType,
 } from "@/lib/types";
 
@@ -51,6 +54,7 @@ export default function BudgetCheckForm() {
   });
   const [route, setRoute] = useState<Stop[]>([{ code: "ROM", nights: 4 }, { code: "FLR", nights: 3 }, { code: "VCE", nights: 3 }]);
   const [country, setCountry] = useState("JP");
+  const [car, setCar] = useState<CarHire | null>(null);
   const [split, setSplit] = useState(false);
   const [kids, setKids] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,6 +70,20 @@ export default function BudgetCheckForm() {
   const stops: Stop[] = f.tripType === "multi" ? route : f.tripType === "country" ? suggested : [{ code: f.destination, nights: Math.max(1, f.days - 1) }];
   const days = f.tripType === "multi" ? route.reduce((a, s) => a + s.nights, 0) + 1 : f.days;
   const several = stops.length > 1;
+  const tripEnd = addDays(f.departDate, days - 1);
+  const setC = <K extends keyof CarHire>(k: K, v: CarHire[K]) => { setCar((p) => (p ? { ...p, [k]: v } : p)); setRes(null); };
+  function wantCar(yes: boolean) {
+    setRes(null);
+    if (!yes) return setCar(null);
+    const first = stops[0]?.code ?? f.destination;
+    const last = several && f.flightPattern !== "return" ? stops[stops.length - 1].code : first;
+    setCar({
+      pickupCity: first, pickupAt: "airport", pickupDate: f.departDate, pickupTime: "12:00",
+      dropoffCity: last, dropoffAt: "airport", dropoffDate: tripEnd, dropoffTime: "10:00",
+      carClass: "economy", transmission: "manual", driverAge: 30,
+      extras: { childSeats: 0, gps: false, additionalDriver: false, fullCover: false },
+    });
+  }
 
   function onOrigin(code: string) {
     const zar = code === "JNB" || code === "CPT";
@@ -82,6 +100,7 @@ export default function BudgetCheckForm() {
       stops: f.tripType === "single" ? [] : stops,
       destination: stops[0]?.code ?? f.destination,
       flightPattern: several ? f.flightPattern : "return",
+      carHire: car ?? undefined,
     };
   }
 
@@ -111,7 +130,7 @@ export default function BudgetCheckForm() {
   const total = res ? Object.values(res.split).reduce((a, b) => a + b, 0) : 0;
   const fee = f.currency === "EUR" ? (days <= 7 ? 29 : 49) : (days <= 7 ? 490 : 850);
   const splitRows = res ? ([
-    ["Flights", res.split.flights], ["Lodging", res.split.lodging], ["Between cities", res.split.intercity],
+    ["Flights", res.split.flights], ["Lodging", res.split.lodging], ["Between cities", res.split.intercity], ["Car hire", res.split.car],
     ["Local transport", res.split.transport], ["Sightseeing", res.split.sightseeing], ["Extras", res.split.extras], ["FX & fee buffer", res.split.buffer],
   ] as const).filter(([k, v]) => v > 0 || ["Flights", "Lodging", "FX & fee buffer"].includes(k)) : [];
 
@@ -292,6 +311,63 @@ export default function BudgetCheckForm() {
           </div>
         </fieldset>
         <fieldset className="sm:col-span-2">
+          <legend className="label">Do you need a hire car?</legend>
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            <label className="flex items-center gap-2"><input type="radio" name="car" checked={!car} onChange={() => wantCar(false)} />No</label>
+            <label className="flex items-center gap-2"><input type="radio" name="car" checked={Boolean(car)} onChange={() => wantCar(true)} />Yes, include car hire in my budget</label>
+          </div>
+          {car && (
+            <div className="mt-3 grid gap-3 rounded-xl border border-brand-mist bg-brand-soft p-4 sm:grid-cols-2">
+              {(["pickup", "dropoff"] as const).map((w) => (
+                <div key={w} className="space-y-2">
+                  <p className="text-sm font-semibold">{w === "pickup" ? "Pick up" : "Drop off"}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select aria-label={`${w} city`} className="input" value={car[`${w}City`]} onChange={(e) => setC(`${w}City`, e.target.value)}>
+                      {CITIES.map((p) => <option key={p.code} value={p.code}>{p.city}</option>)}
+                    </select>
+                    <select aria-label={`${w} location`} className="input" value={car[`${w}At`]} onChange={(e) => setC(`${w}At`, e.target.value as CarHire["pickupAt"])}>
+                      <option value="airport">Airport</option><option value="city">City centre</option>
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input aria-label={`${w} date`} type="date" className="input" min={f.departDate} max={tripEnd} value={car[`${w}Date`]} onChange={(e) => setC(`${w}Date`, e.target.value)} />
+                    <input aria-label={`${w} time`} type="time" className="input" value={car[`${w}Time`]} onChange={(e) => setC(`${w}Time`, e.target.value)} />
+                  </div>
+                </div>
+              ))}
+              <div>
+                <label className="label" htmlFor="carclass">Car class</label>
+                <select id="carclass" className="input" value={car.carClass} onChange={(e) => setC("carClass", e.target.value as CarClass)}>
+                  {(Object.keys(CAR_CLASS_LABEL) as CarClass[]).map((k) => <option key={k} value={k}>{CAR_CLASS_LABEL[k]}</option>)}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="label" htmlFor="gearbox">Gearbox</label>
+                  <select id="gearbox" className="input" value={car.transmission} onChange={(e) => setC("transmission", e.target.value as CarHire["transmission"])}>
+                    <option value="manual">Manual</option><option value="automatic">Automatic</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="label" htmlFor="dage">Driver age</label>
+                  <input id="dage" type="number" min={18} max={99} className="input" value={car.driverAge} onChange={(e) => setC("driverAge", Number(e.target.value))} />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm sm:col-span-2">
+                <label className="flex items-center gap-2 whitespace-nowrap">Child seats
+                  <input type="number" min={0} max={4} className="input w-16" value={car.extras.childSeats} onChange={(e) => setC("extras", { ...car.extras, childSeats: Number(e.target.value) })} />
+                </label>
+                {([["additionalDriver", "Additional driver"], ["gps", "GPS"], ["fullCover", "Zero-excess cover"]] as const).map(([k, l]) => (
+                  <label key={k} className="flex items-center gap-2">
+                    <input type="checkbox" checked={car.extras[k]} onChange={(e) => setC("extras", { ...car.extras, [k]: e.target.checked })} />{l}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-slate-600 sm:col-span-2">We add a fuel and tolls allowance, airport and one-way fees, and a young-driver fee if the driver is under 25.</p>
+            </div>
+          )}
+        </fieldset>
+        <fieldset className="sm:col-span-2">
           <legend className="label">Type of holiday (pick any)</legend>
           <div className="flex flex-wrap gap-2">
             {HOLIDAY_TYPES.map(([k, l]) => (
@@ -324,7 +400,7 @@ export default function BudgetCheckForm() {
             <p className="font-semibold text-ink">What you get in under 15 seconds</p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>A verdict: feasible, tight or unrealistic</li>
-              <li>A split across flights, hotels, travel between cities, transport and sights</li>
+              <li>A split across flights, hotels, travel between cities, car hire, transport and sights</li>
               <li>The lowest realistic total for this trip</li>
               <li>Season and cheaper-date tips</li>
             </ul>

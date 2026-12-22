@@ -18,6 +18,7 @@ export function normalizeCheck(input: BudgetCheckInput): BudgetCheckInput {
   if (!c.stops.length) throw new Error("Unknown destination");
   c.days = c.stops.reduce((a, s) => a + s.nights, 0) + 1;
   c.destination = c.stops[0].code;
+  if (c.carHire && c.carHire.dropoffDate > addDays(c.departDate, c.days - 1)) throw new Error("Car drop-off is after your trip ends");
   if (c.stops.length === 1) c.flightPattern = "return";
   c.flightPattern = c.flightPattern ?? "open_jaw";
   return c;

@@ -10,10 +10,11 @@ import * as live from "./providers";
 import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from "./providers/mock";
 import type { SearchContext } from "./providers/types";
 import { freeInsights } from "./insights";
+import { estimateCar } from "./providers/cars";
 import { contextFor, hopsFor, slicesFor } from "./trip";
 import type {
   ActivityOption, BlueprintDetails, HolidayType, BudgetCheckInput, BudgetCheckResult, Cabin,
-  FlightOption, HopOption, HotelOption, PlanLine, PlanOption, TransferOption,
+  CarOption, FlightOption, HopOption, HotelOption, PlanLine, PlanOption, TransferOption,
 } from "./types";
 
 export { addDays, contextFor } from "./trip";
@@ -43,6 +44,7 @@ interface Combo {
   acts: ActivityOption[];
   flightCost: number;
   hopsCost: number;
+  carCost: number;
   extras: { amount: number; parts: string[] };
   sub: number;
   buffer: number;
@@ -82,15 +84,15 @@ function extrasFor(ctx: SearchContext, f: FlightOption, flightCost: number, lodg
   return { amount, parts };
 }
 
-function cost(ctx: SearchContext, f: FlightOption, stay: Stay, hopsCost: number, t: TransferOption, acts: ActivityOption[]): Combo {
+function cost(ctx: SearchContext, f: FlightOption, stay: Stay, hopsCost: number, carCost: number, t: TransferOption, acts: ActivityOption[]): Combo {
   const wantBags = ctx.bags ?? 1;
   const extraBags = Math.max(0, wantBags - f.bagsIncluded) * people(ctx) * f.legs.length;
   const flightCost = f.price + extraBags * f.bagFeeEach;
   const actsCost = acts.reduce((s, a) => s + a.price, 0);
   const extras = extrasFor(ctx, f, flightCost, stay.lodging, hopsCost);
-  const sub = flightCost + stay.lodging + hopsCost + t.price + actsCost + extras.amount;
+  const sub = flightCost + stay.lodging + hopsCost + carCost + t.price + actsCost + extras.amount;
   const buffer = Math.round(sub * bufferRate(ctx.check.currency));
-  return { flight: f, stay, transfer: t, acts, flightCost, hopsCost, extras, sub, buffer, total: sub + buffer };
+  return { flight: f, stay, transfer: t, acts, flightCost, hopsCost, carCost, extras, sub, buffer, total: sub + buffer };
 }
 
 function score(c: Combo, p: Profile, cap: number) {
@@ -103,7 +105,7 @@ function score(c: Combo, p: Profile, cap: number) {
   );
 }
 
-function toPlan(c: Combo, p: Profile, ctx: SearchContext, hops: HopOption[]): PlanOption {
+function toPlan(c: Combo, p: Profile, ctx: SearchContext, hops: HopOption[], car?: CarOption): PlanOption {
   const cap = ctx.check.budget;
   const multi = c.stay.hotels.length > 1;
   const cabinTxt = c.flight.cabinOut === c.flight.cabinBack
@@ -121,6 +123,9 @@ function toPlan(c: Combo, p: Profile, ctx: SearchContext, hops: HopOption[]): Pl
     lines.push({ category: "intercity", label: `Between cities (${hops.length} ${hops.length === 1 ? "journey" : "journeys"})`, amount: c.hopsCost,
       detail: hops.map((h) => h.label).join(" · "), url: hops[0].bookingUrl });
   }
+  if (car) {
+    lines.push({ category: "car", label: `Car hire (${car.days} day${car.days > 1 ? "s" : ""})`, amount: c.carCost, detail: `${car.label} · ${car.breakdown}`, url: car.bookingUrl });
+  }
   lines.push(
     { category: "transport", label: "Airport & local transport", amount: c.transfer.price, detail: c.transfer.label, url: c.transfer.bookingUrl },
     { category: "sightseeing", label: "Sightseeing & timed tickets", amount: c.acts.reduce((s, a) => s + a.price, 0),
@@ -133,7 +138,7 @@ function toPlan(c: Combo, p: Profile, ctx: SearchContext, hops: HopOption[]): Pl
     detail: "Held back for fare/FX drift before checkout" });
   return {
     key: p.key, title: p.title, lines, total: c.total, underCapBy: cap - c.total,
-    flight: c.flight, hotels: c.stay.hotels, hops, transfer: c.transfer, activities: c.acts,
+    flight: c.flight, hotels: c.stay.hotels, hops, car, transfer: c.transfer, activities: c.acts,
   };
 }
 
@@ -178,7 +183,10 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
     Promise.all(ctx.itinerary.map((stop) => Promise.all(starsList.map((s) => hotels.search(ctx, stop, s))).then((l) => l.flat()))),
     transfers.search(ctx),
     activities.search(ctx),
-    Promise.all(hopsFor(check, ctx.itinerary).map((h) => hopProvider.hop(ctx, h.from, h.to, h.date))),
+    // A hire car covers any move between cities made while it's rented.
+    Promise.all(hopsFor(check, ctx.itinerary)
+      .filter((h) => !check.carHire || h.date < check.carHire.pickupDate || h.date > check.carHire.dropoffDate)
+      .map((h) => hopProvider.hop(ctx, h.from, h.to, h.date))),
   ]);
   // Connections must be at least 90 minutes (or the traveller's longer minimum).
   const minConn = Math.max(MIN_CONNECTION_MINUTES, (details?.minLayoverHours ?? 0) * 60);
@@ -196,6 +204,8 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
     stays.push({ tier, stars: hotelsForTier[0].stars, hotels: hotelsForTier, lodging, nightlyAvg: lodging / nights });
   }
   const hopsCost = hopList.reduce((s, h) => s + h.price, 0);
+  const car = check.carHire ? estimateCar(check.carHire, check.currency) : undefined;
+  const carCost = car?.price ?? 0;
 
   const ground = details?.ground ?? ["public"];
   let allTransfers = transferList.filter((t) => t.id !== "mock-self");
@@ -209,7 +219,7 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
   const pw = { cabin: { cabin: 3, hotel: 1, sights: 1 }, hotel: { cabin: 1, hotel: 3, sights: 1 }, sightseeing: { cabin: 1, hotel: 1, sights: 3 } }[details?.priority ?? "cabin"];
   const combos: Combo[] = [];
   for (const f of allFlights) for (const s of stays) for (const t of allTransfers) {
-    for (let n = 0; n <= maxActs; n++) combos.push(cost(ctx, f, s, hopsCost, t, actsSorted.slice(0, n)));
+    for (let n = 0; n <= maxActs; n++) combos.push(cost(ctx, f, s, hopsCost, carCost, t, actsSorted.slice(0, n)));
   }
   if (!combos.length) return { options: [], cheapest: null, fits: false, noFlights: true };
   const cheapestCombo = combos.reduce((a, b) => (b.total < a.total ? b : a));
@@ -217,7 +227,7 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
   const cabinSum = (c: Combo) => rank(c.flight.cabinOut) + rank(c.flight.cabinBack);
   const best = (list: Combo[], p: Profile) => list.sort((a, b) => score(b, p, check.budget) - score(a, p, check.budget))[0];
   const isRequested = (f: FlightOption) => f.cabinOut === reqOut && f.cabinBack === reqBack;
-  const plan = (c: Combo, p: Profile) => toPlan(c, p, ctx, hopList);
+  const plan = (c: Combo, p: Profile) => toPlan(c, p, ctx, hopList, car);
   const options: PlanOption[] = [];
 
   // Balanced: requested cabin and hotel level, weights from the traveller's priority slider.
@@ -252,7 +262,7 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
 /** Step 1: free budget check. */
 export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckResult> {
   const r = await solve(check, undefined, "quick");
-  const empty = { flights: 0, lodging: 0, intercity: 0, transport: 0, sightseeing: 0, extras: 0, buffer: 0 };
+  const empty = { flights: 0, lodging: 0, intercity: 0, car: 0, transport: 0, sightseeing: 0, extras: 0, buffer: 0 };
   if (!r.cheapest) {
     return {
       verdict: "unrealistic",
@@ -267,7 +277,7 @@ export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckR
   const ref = best ?? cheapestPlan;
   const get = (c: PlanLine["category"]) => ref.lines.find((l) => l.category === c)?.amount ?? 0;
   const split = {
-    flights: get("flights"), lodging: get("lodging"), intercity: get("intercity"), transport: get("transport"),
+    flights: get("flights"), lodging: get("lodging"), intercity: get("intercity"), car: get("car"), transport: get("transport"),
     sightseeing: get("sightseeing"), extras: get("extras"), buffer: get("buffer"),
   };
 

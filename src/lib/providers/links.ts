@@ -49,3 +49,10 @@ export function transitLink(from: string, to: string) {
   const p = new URLSearchParams({ api: "1", origin: from, destination: to, travelmode: "transit" });
   return `https://www.google.com/maps/dir/?${p.toString()}`;
 }
+
+/** Car hire comparison. Add a broker affiliate (e.g. Rentalcars, DiscoverCars) with a deep link before launch. */
+export function carSearchLink(pickupCity: string, dropoffCity: string) {
+  const q = pickupCity === dropoffCity ? `car hire ${pickupCity}` : `one way car hire ${pickupCity} to ${dropoffCity}`;
+  const id = process.env.CAR_AFFILIATE_URL;
+  return id ? `${id}${encodeURIComponent(pickupCity)}` : `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+}

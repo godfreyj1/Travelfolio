@@ -8,7 +8,7 @@ Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 
 | Page / route | What it does |
 | --- | --- |
-| `/` | Landing page and the **Free Budget Check**: one place, your own multi-city route (up to 5 cities with nights each) or a whole country (we suggest the cities and nights); return, open-jaw or multi-city flights; dates, cabin, party, hotel level, direct-only or flexible routing (connections of 90+ minutes), holiday type, reason for travel optional extras counted inside the cap (insurance, meals and spending money, seat selection) and hard budget. Instant verdict: feasible / tight / unrealistic, plus season and cheaper-date tips |
+| `/` | Landing page and the **Free Budget Check**: one place, your own multi-city route (up to 5 cities with nights each) or a whole country (we suggest the cities and nights); return, open-jaw or multi-city flights; dates, cabin, party, hotel level, direct-only or flexible routing (connections of 90+ minutes), holiday type, reason for travel optional car hire (pick-up and drop-off city, airport or city centre, dates and times, car class, manual or automatic, driver age, child seats, extra driver, GPS, zero-excess cover), optional extras counted inside the cap (insurance, meals and spending money, seat selection) and hard budget. Instant verdict: feasible / tight / unrealistic, plus season and cheaper-date tips |
 | `/order/[id]` | **Free masked Blueprint preview** (three options with real totals, approximate flight times, stops, hotel star level and distance to the main sight; airline, hotel names and links hidden), then the paid details form and checkout. After payment the same page shows the **full Blueprint** with booking links and an "Email me a copy" option |
 | `/order/[id]/demo-checkout` | Pretend payment page for walking through the journey without a live processor |
 | `/order/[id]/return` | Confirms payment server-side, then drafts the Blueprint in the background |
@@ -64,6 +64,7 @@ Orders are stored in a JSON file (`DATA_DIR`), so deploy to a host with a persis
 ## Known gaps before launch
 
 - Live API adapters need testing with real keys. Trains between cities are estimates with a comparison link; a rail API (e.g. Trainline or Rail Europe partner APIs) is not connected.
+- Car hire is an estimate (`src/lib/providers/cars.ts`) with a search link; connect a car-hire broker partner API and set `CAR_AFFILIATE_URL` before launch.
 - Season, weekday and country data in `src/lib/places.ts` are rough placeholders; replace with fare history and a maintained country dataset.
 - No email provider yet: "Email me a copy" is recorded and flagged in the researcher queue, and the researcher sends the link.
 - Payment webhooks not added (payment is confirmed on the return page only).

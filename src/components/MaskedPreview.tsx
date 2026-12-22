@@ -55,6 +55,12 @@ export default function MaskedPreview({ check, options, insights = [] }: { check
                     ))}
                   </div>
                 )}
+                {o.car && (
+                  <div>
+                    <dt className="flex justify-between font-semibold"><span>Car hire · {o.car.days} days</span><span className="font-mono">{fmt(amt("car"), c)}</span></dt>
+                    <dd className="text-xs text-slate-600">{o.car.label}</dd>
+                  </div>
+                )}
                 <div>
                   <dt className="flex justify-between font-semibold"><span>Getting around</span><span className="font-mono">{fmt(amt("transport"), c)}</span></dt>
                   <dd className="text-xs text-slate-600">{o.transfer.label}</dd>
