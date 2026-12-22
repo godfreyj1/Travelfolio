@@ -1,0 +1,18 @@
+/** Text of the legal pages. Strings may hold **bold** and [links](/terms); links within the site use the English address. */
+export type Block = string | { list: string[] } | { head: string[]; rows: string[][] };
+
+export interface Section { id: string; title: string; body: Block[] }
+export interface LegalDoc { title: string; description: string; intro: Block[]; sections: Section[] }
+export type LegalPageName = "privacy" | "terms" | "cookies";
+export interface LegalTexts {
+  updatedLabel: string;
+  contents: string;
+  draft: string;
+  pages: Record<LegalPageName, LegalDoc>;
+}
+
+/** Change this whenever the text changes. It is stored with each customer's agreement at checkout. */
+export const LEGAL_VERSION = "2026-12-22";
+
+/** Set to true once lawyers for Portugal and South Africa have approved the text. Removes the draft notice. */
+export const LAWYER_APPROVED = false;

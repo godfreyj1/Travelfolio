@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from "@/content/legal/types";
 import { audit } from "@/lib/audit";
 import { planningFee } from "@/lib/currency";
 import { attemptsOf } from "@/lib/billing";
@@ -21,6 +22,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   const body = await req.json().catch(() => null);
   const details = DetailsSchema.safeParse(body?.details);
   if (!details.success) return Response.json({ error: details.error.issues[0]?.message ?? "Invalid details" }, { status: 400 });
+  if (body?.agree !== true || body?.startNow !== true) return Response.json({ error: "Tick both boxes above the pay button to continue." }, { status: 400 });
   const tier = body?.tier === "assisted" ? "assisted" : "blueprint";
   if (tier === "assisted" && !details.data.phone) return Response.json({ error: "Enter your phone number so we can call you." }, { status: 400 });
   // The number is only for the call, so it isn't kept for customers who don't want one.
@@ -29,7 +31,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   const demo = body?.demo === true;
   if (demo && !demoAllowed()) return Response.json({ error: "Demo payments are switched off on this site." }, { status: 403 });
   const updated = (await updateOrder(id, (o) => (["preview", "awaiting_payment"].includes(o.status)
-    ? { attempts: attemptsOf(o), details: details.data, tier, fee, status: "awaiting_payment" }
+    ? { attempts: attemptsOf(o), details: details.data, agreement: { at: new Date().toISOString(), termsVersion: LEGAL_VERSION, startNow: true }, tier, fee, status: "awaiting_payment" }
     : {})))!;
   if (updated.status !== "awaiting_payment") return Response.json({ error: "Order already paid" }, { status: 409 });
   const { country, business, billing } = details.data;

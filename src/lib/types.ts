@@ -278,6 +278,7 @@ export interface Order {
   tier: Tier;
   check: BudgetCheckInput;
   details?: BlueprintDetails;
+  agreement?: Agreement;
   fee?: Money;
   paymentRef?: string;
   options?: PlanOption[];
@@ -310,6 +311,13 @@ export interface AssistedCall {
   agentName?: string;
   log: Array<{ at: string; by: string; outcome: "no_answer" | "call_again" | "done"; note: string }>;
   doneAt?: string;
+}
+
+/** What the customer ticked at checkout: the terms, and starting before the 14 days to cancel are over. */
+export interface Agreement {
+  at: string;
+  termsVersion: string;
+  startNow: true;
 }
 
 /** Where the visitor came from, e.g. an ad's utm_source. No personal identifiers. */

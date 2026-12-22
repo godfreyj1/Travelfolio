@@ -16,6 +16,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
   });
   const [tier, setTier] = useState<"blueprint" | "assisted">("blueprint");
   const [agree, setAgree] = useState(false);
+  const [startNow, setStartNow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [demoOffer, setDemoOffer] = useState(false);
@@ -32,7 +33,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
     setBusy(true); setErr(null); setDemoOffer(false);
     const r = await fetch(`/api/orders/${orderId}/checkout`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tier, demo, details: { ...d, phone: tier === "assisted" ? d.phone : undefined, secondNationality: d.secondNationality || undefined } }),
+      body: JSON.stringify({ tier, demo, agree, startNow, details: { ...d, phone: tier === "assisted" ? d.phone : undefined, secondNationality: d.secondNationality || undefined } }),
     });
     const j = await r.json();
     if (!r.ok) { setErr(j.error); setDemoOffer(Boolean(j.demoAvailable)); setBusy(false); return; }
@@ -103,7 +104,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
           ))}
         </div>
       </fieldset>
-      <div className="sm:col-span-2"><label className="label" htmlFor="notes">Anything else? (optional)</label><textarea id="notes" className="input" rows={3} value={d.notes} onChange={(e) => set("notes", e.target.value)} /></div>
+      <div className="sm:col-span-2"><label className="label" htmlFor="notes">Anything else? (optional)</label><textarea id="notes" className="input" rows={3} value={d.notes} onChange={(e) => set("notes", e.target.value)} /><p className="mt-1 text-xs text-slate-500">Please don&apos;t write health details, passport numbers or card details here.</p></div>
 
       <details className="rounded-lg border border-slate-200 p-4 text-sm sm:col-span-2">
         <summary className="cursor-pointer font-semibold text-brand">Add a company name or tax number to the invoice (optional)</summary>
@@ -139,13 +140,17 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
 
       <label className="flex items-start gap-2 text-xs text-slate-600 sm:col-span-2">
         <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5" />
-        <span>I understand Travelfolio sells a planning service, not a travel package. I book and pay suppliers myself. I agree to the <a href="/terms" target="_blank" className="underline">terms and privacy notice</a>.</span>
+        <span>I understand Travelfolio sells a planning service, not a travel package. I book and pay suppliers myself. I agree to the <a href="/terms" target="_blank" className="underline">Terms of Use</a> and have read the <a href="/privacy" target="_blank" className="underline">Privacy Policy</a>.</span>
+      </label>
+      <label className="flex items-start gap-2 text-xs text-slate-600 sm:col-span-2">
+        <input type="checkbox" required checked={startNow} onChange={(e) => setStartNow(e.target.checked)} className="mt-0.5" />
+        <span>Please start straight away. I understand that I lose my <a href="/terms#cancel" target="_blank" className="underline">14-day right to cancel</a> once {tier === "assisted" ? "my guided booking is finished" : "my Blueprint has been delivered"}.</span>
       </label>
       <div className="sm:col-span-2">
         <button className="btn w-full" disabled={busy}>{busy ? "Redirecting to payment…" : `Pay ${fmt(tier === "assisted" ? assistedFee : blueprintFee, currency)} securely`}</button>
         {err && <p className="mt-2 text-sm text-rose-700">{err}</p>}
         {demoOffer && (
-          <button type="button" className="btn-ghost mt-3 w-full" disabled={busy || !agree} onClick={() => checkout(true)}>
+          <button type="button" className="btn-ghost mt-3 w-full" disabled={busy || !agree || !startNow} onClick={() => checkout(true)}>
             Continue with a demo payment instead (no money moves)
           </button>
         )}
