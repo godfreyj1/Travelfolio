@@ -1,4 +1,4 @@
-import { saveFees, saveSeller } from "@/app/admin/actions";
+import { saveFees, saveSeller, saveVat } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { requirePage } from "@/lib/admin";
 import { demoAllowed, modeOf } from "@/lib/payments";
@@ -43,17 +43,33 @@ export default async function SettingsPage() {
 
       <section className="card">
         <h2 className="mb-1 font-semibold">Business details</h2>
-        <p className="mb-4 text-sm text-slate-600">The name and address appear on proofs of payment. The VAT rate is only used in the daily sales sent to your invoicing system. Leave VAT empty if you aren&apos;t registered, and ask your accountant which rate applies.</p>
+        <p className="mb-4 text-sm text-slate-600">The name and address appear on proofs of payment.</p>
         <ActionForm action={saveSeller} submit="Save details">
           <div className="grid gap-3 md:grid-cols-2">
             <div><label className="label" htmlFor="legalName">Registered business name</label><input id="legalName" name="legalName" defaultValue={s.seller.legalName} className="input" /></div>
             <div><label className="label" htmlFor="regNo">Company registration number</label><input id="regNo" name="regNo" defaultValue={s.seller.regNo} className="input" /></div>
             <div><label className="label" htmlFor="address">Address</label><input id="address" name="address" defaultValue={s.seller.address} className="input" /></div>
             <div><label className="label" htmlFor="email">Billing email</label><input id="email" name="email" type="email" defaultValue={s.seller.email} className="input" /></div>
-            {(["ZAR", "EUR"] as const).flatMap((c) => [
-              <div key={`${c}n`}><label className="label" htmlFor={`${c}.number`}>VAT number for {c} sales</label><input id={`${c}.number`} name={`${c}.number`} defaultValue={s.vat[c].number} className="input" /></div>,
-              <div key={`${c}r`}><label className="label" htmlFor={`${c}.rate`}>VAT rate for {c} sales (%)</label><input id={`${c}.rate`} name={`${c}.rate`} inputMode="decimal" defaultValue={s.vat[c].rate || ""} className="input" /></div>,
-            ])}
+          </div>
+        </ActionForm>
+      </section>
+
+      <section className="card">
+        <h2 className="mb-1 font-semibold">VAT</h2>
+        <p className="mb-4 max-w-3xl text-sm text-slate-600">Each sale gets its VAT from where the customer is. If two proofs don&apos;t agree with the country they gave, Portuguese VAT is charged and the sale is flagged for you. Confirm these choices with your accountant before launch.</p>
+        <ActionForm action={saveVat} submit="Save VAT">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div><label className="label" htmlFor="number">Portuguese VAT number (NIF)</label><input id="number" name="number" defaultValue={s.vat.number} className="input" /><p className="mt-1 text-xs text-slate-500">Leave empty while the company doesn&apos;t charge VAT. Every sale is then recorded without VAT.</p></div>
+            <div><label className="label" htmlFor="rate">Portuguese VAT rate (%)</label><input id="rate" name="rate" inputMode="decimal" defaultValue={s.vat.rate} className="input" required /></div>
+            {([["automated", "Delivered fully automatically, with no person involved", s.vat.automated, "Then EU rules treat it as an electronic service, and private customers in other EU countries may owe their own country's VAT."], ["outside", "No Portuguese VAT for customers proven to be outside the EU", s.vat.outsideEu, "Untick a product if your accountant says Portuguese VAT applies to it anyway."]] as const).map(([k, title, on, help]) => (
+              <fieldset key={k} className="space-y-2 text-sm"><legend className="label">{title}</legend>
+                {(["blueprint", "assisted"] as const).map((t) => <label key={t} className="flex items-center gap-2"><input type="checkbox" name={`${k}.${t}`} defaultChecked={on[t]} /> {t === "blueprint" ? "Trip Blueprint" : "Assisted Booking"}</label>)}
+                <p className="text-xs text-slate-500">{help}</p>
+              </fieldset>
+            ))}
+            <div><label className="label" htmlFor="countries">Countries whose own VAT you charge</label><textarea id="countries" name="countries" rows={4} className="input font-mono" placeholder={"ZA 15 your-VAT-number\nES 21"} defaultValue={s.vat.countries.map((c) => [c.country, c.rate, c.number].filter((x) => x !== undefined).join(" ")).join("\n")} />
+              <p className="mt-1 text-xs text-slate-500">One per line: country code, rate, and your VAT number there if you have one. Leave empty until you&apos;re registered in South Africa or use the EU&apos;s One Stop Shop. EU countries here only apply to fully automated products.</p></div>
+            <div><label className="label" htmlFor="keepYears">Years to keep proof of the customer&apos;s country</label><input id="keepYears" name="keepYears" inputMode="numeric" defaultValue={s.vat.keepYears} className="input" required /><p className="mt-1 text-xs text-slate-500">Full calendar years after the sale. Then it&apos;s deleted automatically.</p></div>
           </div>
         </ActionForm>
       </section>

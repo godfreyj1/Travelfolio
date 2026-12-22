@@ -16,7 +16,7 @@ const SAMPLE: BudgetCheckInput = normalizeCheck({
 });
 
 export default async function SamplePage() {
-  const r = await solve(SAMPLE, { email: "x@x.x", name: "Sample", nationality: "Portugal", bags: 1, fareFlex: "nonrefundable", maxStops: 1, minLayoverHours: 1.5, neighbourhood: "rail", ground: ["public"], priority: "cabin" }, "full", true);
+  const r = await solve(SAMPLE, { email: "x@x.x", name: "Sample", nationality: "Portugal", bags: 1, fareFlex: "nonrefundable", maxStops: 1, minLayoverHours: 1.5, neighbourhood: "rail", ground: ["public"], country: "ZA", priority: "cabin" }, "full", true);
   const flights = r.options[0]?.lines.find((l) => l.category === "flights")?.amount ?? 0;
   const free = freeInsights(SAMPLE, flights);
   return (

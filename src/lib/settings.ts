@@ -2,6 +2,7 @@
 import { DEFAULT_FEES, type FeeTable } from "./currency";
 import { mutateJson, readJson } from "./jsonfile";
 import type { Currency, Seller } from "./types";
+import { DEFAULT_VAT, type VatSettings } from "./vat";
 
 export interface AdSpend {
   id: string;
@@ -15,18 +16,17 @@ export interface AdSpend {
 export interface Settings {
   fees: Record<Currency, FeeTable>;
   seller: Omit<Seller, "vatNumber" | "vatRate">;
-  vat: Record<Currency, { number: string; rate: number }>;
+  vat: VatSettings;
   adSpend: AdSpend[];
 }
 
 const FILE = "settings.json";
-const NO_VAT = { number: "", rate: 0 };
 
 function withDefaults(s: Partial<Settings>): Settings {
   return {
     fees: { EUR: { ...DEFAULT_FEES.EUR, ...s.fees?.EUR }, ZAR: { ...DEFAULT_FEES.ZAR, ...s.fees?.ZAR } },
     seller: { legalName: "", address: "", regNo: "", email: "", ...s.seller },
-    vat: { EUR: { ...NO_VAT, ...s.vat?.EUR }, ZAR: { ...NO_VAT, ...s.vat?.ZAR } },
+    vat: { ...DEFAULT_VAT, ...s.vat, automated: { ...DEFAULT_VAT.automated, ...s.vat?.automated }, outsideEu: { ...DEFAULT_VAT.outsideEu, ...s.vat?.outsideEu } },
     adSpend: s.adSpend ?? [],
   };
 }
@@ -41,9 +41,6 @@ export function changeSettings(fn: (s: Settings) => Partial<Settings>): Promise<
   });
 }
 
-export function sellerFor(s: Settings, currency: Currency): Seller {
-  const vat = s.vat[currency];
-  return { ...s.seller, vatNumber: vat.number, vatRate: vat.number ? vat.rate : 0 };
-}
+export const sellerNow = (s: Settings): Seller => ({ ...s.seller, vatNumber: s.vat.number, vatRate: s.vat.number ? s.vat.rate : 0 });
 
 export const MARKET_LABEL: Record<Currency, string> = { EUR: "Portugal / EU", ZAR: "South Africa" };

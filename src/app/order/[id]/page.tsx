@@ -7,6 +7,7 @@ import EmailCopyButton from "@/components/EmailCopyButton";
 import MaskedPreview from "@/components/MaskedPreview";
 import { bookingRefOf } from "@/lib/billing";
 import { fmt, planningFee } from "@/lib/currency";
+import { COUNTRIES } from "@/lib/countries";
 import { HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
 import { CABIN_LABEL } from "@/lib/solver";
 import { getSettings } from "@/lib/settings";
@@ -46,7 +47,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
           <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">Unlock the full Blueprint · {fmt(blueprintFee, c.currency)}</h2>
             <p className="mb-4 text-sm text-slate-600">A few more details so we can price it exactly. Full refund if we can&apos;t make your numbers work.</p>
-            <DetailsForm orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={planningFee("assisted", c.days, c.currency, fees)} direct={c.routing === "direct"} />
+            <DetailsForm countries={COUNTRIES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={planningFee("assisted", c.days, c.currency, fees)} direct={c.routing === "direct"} />
           </section>
         </div>
       )}

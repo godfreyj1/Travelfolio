@@ -1,0 +1,41 @@
+# VAT by customer location
+
+How Travelfolio decides VAT for each sale and keeps the proof. The rules were read on 22 December 2026. This is not tax advice: have a Portuguese accountant confirm the choices in **Admin → Settings → VAT** before launch.
+
+## What happens on each sale
+1. The customer chooses the country they live in. A business also gives its tax number.
+2. We record up to three proofs: the billing address given to Stripe, the country of the internet address, and the country of the card.
+3. If two of the three match the customer's country, that country is proven.
+4. The sale gets its VAT:
+
+| Customer | VAT |
+| --- | --- |
+| In Portugal | Portuguese rate |
+| Outside the EU, proven | None. A country listed under "Countries whose own VAT you charge" gets that country's rate |
+| EU business, VAT number valid in VIES | None (reverse charge) |
+| Private customer in another EU country | Portuguese rate. For a fully automated product, their country's rate if you list it |
+| Not proven, or VAT number not confirmed | Portuguese rate, and flagged **needs checking** |
+
+The price includes VAT, so the customer pays the same amount either way. While Settings has no Portuguese VAT number, every sale is recorded without VAT.
+
+Staff with billing access see the decision and proof on the order page and can change it with a reason. After the sale's day has closed (Portuguese time), a change also means correcting the invoice in the invoicing system.
+
+Demo payments pretend the address and card match. Paystack payments, if switched on, don't give an address or card country, so they always need checking unless the customer is in Portugal.
+
+## Questions for the accountant
+1. **Which rule covers each product outside the EU?** Two rules can remove Portuguese VAT for private customers outside the EU: one for electronic services, and one for consultancy, data processing and information ([CIVA art. 6](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva6.aspx), no. 9 and no. 11). We found no ruling on a paid trip plan. Assisted Booking is the less certain one, because a person guides the booking.
+2. **Is it an electronic service?** That means "essentially automated and involving minimal human intervention" ([Regulation 282/2011](https://eur-lex.europa.eu/eli/reg_impl/2011/282/2020-01-01/eng), art. 7). While a researcher checks each Blueprint, we treat it as not automated. Settings has a tick box per product.
+3. **Private customers in other EU countries.** For electronic services, their country's VAT applies once cross-border sales pass €10,000 a year; below that, Portuguese VAT can be used ([Irish Revenue's explanation of the EU rule](https://www.revenue.ie/en/tax-professionals/tdm/value-added-tax/part03-taxable-transactions-goods-ica-services/Services/telecommunications-broadcasting-and-electronic-tbe-services.pdf)). Travelfolio doesn't count towards that limit for you.
+4. **Is the small business exemption relevant?** It covers yearly turnover up to €15,000 in Portugal, with conditions such as no exports ([CIVA art. 53](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx)).
+5. **Which wording and code** goes on invoices without VAT? The invoicing system adds it, using "VAT treatment" from the daily export.
+
+## Proof
+The list of proofs and the "two that agree" rule come from arts. 24b and 24f of Regulation 282/2011. They are written for electronic services; we use them for every sale. For businesses outside the EU, art. 18 asks for a certificate from their tax authority or their business number plus reasonable checks. Travelfolio stores the number but can't check it.
+
+## Privacy
+- The internet address is looked up in a file on the server, so it isn't sent to anyone. That file comes with the `@ip-location-db/geo-whois-asn-country-mmdb` package; run `npm update @ip-location-db/geo-whois-asn-country-mmdb` every few months. Lookups are good but not perfect.
+- EU VAT numbers are sent to the EU's VIES service.
+- Proof is kept for 10 full calendar years after the sale, matching [CIVA art. 52](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva52.aspx), then deleted. Settings can change this. Erasing a customer keeps the proof on paid sales.
+- For checkouts nobody paid, it's deleted after 7 days.
+- Deletion runs with each new payment and each automatic daily export.
+- The daily export has the proof's countries and the billing address, but not the internet address.

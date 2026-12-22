@@ -6,6 +6,7 @@ import { dateTime } from "@/lib/dates";
 import type { Order } from "@/lib/types";
 import ActionForm from "./ActionForm";
 import { ModeBadge, RefundBadge } from "./Badges";
+import VatPanel from "./VatPanel";
 
 const NAME = { stripe: "Stripe", paystack: "Paystack", mock: "Demo checkout" } as const;
 
@@ -29,6 +30,7 @@ export default function OrderBilling({ order }: { order: Order }) {
           <div key={p.ref} className="space-y-3 border-t border-slate-200 pt-4 text-sm">
             <p><b>{fmtExact(p.amount, p.currency)}</b> via {NAME[p.processor]} on {dateTime(p.paidAt)} <ModeBadge mode={p.mode} /></p>
             <p className="text-slate-600">Proof of payment {p.receiptNo} · {p.invoiceNo ? `invoice ${p.invoiceNo}` : "no invoice number yet"} · reference <span className="break-all font-mono text-xs">{p.ref}</span>{p.processorFee !== undefined ? ` · processor fee ${fmtExact(p.processorFee, p.currency)}` : ""}</p>
+            <VatPanel orderId={order.id} p={p} />
             {p.duplicate && <p className="font-semibold text-rose-700">Second payment on the same order. The customer has probably paid twice.</p>}
             {refunds.map((r) => (
               <div key={r.id} className="rounded-lg bg-slate-50 p-3">

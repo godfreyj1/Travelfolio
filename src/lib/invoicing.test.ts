@@ -44,7 +44,7 @@ it("puts a late payment notice in the day we learned of it, so a finished day ne
 });
 
 it("puts refunds in the day they were confirmed, linked to the sale", async () => {
-  await changeSettings((s) => ({ vat: { ...s.vat, EUR: { number: "PT1", rate: 23 } } }));
+  await changeSettings((s) => ({ vat: { ...s.vat, number: "PT1" } }));
   const { saleId } = await sale("a");
   at("2027-01-12T12:00:00Z");
   await refundPayment("a", "ref_a", 24.5, "goodwill", OWNER, true);

@@ -35,16 +35,18 @@ Send the key as `Authorization: Bearer <INVOICING_API_KEY>`. Anyone with the key
   "sales": [{
     "id": "TF-2027-00012", "bookingReference": "TRV-7K4M9Q", "paidOn": "2027-01-31", "description": "Travelfolio Trip Blueprint",
     "quantity": 1, "currency": "EUR", "total": 49, "vatRate": 23, "net": 39.84, "vat": 9.16,
-    "customerName": "Example Lda", "customerEmail": "customer@example.com", "customerTaxNumber": "", "customerAddress": "", "customerCountry": "",
+    "customerName": "Example Lda", "customerEmail": "customer@example.com", "customerTaxNumber": "", "customerAddress": "", "customerCountry": "PT", "customerIsBusiness": false,
+    "vatTreatment": "portugal", "vatReason": "Customer in Portugal.", "vatNeedsChecking": false,
+    "addressCountry": "PT", "internetCountry": "PT", "cardCountry": "PT", "euVatNumberCheck": "",
     "paymentCompany": "stripe", "paymentReference": "cs_..."
   }],
   "refunds": [{
     "id": "tfr-...", "saleId": "TF-2027-00003", "bookingReference": "TRV-F882TQ", "refundedOn": "2027-01-31",
-    "currency": "EUR", "total": 29, "vatRate": 23, "net": 23.58, "vat": 5.42, "reason": "No trip fits the budget"
+    "currency": "EUR", "total": 29, "vatRate": 23, "net": 23.58, "vat": 5.42, "vatTreatment": "portugal", "reason": "No trip fits the budget"
   }]
 }
 ```
-The VAT rate is the one saved in Settings when the sale was made, and 0 if none was set. Use `id` to avoid invoicing the same line twice.
+`vatTreatment` is `portugal`, `country` (the customer's country's VAT), `eu_business` (reverse charge), `outside_eu` or `not_registered`. `vatNeedsChecking` means the customer's country wasn't proven, so Portuguese VAT was used. See [VAT.md](VAT.md). Use `id` to avoid invoicing the same line twice.
 
 ### `POST /api/v1/sales/numbers`
 Saves the invoice number for a sale, or the credit note number for a refund:

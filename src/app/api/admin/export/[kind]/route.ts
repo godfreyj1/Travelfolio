@@ -7,6 +7,7 @@ import { dayOf, today } from "@/lib/dates";
 import { can, type Permission } from "@/lib/staff";
 import { listOrders } from "@/lib/store";
 import { tripTitle } from "@/lib/trip";
+import { TREATMENT, vatOf } from "@/lib/vat";
 
 const NEEDS: Record<string, Permission> = { payments: "billing", orders: "billing", customer: "manage" };
 
@@ -41,7 +42,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/admin/export/[ki
   const month = q.get("month") ?? "";
   const rows = ledger(orders).filter((r) => (r.mode === "live") === live && dayOf(r.paidAt).startsWith(month));
   return download(toCsv(
-    ["Proof of payment", "Paid", "Booking reference", "Order", "Customer", "Product", "Processor", "Type", "Reference", "Currency", "Amount", "VAT rate %", "Refunded", "Processor fee", "Kept"],
-    rows.map((r) => [r.receiptNo, r.paidAt, r.bookingRef, r.orderId, r.customerName, r.tier, r.processor, r.mode, r.ref, r.currency, r.amount, r.seller?.vatRate, r.refunded, r.processorFee, r.net]),
+    ["Proof of payment", "Paid", "Booking reference", "Order", "Customer", "Product", "Processor", "Type", "Reference", "Currency", "Amount", "VAT rate %", "VAT treatment", "Customer country", "Refunded", "Processor fee", "Kept"],
+    rows.map((r) => [r.receiptNo, r.paidAt, r.bookingRef, r.orderId, r.customerName, r.tier, r.processor, r.mode, r.ref, r.currency, r.amount, vatOf(r)?.rate ?? r.seller?.vatRate, vatOf(r) && TREATMENT[vatOf(r)!.treatment], vatOf(r)?.country, r.refunded, r.processorFee, r.net]),
   ), `travelfolio-payments-${month || "all"}${live ? "" : "-test"}.csv`, "text/csv");
 }

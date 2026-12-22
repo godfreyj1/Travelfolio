@@ -1,7 +1,10 @@
 import { dailyResponse } from "@/lib/daily-response";
 import { apiAllowed, dateProblem, invoicingToday, recordExport } from "@/lib/invoicing";
 import { allow, clientIp } from "@/lib/ratelimit";
+import { getSettings } from "@/lib/settings";
+import { mutateOrders } from "@/lib/store";
 import { addDays } from "@/lib/trip";
+import { tidyPlaces } from "@/lib/vat";
 
 /** One finished day's sales and refunds for the invoicing system. Yesterday unless ?date= says otherwise. See docs/INVOICING-API.md. */
 export async function GET(req: Request) {
@@ -15,5 +18,7 @@ export async function GET(req: Request) {
   const live = q.get("test") !== "1";
   const res = await dailyResponse(date, live, q.get("format") === "xlsx" ? "xlsx" : "json");
   if (live) await recordExport(date, "Invoicing connection");
+  const { vat } = await getSettings();
+  await mutateOrders((all) => tidyPlaces(all, vat.keepYears)); // runs nightly, so old location data goes even without new sales
   return res;
 }

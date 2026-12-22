@@ -6,10 +6,10 @@ import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 const fmt = (n: number, c: Currency) =>
   new Intl.NumberFormat(c === "EUR" ? "en-IE" : "en-ZA", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
 
-export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number; direct: boolean }) {
+export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct, countries }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number; direct: boolean; countries: Array<{ code: string; name: string }> }) {
   const [d, setD] = useState<BlueprintDetails>({
     email: "", name: "", nationality: "", bags: 1, fareFlex: "nonrefundable", maxStops: direct ? 0 : 2, minLayoverHours: 1.5,
-    neighbourhood: "rail", ground: ["public"], priority: "cabin", notes: "",
+    neighbourhood: "rail", ground: ["public"], priority: "cabin", notes: "", country: "",
   });
   const [tier, setTier] = useState<"blueprint" | "assisted">("blueprint");
   const [agree, setAgree] = useState(false);
@@ -47,6 +47,13 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
       <div><label className="label" htmlFor="email">Email (for your proof of payment)</label><input id="email" type="email" className="input" required value={d.email} onChange={(e) => set("email", e.target.value)} /></div>
       <div><label className="label" htmlFor="nat">Passport nationality</label><input id="nat" className="input" required placeholder="e.g. South Africa" value={d.nationality} onChange={(e) => set("nationality", e.target.value)} /></div>
       <div><label className="label" htmlFor="nat2">Second passport (optional)</label><input id="nat2" className="input" value={d.secondNationality ?? ""} onChange={(e) => set("secondNationality", e.target.value)} /></div>
+      <div className="sm:col-span-2">
+        <label className="label" htmlFor="country">Country you live in</label>
+        <select id="country" className="input" required value={d.country} onChange={(e) => set("country", e.target.value)}>
+          <option value="">Choose a country</option>{countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+        </select>
+        <p className="mt-1 text-xs text-slate-500">We use this, your billing address, your card&apos;s country and your internet address to work out VAT. The price stays the same. If you&apos;re buying for a business, choose the country it&apos;s based in.</p>
+      </div>
       <div>
         <label className="label" htmlFor="bags">Checked bags per person</label>
         <select id="bags" className="input" value={d.bags} onChange={(e) => set("bags", Number(e.target.value) as 0 | 1 | 2)}>
@@ -98,9 +105,10 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
       <details className="rounded-lg border border-slate-200 p-4 text-sm sm:col-span-2">
         <summary className="cursor-pointer font-semibold text-brand">Add a company name or tax number to the invoice (optional)</summary>
         <p className="mt-2 text-xs text-slate-600">Add these now if you need them: an invoice often can&apos;t be changed once it&apos;s issued.</p>
+        <label className="mt-3 flex items-center gap-2"><input type="checkbox" checked={d.business ?? false} onChange={(e) => set("business", e.target.checked)} /> I&apos;m buying for a business (its tax or VAT number is needed)</label>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {([["name", "Name or company on the invoice", 120], ["taxNumber", "Tax or VAT number, such as your NIF", 30], ["address", "Billing address", 300], ["country", "Country", 60]] as const).map(([k, l, max]) => (
-            <div key={k}><label className="label" htmlFor={`billing-${k}`}>{l}</label><input id={`billing-${k}`} className="input" maxLength={max} value={d.billing?.[k] ?? ""} onChange={(e) => setBilling(k, e.target.value)} /></div>
+          {([["name", "Name or company on the invoice", 120], ["taxNumber", "Tax or VAT number, such as your NIF", 30], ["address", "Address on the invoice", 300]] as const).map(([k, l, max]) => (
+            <div key={k}><label className="label" htmlFor={`billing-${k}`}>{l}</label><input id={`billing-${k}`} className="input" required={k === "taxNumber" && d.business} maxLength={max} value={d.billing?.[k] ?? ""} onChange={(e) => setBilling(k, e.target.value)} /></div>
           ))}
         </div>
       </details>

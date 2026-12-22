@@ -2,6 +2,7 @@
 import { ledger } from "./billing";
 import { fmtExact } from "./currency";
 import { hoursSince } from "./dates";
+import { vatOf } from "./vat";
 import type { Order } from "./types";
 
 export interface Alert { orderId: string; text: string; money: boolean }
@@ -18,6 +19,7 @@ export function alerts(orders: Order[]): Alert[] {
     if (isLate(o)) say(`Due: paid ${hoursSince(paidAt(o))} hours ago and not published`);
     if (o.status === "paid" && Date.now() - new Date(paidAt(o)).getTime() > 10 * 60_000) say("Paid, but the draft wasn't built");
     if (o.emailRequestedAt && !o.emailSentAt) say("Customer is waiting for an email copy");
+    for (const p of ledger([o])) if (vatOf(p)?.review) say(`VAT needs checking: ${vatOf(p)!.reason}`, true);
     for (const p of ledger([o])) if (p.duplicate) say(`Paid twice: ${fmtExact(p.amount - p.refunded, p.currency)} should probably be refunded`, true);
     for (const r of o.refunds ?? []) {
       const stuck = r.status === "requested" && Date.now() - new Date(r.at).getTime() > 5 * 60_000;
