@@ -210,7 +210,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
           <h3 className="font-semibold">{t("Booking lead-time warnings")}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
             {recommended.activities.filter((a) => a.leadTimeWarning).map((a) => (
-              <li key={a.id}><a href={a.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="font-semibold text-brand underline">{t(a.title)}</a>: {t(a.leadTimeWarning!)}</li>
+              <li key={a.id}><a href={a.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="font-semibold text-brand underline">{say(a.title)}</a>: {say(a.leadTimeWarning!)}</li>
             ))}
           </ul>
         </section>

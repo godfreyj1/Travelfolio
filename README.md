@@ -4,6 +4,8 @@ Budget-first trip planning: the traveller sets destination, cabin class, days an
 
 Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 
+The public site is in English (UK) and European Portuguese (same addresses under `/pt`). Visitors from Portugal start in Portuguese, everyone else in English, and anyone can switch: [docs/LANGUAGES.md](docs/LANGUAGES.md).
+
 ## What's in the app
 
 | Page / route | What it does |

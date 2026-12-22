@@ -6,6 +6,7 @@
  */
 import { fmt } from "@/lib/currency";
 import { plain, type Lang, type Messages } from "@/lib/i18n";
+import { PLACES } from "@/lib/places";
 import { PT_FORMS } from "./pt-forms";
 import { PT_PAGES } from "./pt-pages";
 import { PT_SIGHTS } from "./pt-sights";
@@ -43,7 +44,6 @@ export const PT_STORED: Messages = {
   "{n} days × {car}, {gearbox} {price}": "{n} dias × {car|car}, {gearbox} {price}", "{n} day × {car}, {gearbox} {price}": "{n} dia × {car|car}, {gearbox} {price}",
   "Airport location fee {n}": "Taxa de aeroporto {n}", "One-way fee (cross-border) {n}": "Taxa de devolução noutro país {n}", "One-way fee {n}": "Taxa de devolução noutro local {n}", "Young driver fee {n}": "Taxa de jovem condutor {n}",
   "{k} child seats {n}": "{k} cadeiras de criança {n}", "{k} child seat {n}": "{k} cadeira de criança {n}", "GPS {n}": "GPS {n}", "Additional driver {n}": "Condutor adicional {n}", "Zero-excess cover {n}": "Cobertura sem franquia {n}", "Fuel & tolls allowance {n}": "Estimativa para combustível e portagens {n}",
-  "{thing} ({city})": "{thing} ({city})",
 
   // Budget check verdicts
   "Your budget works with room to spare in the cabin class and hotel level you chose.": "O seu orçamento chega e sobra para a classe de voo e o nível de hotel que escolheu.",
@@ -148,17 +148,19 @@ const article = (place: string, bare: string, joined: string) => (ARTICLE[place]
 const HOW: Record<string, (pt: string, english: string) => string> = {
   em: (p) => article(p, "em", "n"),
   de: (p) => article(p, "de", "d"),
-  dia: (d) => `${/^(sábado|domingo)$/.test(d) ? "ao" : "à"} ${d}`,
+  dia: (d) => `${/^(sábado|domingo)$/.test(d) ? "no" : "na"} ${d}`,
   car: (_, en) => CARS[en] ?? en,
 };
 
 const KNOWN: Messages = { ...PT_FORMS, ...PT_PAGES, ...PT_SIGHTS, ...PT_STORED };
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Pieces with a fixed set of values, so that "{city} airport" can't swallow the car named in front of it. */
+const PIECE: Messages = { "{gearbox}": "(manual|automatic)", "{city}": `(${PLACES.map((p) => escape(p.city)).join("|")})` };
 /** Templates with the most fixed text come first, so a loose one like "{a} → {b}" can't win over an exact one. */
 const PATTERNS = Object.entries(PT_STORED).filter(([en]) => en.includes("{")).map(([en, pt]) => ({
   names: [...en.matchAll(/\{(\w+)\}/g)].map((m) => m[1]),
-  re: new RegExp(`^${en.split(/\{\w+\}/).map(escape).join("(.+?)")}$`),
+  re: new RegExp(`^${en.split(/(\{\w+\})/).map((x, i) => (i % 2 ? (PIECE[x] ?? "(.+?)") : escape(x))).join("")}$`),
   pt,
   fixed: en.replace(/\{\w+\}/g, "").length,
   // Numbers must be numbers, so "{n} days" can't swallow a sentence.
@@ -172,10 +174,20 @@ function known(text: string): string | undefined {
   if (Object.hasOwn(KNOWN, text)) return KNOWN[text];
   const amount = money(text);
   if (amount) return amount;
+  const list = text.split(", ");
+  if (list.length > 1 && !/, (manual|automatic)\b/.test(text)) { // the gearbox belongs to the car, not to a list
+    const all = list.map(known);
+    if (all.every((x) => x !== undefined)) return all.join(", ");
+  }
+  // "Uffizi Gallery (Florence)", also when either part has brackets of its own.
+  if (text.endsWith(")")) for (let i = text.lastIndexOf(" ("); i > 0; i = text.lastIndexOf(" (", i - 1)) {
+    const [thing, where] = [known(text.slice(0, i)), known(text.slice(i + 2, -1))];
+    if (thing !== undefined && where !== undefined) return `${thing} (${where})`;
+  }
   for (const p of PATTERNS) {
     const m = p.re.exec(text);
     if (!m || p.numeric.some((num, i) => num && !/^[\d.,–]+$/.test(m[i + 1]))) continue;
-    // "{x}, 1 stop" and "{thing} (Kyoto)" fit many texts: only accept them where the pieces make sense.
+    // Short templates fit many texts: only accept them where the pieces make sense.
     if (p.fixed <= 4 && !m.slice(1).some((v) => known(v) !== undefined)) continue;
     const values = Object.fromEntries(p.names.map((n, i) => [n, m[i + 1]]));
     return p.pt.replace(/\{(\w+)(?:\|(\w+))?\}/g, (_, n: string, how?: string) => {
@@ -183,21 +195,20 @@ function known(text: string): string | undefined {
       return how ? HOW[how](pt, values[n]) : pt;
     });
   }
-  const list = text.split(", ");
-  if (list.length > 1) {
-    const all = list.map(known);
-    if (all.every((x) => x !== undefined)) return all.join(", ");
-  }
   return undefined;
 }
 
+/** Lists and sentences are translated piece by piece, so an unknown piece doesn't hold back the rest. */
+const SEPARATORS = [[" · ", " · "], [/(?<=[.!?])(?<!e\.g\.)\s+/, " "]] as const;
+
 function translate(text: string): string {
-  const whole = known(text);
-  if (whole !== undefined) return whole;
-  for (const [at, join] of [[" · ", " · "], [/(?<=[.!?])\s+(?=\S)/, " "]] as const) {
+  if (Object.hasOwn(KNOWN, text)) return KNOWN[text];
+  for (const [at, join] of SEPARATORS) {
     const parts = text.split(at);
     if (parts.length > 1) return parts.map(translate).join(join);
   }
+  const whole = known(text);
+  if (whole !== undefined) return whole;
   const problem = /^([\w.]+): (.+)$/.exec(text); // a form field we have no message for
   return problem && /^(origin|destination|stops|carHire|departDate|days|flexDays|cabin|returnCabin|adults|childAges|rooms|budget|currency|hotelStars|country)\b/.test(text) ? `Verifique os dados do formulário (${problem[1]}).` : text;
 }
