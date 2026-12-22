@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import TrackVisit from "@/components/TrackVisit";
 import { translator } from "@/i18n";
+import { COMPANY } from "@/lib/company";
 import { href, HTML_LANG, type Lang } from "@/lib/i18n";
 import LanguageSwitch from "./LanguageSwitch";
 import "@/app/globals.css";
@@ -42,7 +43,7 @@ export default function SiteShell({ lang, languageSwitch = true, children }: { l
               <Link href={href(lang, "/terms")} className="hover:text-brand">{t("Terms of Use")}</Link>
               <Link href={href(lang, "/cookies")} className="hover:text-brand">{t("Cookie Policy")}</Link>
               {/* Portuguese law wants this link on the site of every company that sells to consumers. */}
-              <a href="https://www.livroreclamacoes.pt" lang="pt-PT" className="hover:text-brand">Livro de Reclamações</a>
+              {COMPANY.complaintsBook && <a href="https://www.livroreclamacoes.pt" lang="pt-PT" className="hover:text-brand">Livro de Reclamações</a>}
             </nav>
           </div>
         </footer>

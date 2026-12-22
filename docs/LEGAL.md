@@ -11,8 +11,8 @@
 
 ## Must be true before launch
 1. The EU's standard contractual clauses with the call centre are signed before any agent gets an account ([CALL-CENTRE.md](CALL-CENTRE.md)).
-2. The company is registered at livroreclamacoes.pt, which the footer and terms link to.
-3. Someone reads the contact email every day. Privacy requests must be answered within one month, and cancellations refunded within 14 days.
+2. The company is registered at livroreclamacoes.pt, which Portuguese law requires. It wasn't on 22 December 2026, so the link is hidden. Once it is, set `complaintsBook` to `true` in `src/lib/company.ts`: the link then appears in the footer and terms.
+3. The mailbox info@travelfolio.agency works, and someone reads it every day. Privacy requests must be answered within one month, and cancellations refunded within 14 days.
 4. The data terms of Render, Stripe, Anthropic, Duffel and Google are accepted, and kept on file.
 5. The Information Officer for South Africa is registered with the Information Regulator, if the lawyer confirms POPIA applies.
 

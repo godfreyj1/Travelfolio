@@ -181,7 +181,7 @@ export const en: LegalTexts = {
         ] },
         { id: "complaints", title: "Complaints and disputes", body: [
           `Please write to ${mail} first, so we can try to put it right.`,
-          "You can also complain in Portugal's official [electronic complaints book (Livro de Reclamações)](https://www.livroreclamacoes.pt).",
+          ...(C.complaintsBook ? ["You can also complain in Portugal's official [electronic complaints book (Livro de Reclamações)](https://www.livroreclamacoes.pt)."] : []),
           "Consumers can take a dispute to an alternative dispute resolution body. For our address in Cascais, that is the [Lisbon Consumer Dispute Arbitration Centre](https://www.centroarbitragemlisboa.pt), Rua dos Douradores 116, 2.º, 1100-207 Lisbon. You can find others at [consumidor.gov.pt](https://www.consumidor.gov.pt).",
         ] },
         { id: "law", title: "Law and courts", body: [

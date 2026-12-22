@@ -178,7 +178,7 @@ export const pt: LegalTexts = {
         ] },
         { id: "complaints", title: "Reclamações e litígios", body: [
           `Escreva primeiro para ${mail}, para podermos tentar resolver o problema.`,
-          "Também pode reclamar no [Livro de Reclamações eletrónico](https://www.livroreclamacoes.pt).",
+          ...(C.complaintsBook ? ["Também pode reclamar no [Livro de Reclamações eletrónico](https://www.livroreclamacoes.pt)."] : []),
           "Os consumidores podem recorrer a uma entidade de resolução alternativa de litígios. Para a nossa morada em Cascais, é o [Centro de Arbitragem de Conflitos de Consumo de Lisboa](https://www.centroarbitragemlisboa.pt), Rua dos Douradores, 116, 2.º, 1100-207 Lisboa. Encontra outras em [consumidor.gov.pt](https://www.consumidor.gov.pt).",
         ] },
         { id: "law", title: "Lei e tribunais", body: [
