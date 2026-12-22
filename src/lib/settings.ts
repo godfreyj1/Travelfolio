@@ -1,6 +1,7 @@
 /** Business settings edited on /admin/settings: prices, receipt details and ad spend. */
 import { DEFAULT_FEES, type FeeTable } from "./currency";
 import { mutateJson, readJson } from "./jsonfile";
+import { DEFAULT_PRIMAVERA, type PrimaveraSettings } from "./primavera-settings";
 import type { Currency, Seller } from "./types";
 import { DEFAULT_VAT, type VatSettings } from "./vat";
 
@@ -17,6 +18,7 @@ export interface Settings {
   fees: Record<Currency, FeeTable>;
   seller: Omit<Seller, "vatNumber" | "vatRate">;
   vat: VatSettings;
+  primavera: PrimaveraSettings;
   adSpend: AdSpend[];
 }
 
@@ -27,6 +29,7 @@ function withDefaults(s: Partial<Settings>): Settings {
     fees: { EUR: { ...DEFAULT_FEES.EUR, ...s.fees?.EUR }, ZAR: { ...DEFAULT_FEES.ZAR, ...s.fees?.ZAR } },
     seller: { legalName: "", address: "", regNo: "", email: "", ...s.seller },
     vat: { ...DEFAULT_VAT, ...s.vat, automated: { ...DEFAULT_VAT.automated, ...s.vat?.automated }, outsideEu: { ...DEFAULT_VAT.outsideEu, ...s.vat?.outsideEu } },
+    primavera: { ...DEFAULT_PRIMAVERA, ...s.primavera },
     adSpend: s.adSpend ?? [],
   };
 }

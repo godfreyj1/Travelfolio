@@ -31,6 +31,6 @@ Where other guides say `.env.local`, use the **Environment** page.
 ## Daily running
 - **Updates**: a change merged into `main` goes live by itself. The site is away for a few seconds each time, because it has a disk.
 - **Backups**: Render copies the disk once a day and keeps each copy for 7 days ([disks](https://render.com/docs/disks)). Restoring one loses everything after it. For longer, download the spreadsheets from `/admin` regularly.
-- **Daily sales**: download them under Admin → Invoices, or let the invoicing system fetch them over the API ([INVOICING-API.md](INVOICING-API.md)). The key is `INVOICING_API_KEY` on the Environment page, made by Render. `scripts/daily-export.sh` isn't used here, because Render's scheduled jobs can't reach the disk.
-- **Old personal data**: the site deletes it itself, shortly after each start and then once a day.
+- **Daily sales**: once connected, the site sends them to Cegid Primavera itself ([PRIMAVERA.md](PRIMAVERA.md) lists the values to add under Environment). Until then, download them under Admin → Invoices, or let the invoicing system fetch them over the API ([INVOICING-API.md](INVOICING-API.md)). The key is `INVOICING_API_KEY` on the Environment page, made by Render. `scripts/daily-export.sh` isn't used here, because Render's scheduled jobs can't reach the disk.
+- **Old personal data**: the site deletes it itself, shortly after each start and then every three hours.
 - **One copy only**: don't add instances. The files work for one running copy.

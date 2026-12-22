@@ -15,13 +15,13 @@ export interface CountryRate { country: string; rate: number; number?: string }
 export interface VatSettings {
   number: string; // Portuguese VAT number; empty means no VAT is charged at all
   rate: number;
-  automated: Record<Tier, boolean>; // delivered without people, so an "electronic service" in EU rules
+  automated: Record<Tier, boolean>; // treated as an "electronic service" under EU rules
   outsideEu: Record<Tier, boolean>; // no Portuguese VAT for customers proven to be outside the EU
   countries: CountryRate[]; // countries whose own VAT we charge (EU One Stop Shop, or South Africa once registered)
   keepYears: number; // full calendar years after the sale that proof is kept
 }
 
-export const DEFAULT_VAT: VatSettings = { number: "", rate: 23, automated: { blueprint: true, assisted: false }, outsideEu: { blueprint: true, assisted: true }, countries: [], keepYears: 10 };
+export const DEFAULT_VAT: VatSettings = { number: "", rate: 23, automated: { blueprint: true, assisted: true }, outsideEu: { blueprint: true, assisted: true }, countries: [], keepYears: 10 };
 
 export const TREATMENT: Record<VatTreatment, string> = {
   portugal: "Portuguese VAT",

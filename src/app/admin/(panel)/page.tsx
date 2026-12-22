@@ -34,7 +34,7 @@ export default async function AdminHome() {
         <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Proofs of payment don&apos;t show your business name yet. <Link href="/admin/settings" className="font-semibold underline">Add your business details</Link></p>
       )}
       {behind.length > 0 && (
-        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Sales from {behind.length} day{behind.length === 1 ? " haven\u2019t" : "s haven\u2019t"} been handed over for invoicing. <Link href="/admin/invoices" className="font-semibold underline">Open daily sales</Link></p>
+        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Sales from {behind.length} day{behind.length === 1 ? " haven\u2019t" : "s haven\u2019t"} been handed over for invoicing. <Link href={settings.primavera.on ? "/admin/invoices?view=primavera" : "/admin/invoices"} className="font-semibold underline">Open {settings.primavera.on ? "Primavera" : "daily sales"}</Link></p>
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile label="Blueprints needing a person" value={queue.length} note="Paid Blueprints publish automatically" />

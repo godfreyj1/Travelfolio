@@ -11,6 +11,8 @@ import { giveBack, logCall, OUTCOMES, takeCall } from "@/lib/calls";
 import { eraseCustomer } from "@/lib/customers";
 import { draftOrder } from "@/lib/pipeline";
 import { isCountry } from "@/lib/countries";
+import { allowAgain, sendWaiting, setupProblem } from "@/lib/primavera";
+import { connectionProblem } from "@/lib/primavera-client";
 import { changeSettings, getSettings } from "@/lib/settings";
 import { addStaff, can, changeStaff, checkPassword, listStaff, MIN_PASSWORD, OWNER, ROLES, type Role } from "@/lib/staff";
 import { getOrder, newId, updateOrder } from "@/lib/store";
@@ -141,6 +143,26 @@ export async function saveInvoiceNumber(f: FormData): Promise<Result> {
   });
 }
 
+export async function sendToPrimavera(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("billing");
+    const live = text(f, "live") === "1";
+    const { sent, problems } = await sendWaiting(live);
+    await audit(who, `Sent ${live ? "finished days" : "one test payment"} to Primavera: ${sent} made, ${problems} not`);
+    return `${sent} made in Primavera${problems ? `, ${problems} need a look below` : ""}.`;
+  });
+}
+
+export async function sendAgain(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("billing");
+    const id = text(f, "id");
+    await allowAgain(id);
+    await audit(who, `Checked that ${id} isn't in Primavera, so it can be sent again`);
+    return "It goes out with the next run.";
+  });
+}
+
 export async function settleInvoiceRequest(f: FormData): Promise<Result> {
   return attempt(async () => {
     const who = await requireCan("billing");
@@ -261,6 +283,27 @@ export async function saveVat(f: FormData): Promise<Result> {
     await changeSettings(() => ({ vat }));
     await audit(who, `Changed VAT: ${vat.number ? `registered, ${vat.rate}%` : "not registered"}; fully automated: ${on(vat.automated)}; outside the EU without VAT: ${on(vat.outsideEu)}; other countries: ${countries.map((c) => `${c.country} ${c.rate}%`).join(", ") || "none"}; proof kept ${keepYears} years`);
     return "Saved. New payments use these rules; earlier ones keep theirs.";
+  });
+}
+
+export async function savePrimavera(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("manage");
+    const get = (k: string) => z.string().regex(/^[\p{L}\p{N} ._/-]{0,30}$/u, "Codes can have up to 30 letters, digits, spaces and . _ / -").parse(text(f, k));
+    const on = f.get("on") === "on";
+    const from = text(f, "from") && z.iso.date("Choose the first day to send").parse(text(f, "from"));
+    const primavera = {
+      on, from, saleType: get("saleType"), refundType: get("refundType"), series: get("series"), customer: get("customer"), payment: get("payment"),
+      blueprint: get("blueprint"), assisted: get("assisted"), vatCodes: { portugal: get("vat.portugal"), outside_eu: get("vat.outside_eu"), eu_business: get("vat.eu_business") },
+      rand: z.enum(["wait", "rand_per_euro", "euro_per_rand"], "Choose how rand sales are sent").parse(text(f, "rand")),
+    };
+    if (on) {
+      const problem = !from ? "Choose the first day to send." : setupProblem(primavera) ?? connectionProblem(true);
+      if (problem) throw new Error(`Not switched on. ${problem}`);
+    }
+    await changeSettings(() => ({ primavera }));
+    await audit(who, `Changed the Primavera connection: sending ${on ? `on, from ${from}` : "off"}, rand ${primavera.rand.replaceAll("_", " ")}`);
+    return on ? "Saved. Finished days are sent automatically." : "Saved. Nothing is sent automatically.";
   });
 }
 

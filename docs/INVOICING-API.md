@@ -57,5 +57,5 @@ Saves the invoice number for a sale, or the credit note number for a refund:
 ```
 The answer says how many were saved and lists any that weren't.
 
-## Connecting the chosen system
-Most invoicing systems expect data to be sent to them in their own format. Once one is chosen, a small connector reads the daily sales, creates the invoices there, and sends the numbers back.
+## Cegid Primavera
+The site can send sales to Primavera itself, without this API. See [PRIMAVERA.md](PRIMAVERA.md).
