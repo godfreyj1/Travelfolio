@@ -119,7 +119,7 @@ export const pt: LegalTexts = {
       ],
       sections: [
         { id: "who", title: "Quem somos", body: [
-          `A Travelfolio é explorada pela **${C.name}**, sociedade por quotas com sede em ${C.addressPt}. NIF e número de pessoa coletiva: ${C.taxNumber}. Email: ${mail}. "Nós" refere-se a esta empresa.`,
+          `A Travelfolio é explorada pela **${C.name}**, sociedade por quotas com sede na ${C.addressPt}. Matriculada na Conservatória do Registo Comercial de ${C.registryOffice}, com o NIF e número de pessoa coletiva ${C.taxNumber}. Capital social: ${C.shareCapital.toLocaleString("en-GB").replace(",", "\u00a0")} €. Email: ${mail}. "Nós" refere-se a esta empresa.`,
         ] },
         { id: "service", title: "O que vendemos", body: [
           "Vendemos planeamento de viagens, não viagens.",

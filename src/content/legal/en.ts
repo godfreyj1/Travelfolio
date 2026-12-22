@@ -122,7 +122,7 @@ export const en: LegalTexts = {
       ],
       sections: [
         { id: "who", title: "Who we are", body: [
-          `Travelfolio is run by **${C.name}**, a private limited company (sociedade por quotas) with its registered office at ${C.address}. Tax number (NIF) and company number: ${C.taxNumber}. Email: ${mail}. "We" means this company.`,
+          `Travelfolio is run by **${C.name}**, a private limited company (sociedade por quotas) with its registered office at ${C.address}. Registered at the Commercial Registry Office (Conservatória do Registo Comercial) of ${C.registryOffice}, tax number (NIF) and company number ${C.taxNumber}. Share capital: €${C.shareCapital.toLocaleString("en-GB")}. Email: ${mail}. "We" means this company.`,
         ] },
         { id: "service", title: "What we sell", body: [
           "We sell trip planning, not travel.",
