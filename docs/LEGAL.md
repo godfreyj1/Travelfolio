@@ -28,8 +28,9 @@
 ## Questions for the lawyers
 1. Is the Blueprint digital content or a service for the right to cancel, and is the checkout wording right?
 2. Do links to book flights and stays together make this a "linked travel arrangement", or require registration as a travel agency (Decreto-Lei 17/2018)?
-3. Which company details must the site show, such as the registry office and share capital?
+3. **Company details.** [Article 171 of the Código das Sociedades Comerciais](https://informador.pt/legislacao/lexit/codigos/direito-comercial/codigo-das-sociedades-comerciais/titulo-i-parte-geral-2/capitulo-xiv-publicidade-de-actos-sociais/artigo-171-o-mencoes-em-actos-externos/) names websites. It asks for the company's name, type, registered office, registry office, registration number and NIPC, and for a sociedade por quotas also its share capital. [Article 528](https://informador.pt/legislacao/lexit/codigos/direito-comercial/codigo-das-sociedades-comerciais/titulo-vii-disposicoes-penais/artigo-528-o-ilicitos-de-mera-ordenacao-social/) sets a fine of €250 to €1,500 for leaving them out. We read these on an unofficial site (22 December 2026). The site leaves out the share capital because the owner asked for that, and the registry office until it's confirmed. Is there any lawful way to leave out the share capital?
 4. Could the step-free choice and the free-text notes count as health data, and is the notice enough?
 5. Does POPIA apply to the Portuguese company, and is the South African section enough? Does the Electronic Communications and Transactions Act need more on the site (section 43)?
 6. Xneelo handles our email in South Africa, which has no EU adequacy decision. Its [data processing agreement](https://xneelo.co.za/legal/client-data-processing-agreement/) applies by itself and names the GDPR and the EU's standard contractual clauses, but we couldn't see that the clauses cover data going from us to Xneelo. Are they enough, or is an EU email provider better?
-7. Is the Lisbon arbitration centre the right one to name?
+7. The company's registered purpose and main activity code (CAE 70200) are business consulting. Do they cover selling trip planning to consumers online, or must they be changed first?
+8. Is the Lisbon arbitration centre the right one to name?
