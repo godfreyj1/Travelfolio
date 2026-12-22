@@ -16,6 +16,7 @@ export interface AdSpend {
 
 export interface Settings {
   fees: Record<Currency, FeeTable>;
+  sellAssisted: boolean; // off until the call centre agreement is signed; bookings already sold carry on
   seller: Omit<Seller, "vatNumber" | "vatRate">;
   vat: VatSettings;
   primavera: PrimaveraSettings;
@@ -27,6 +28,7 @@ const FILE = "settings.json";
 function withDefaults(s: Partial<Settings>): Settings {
   return {
     fees: { EUR: { ...DEFAULT_FEES.EUR, ...s.fees?.EUR }, ZAR: { ...DEFAULT_FEES.ZAR, ...s.fees?.ZAR } },
+    sellAssisted: s.sellAssisted ?? false,
     seller: { legalName: "", address: "", regNo: "", email: "", ...s.seller },
     vat: { ...DEFAULT_VAT, ...s.vat, automated: { ...DEFAULT_VAT.automated, ...s.vat?.automated }, outsideEu: { ...DEFAULT_VAT.outsideEu, ...s.vat?.outsideEu } },
     primavera: { ...DEFAULT_PRIMAVERA, ...s.primavera },

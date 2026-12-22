@@ -28,7 +28,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
   if (!order) notFound();
   const c = order.check;
   const route = routeLine(c, t);
-  const { fees } = await getSettings();
+  const { fees, sellAssisted } = await getSettings();
   const blueprintFee = planningFee("blueprint", c.days, c.currency, fees);
   const types = (c.holidayTypes ?? []).map((x) => label(HOLIDAY_TYPES, x, t)).join(", ");
 
@@ -54,7 +54,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
           <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">{t("Unlock the full Blueprint")} · {fmt(blueprintFee, c.currency, lang)}</h2>
             <p className="mb-4 text-sm text-slate-600">{t("A few more details so we can price it exactly. Full refund if we can't make your numbers work.")}</p>
-            <DetailsForm countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={planningFee("assisted", c.days, c.currency, fees)} direct={c.routing === "direct"} />
+            <DetailsForm countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={sellAssisted ? planningFee("assisted", c.days, c.currency, fees) : null} direct={c.routing === "direct"} />
           </section>
         </div>
       )}

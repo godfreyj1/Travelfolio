@@ -129,7 +129,7 @@ export const en: LegalTexts = {
           { list: [
             "**Free Budget Check**: an instant estimate of whether your trip fits your budget.",
             "**Trip Blueprint**: an online plan with options for flights, stays, transport and activities, a day-by-day plan, costs, and links to book.",
-            "**Assisted Booking**: a Blueprint, plus a phone call in which an agent guides you while you book.",
+            "**Assisted Booking**: a Blueprint, plus a phone call in which an agent guides you while you book. We may not have it on sale at all times. If you can buy it, you'll see it at checkout.",
           ] },
           "We don't sell, organise or combine travel services, and we never take payment for flights, stays, car hire or activities. You book and pay each supplier yourself, in your own name. That contract is between you and the supplier, on the supplier's terms, and the supplier is responsible for the service.",
         ] },

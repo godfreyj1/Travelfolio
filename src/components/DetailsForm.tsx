@@ -9,7 +9,7 @@ import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 /** The chosen plan must stand out at a glance: visible button, blue edge and tint. */
 const planCard = (chosen: boolean) => `card cursor-pointer !p-4 ${chosen ? "!border-brand !bg-brand-soft ring-2 ring-brand/40" : "hover:!border-brand"}`;
 
-export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct, countries, callTimes }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number; direct: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
+export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct, countries, callTimes }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number | null; direct: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
   const { lang, t } = useLang();
   const fmt = (n: number, c: Currency) => money(n, c, lang);
   const [d, setD] = useState<BlueprintDetails>({
@@ -119,7 +119,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
         </div>
       </details>
 
-      <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+      {assistedFee !== null && <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
         <legend className="label">{t("Choose your plan")}</legend>
         <label className={planCard(tier === "blueprint")}>
           <input type="radio" name="plan" className="mr-2 accent-brand" checked={tier === "blueprint"} onChange={() => setTier("blueprint")} />
@@ -131,7 +131,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
           <span className="font-semibold">{t("Assisted Booking")} · {fmt(assistedFee, currency)}</span>
           <span className="mt-1 block text-xs text-slate-600">{t("Blueprint plus a phone call to guide you through booking, on your own card.")}</span>
         </label>
-      </fieldset>
+      </fieldset>}
 
       {tier === "assisted" && <>
         <div><label className="label" htmlFor="phone">{t("Phone number, with country code")}</label><input id="phone" type="tel" autoComplete="tel" className="input" required maxLength={22} placeholder="+351 912 345 678" value={d.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></div>
@@ -149,7 +149,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
         <span>{t("Please start straight away. I understand that I lose my")} <a href={href(lang, "/terms#cancel")} target="_blank" className="underline">{t("14-day right to cancel")}</a> {tier === "assisted" ? t("once my guided booking is finished.") : t("once my Blueprint has been delivered.")}</span>
       </label>
       <div className="sm:col-span-2">
-        <button className="btn w-full" disabled={busy}>{busy ? t("Redirecting to payment…") : t("Pay {amount} securely", { amount: fmt(tier === "assisted" ? assistedFee : blueprintFee, currency) })}</button>
+        <button className="btn w-full" disabled={busy}>{busy ? t("Redirecting to payment…") : t("Pay {amount} securely", { amount: fmt(tier === "assisted" && assistedFee !== null ? assistedFee : blueprintFee, currency) })}</button>
         {err && <p className="mt-2 text-sm text-rose-700">{err}</p>}
         {demoOffer && (
           <button type="button" className="btn-ghost mt-3 w-full" disabled={busy || !agree || !startNow} onClick={() => checkout(true)}>

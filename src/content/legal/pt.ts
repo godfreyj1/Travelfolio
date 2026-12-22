@@ -126,7 +126,7 @@ export const pt: LegalTexts = {
           { list: [
             "**Verificação gratuita do orçamento**: uma estimativa imediata que indica se a viagem cabe no seu orçamento.",
             "**Blueprint de viagem**: um plano online com opções de voos, alojamento, transportes e atividades, um plano dia a dia, custos e ligações para reservar.",
-            "**Reserva Assistida**: um Blueprint e uma chamada telefónica em que um assistente o(a) orienta enquanto faz as reservas.",
+            "**Reserva Assistida**: um Blueprint e uma chamada telefónica em que um assistente o(a) orienta enquanto faz as reservas. Pode não estar sempre à venda. Se a puder comprar, aparece no momento do pagamento.",
           ] },
           "Não vendemos, organizamos nem combinamos serviços de viagem, e nunca recebemos pagamentos de voos, alojamento, aluguer de carros ou atividades. É o cliente quem reserva e paga a cada fornecedor, em seu próprio nome. Esse contrato é celebrado entre o cliente e o fornecedor, nas condições do fornecedor, que é o responsável pelo serviço.",
         ] },

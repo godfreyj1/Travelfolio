@@ -47,6 +47,7 @@ export default async function SettingsPage() {
               </fieldset>
             ))}
           </div>
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="sellAssisted" defaultChecked={s.sellAssisted} className="mt-1" /> <span><b>Sell Assisted Booking</b><br />Tick this once the call centre agreement is signed. While it&apos;s off, the site doesn&apos;t offer it. Bookings already sold carry on as normal.</span></label>
         </ActionForm>
       </section>
 

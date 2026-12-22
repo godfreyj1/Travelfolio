@@ -251,7 +251,10 @@ export async function saveFees(f: FormData): Promise<Result> {
       return { short: get("short"), long: get("long"), assisted: get("assisted") };
     };
     const fees = { EUR: read("EUR"), ZAR: read("ZAR") };
-    await changeSettings(() => ({ fees }));
+    const sellAssisted = f.get("sellAssisted") === "on";
+    const before = (await getSettings()).sellAssisted;
+    await changeSettings(() => ({ fees, sellAssisted }));
+    if (sellAssisted !== before) await audit(who, `${sellAssisted ? "Started" : "Stopped"} selling Assisted Booking`);
     await audit(who, `Changed prices to EUR ${Object.values(fees.EUR).join("/")}, ZAR ${Object.values(fees.ZAR).join("/")}`);
     return "Prices saved. New checkouts use them straight away.";
   });

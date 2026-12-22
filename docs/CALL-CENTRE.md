@@ -1,5 +1,7 @@
 # Assisted Booking through the South African call centre
 
+**It isn't on sale yet**, because the agreement isn't signed. To start selling it: **Admin → Settings → Prices → Sell Assisted Booking**. Turning it off again doesn't affect bookings already sold.
+
 Rules were read on 22 December 2026. This isn't legal or tax advice: have a lawyer and your accountant confirm it.
 
 ## How it works
