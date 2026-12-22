@@ -1,7 +1,11 @@
 import { Suspense } from "react";
 import InvoiceRequestForm from "@/components/InvoiceRequestForm";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = { title: "Request an invoice · Travelfolio" };
+export const metadata = pageMeta("/invoice", {
+  title: "Request an invoice · Travelfolio",
+  description: "Ask Travelfolio to email you the invoice for your planning fee. You need your booking reference and the email address you ordered with.",
+});
 
 export default function InvoicePage() {
   return (
