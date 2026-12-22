@@ -282,6 +282,8 @@ export interface Order {
   lang?: Lang; // language the customer ordered in; older orders are English
   details?: BlueprintDetails;
   agreement?: Agreement;
+  confirmationSentAt?: string; // email confirming the purchase and the agreement
+  cancellation?: Cancellation;
   fee?: Money;
   paymentRef?: string;
   options?: PlanOption[];
@@ -321,6 +323,14 @@ export interface Agreement {
   at: string;
   termsVersion: string;
   startNow: true;
+  blueprintFee?: number; // price of the Blueprint on its own then, for a partial refund of Assisted Booking
+}
+
+/** The customer's notice that they cancel within the 14 days. */
+export interface Cancellation extends Money {
+  at: string;
+  name: string;
+  acknowledgedAt?: string; // when we emailed them that we got it
 }
 
 /** Where the visitor came from, e.g. an ad's utm_source. No personal identifiers. */

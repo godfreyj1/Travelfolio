@@ -16,9 +16,13 @@
 4. The data terms of Render, Stripe, Anthropic, Duffel and Google are accepted, and kept on file.
 5. The Information Officer for South Africa is registered with the Information Regulator, if the lawyer confirms POPIA applies.
 
+## The 14 days to cancel
+- **It ends early only if** the customer ticked the box at checkout, our confirmation email was sent, and the Blueprint was delivered after that ([Decreto-Lei 24/2014](https://www.fd.ulisboa.pt/wp-content/uploads/2023/03/Decreto-Lei-24-2014-contratos-celebrados-a-distancia-e-fora-do-estabelecimento-comercial.pdf), arts. 6, 15 and 17). If the email couldn't be sent in time, they keep the 14 days, and the site knows that. **So set up email first: [EMAIL.md](EMAIL.md).**
+- **Cancelling**: `/cancel`, linked in the footer, and on the trip page while the customer still has the right. EU rules ask for this since 19 June 2026 ([Directive 2023/2673](https://eur-lex.europa.eu/legal-content/PT/TXT/PDF/?uri=OJ%3AL_202302673), art. 11a). We couldn't confirm the Portuguese law that applies it.
+- **Refunds are made by a person.** A cancellation shows on the admin overview with the amount and the last day to refund. Make it on the order page, under Billing.
+
 ## Known gaps
-- **Confirmation by email.** The customer loses the 14-day right to cancel only if we confirm their agreement on a "durable medium", such as an email ([Decreto-Lei 24/2014](https://www.fd.ulisboa.pt/wp-content/uploads/2023/03/Decreto-Lei-24-2014-contratos-celebrados-a-distancia-e-fora-do-estabelecimento-comercial.pdf), arts. 6, 15 and 17). The site can't send email yet. Until it can, assume customers may cancel within 14 days. The proof of payment page shows the agreement, but a page alone may not count.
-- **Cancel button.** Since 19 June 2026, EU rules ([Directive 2023/2673](https://eur-lex.europa.eu/legal-content/PT/TXT/PDF/?uri=OJ%3AL_202302673), art. 11a) ask for a cancel function on the site wherever customers can still cancel. We couldn't confirm the Portuguese law that applies it. The site only offers cancelling by email.
+- **Holidays.** The cancel deadline moves from a weekend to Monday, but public holidays aren't taken into account.
 - **Unpaid trips** are kept, with any name and email typed in, until someone asks for deletion. The privacy policy says so, but the GDPR expects a time limit.
 
 ## Questions for the lawyers

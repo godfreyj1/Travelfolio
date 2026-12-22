@@ -3,6 +3,7 @@ import { assignOrder, buildDraft, markEmailSent } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { StatusBadge } from "@/components/admin/Badges";
 import OrderBilling from "@/components/admin/OrderBilling";
+import CancelNotice from "@/components/admin/CancelNotice";
 import CheckList from "@/components/CheckList";
 import ReviewPanel from "@/components/ReviewPanel";
 import { requirePage } from "@/lib/admin";
@@ -64,6 +65,7 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
           {o.status === "paid" && <ActionForm action={buildDraft} hidden={{ orderId: o.id }} submit="Build the draft now" />}
         </div>
       )}
+      <CancelNotice order={o} />
       {o.checks && <CheckList checks={o.checks} staff />}
       {o.tier === "assisted" && !unpaid && <p className="card text-sm"><b>Assisted booking:</b> {o.call?.doneAt ? `finished by ${o.call.log.at(-1)?.by ?? "the call centre"}, ${dateTime(o.call.doneAt)}` : o.call?.agentName ? `with ${o.call.agentName}, ${o.call.log.length} call${o.call.log.length === 1 ? "" : "s"} so far` : o.status === "published" ? "waiting for the call centre" : "goes to the call centre once the Blueprint is published"}. {d?.phone ?? "No phone number."}</p>}
       {can(who, "billing") && <OrderBilling order={o} />}

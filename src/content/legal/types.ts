@@ -11,8 +11,8 @@ export interface LegalTexts {
   pages: Record<LegalPageName, LegalDoc>;
 }
 
-/** Change this whenever the text changes. It is stored with each customer's agreement at checkout. */
-export const LEGAL_VERSION = "2026-12-22";
+/** Change this whenever the text changes: the date, then .2, .3 and so on for more changes on one day. It is stored with each customer's agreement at checkout. */
+export const LEGAL_VERSION = "2026-12-22.2";
 
 /** Set to true once lawyers for Portugal and South Africa have approved the text. Removes the draft notice. */
 export const LAWYER_APPROVED = false;

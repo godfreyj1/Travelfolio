@@ -17,7 +17,7 @@ export type Outcome = keyof typeof OUTCOMES;
 
 const KEEP_DAYS = 180; // phone number and call notes, after the booking is finished
 
-const isAssisted = (o: Order) => o.tier === "assisted" && ledger([o]).length > 0 && o.status !== "refunded";
+const isAssisted = (o: Order) => o.tier === "assisted" && ledger([o]).length > 0 && o.status !== "refunded" && !o.cancellation;
 /** Paid for, Blueprint ready, and not finished yet. */
 export const needsCall = (o: Order) => isAssisted(o) && o.status === "published" && !o.call?.doneAt;
 export const waitingSince = (o: Order) => o.publishedAt ?? ledger([o]).at(-1)?.paidAt ?? o.createdAt;

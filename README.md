@@ -16,6 +16,7 @@ The public site is in English (UK) and European Portuguese (same addresses under
 | `/order/[id]/return` | Confirms payment server-side, then drafts the Blueprint in the background |
 | `/blueprint/[id]` | Shareable full Blueprint page (after payment) |
 | `/order/[id]/receipt` | Printable proof of payment for the planning fee, including refunds. Not an invoice |
+| `/cancel` | Customers cancel within 14 days: [docs/LEGAL.md](docs/LEGAL.md) |
 | `/invoice` | Customers ask to be sent their invoice, with their booking reference and email |
 | `/api/v1/sales/daily`, `/api/v1/sales/numbers` | Daily sales for the invoicing system, and its invoice numbers back |
 | `/admin` | Overview: review queue, late orders, payments that need attention. The full admin area (orders, billing, analytics, customers, staff, settings, activity) is described in [docs/ADMIN.md](docs/ADMIN.md) |
@@ -79,7 +80,7 @@ Orders, settings, staff and visitor counts are stored in JSON files (`DATA_DIR`)
 - Live API adapters need testing with real keys. Trains between cities are estimates with a comparison link; a rail API (e.g. Trainline or Rail Europe partner APIs) is not connected.
 - Car hire is an estimate (`src/lib/providers/cars.ts`) with a search link; connect a car-hire broker partner API and set `CAR_AFFILIATE_URL` before launch.
 - Season, weekday and country data in `src/lib/places.ts` are rough placeholders; replace with fare history and a maintained country dataset.
-- No email provider yet: "Email me a copy" is recorded and flagged on the admin overview, and staff send the link.
+- Emails to customers are off until the mailbox is set up: [docs/EMAIL.md](docs/EMAIL.md).
 - Payment webhooks and refunds are tested against simulated processor answers, **not yet with real Stripe test keys**.
 - Every sale is invoiced by a separate certified invoicing system, not chosen yet. Daily sales are ready as Excel and over an API ([docs/INVOICING-API.md](docs/INVOICING-API.md)); the connector to the chosen system still has to be written.
 - The legal pages need a lawyer's review: [docs/LEGAL.md](docs/LEGAL.md).

@@ -7,8 +7,9 @@ Open `/admin`. As the owner, leave the email empty and use `ADMIN_PASSWORD` from
 2. **Settings → Business details**: your registered name and address, shown on proofs of payment. **Settings → VAT**: your VAT number and the rules your accountant confirms, see [VAT.md](VAT.md).
 3. **Payment notifications**, so payments count even if the customer closes the page early:
    - Stripe dashboard → Webhooks → add a **snapshot** endpoint `https://YOUR-DOMAIN/api/webhooks/stripe` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `refund.created`, `refund.updated` and `refund.failed`. Copy its `whsec_...` secret into `STRIPE_WEBHOOK_SECRET` and restart.
-4. **Staff**: add each person with their own account.
-5. **Before launch**: remove `ALLOW_MOCK_PAYMENTS` and `DEMO_PAYMENTS`. Settings → Connections should say Demo checkout "Off".
+4. **Email**: set up the mailbox before the first real sale, see [EMAIL.md](EMAIL.md). Without it, customers keep 14 days to cancel after getting their Blueprint.
+5. **Staff**: add each person with their own account.
+6. **Before launch**: remove `ALLOW_MOCK_PAYMENTS` and `DEMO_PAYMENTS`. Settings → Connections should say Demo checkout "Off".
 
 ## Who can do what
 
@@ -31,6 +32,9 @@ Open the order → Billing → **Refund this payment**. Full and partial refunds
 - **Pending**: the payment company accepted it and is working on it.
 - **Needs checking**: we lost the connection, so the refund may or may not have happened. Look in the Stripe dashboard, then click "It went through" or "It didn't go through". The amount stays reserved until you do, so it can't be sent twice.
 - Already refunded in the dashboard? Choose "only record it".
+
+## Cancellations
+Customers can cancel on the site within 14 days (**Cancel a purchase** in the page footer). The overview then shows how much to refund and by when. Open the order and refund that amount under Billing. The site emails the customer a confirmation of the notice, not of the refund.
 
 ## Invoices
 Travelfolio only gives proof of payment. Every sale is invoiced by your certified invoicing system, from the daily sales it gets from Travelfolio.

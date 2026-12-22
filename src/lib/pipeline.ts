@@ -1,6 +1,7 @@
 /** Preview (free, masked) -> payment -> AI draft -> automatic checks -> published. */
 import { draftItinerary } from "./ai";
 import { freeInsights, fullInsights } from "./insights";
+import { sendConfirmation } from "./order-mail";
 import { solve } from "./solver";
 import { getOrder, updateOrder } from "./store";
 import { allLive, anyFailed, verifyBlueprint } from "./verify";
@@ -58,9 +59,13 @@ export async function draftOrder(id: string) {
   }));
 }
 
-/** For background use after a payment: a failure is logged and shows up on the admin overview. */
+/**
+ * For background use after a payment: a failure is logged and shows up on the admin overview.
+ * The confirmation goes first, because the right to cancel only ends if it was sent before delivery.
+ */
 export async function draftSafely(id: string) {
   try {
+    await sendConfirmation(id).catch((e) => console.error("[mail]", id, e));
     await draftOrder(id);
   } catch (e) {
     console.error("[draft] failed", id, e);

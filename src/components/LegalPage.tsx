@@ -44,7 +44,7 @@ function BlockView({ block, lang }: { block: Block; lang: Lang }) {
 export default function LegalPage({ page, lang }: { page: LegalPageName; lang: Lang }) {
   const texts = LEGAL[lang];
   const doc = texts.pages[page];
-  const updated = new Intl.DateTimeFormat(HTML_LANG[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${LEGAL_VERSION}T00:00:00Z`));
+  const updated = new Intl.DateTimeFormat(HTML_LANG[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${LEGAL_VERSION.slice(0, 10)}T00:00:00Z`));
   return (
     <article className="mx-auto max-w-3xl space-y-4 px-5 py-10 text-sm leading-6 text-slate-700">
       {!LAWYER_APPROVED && <p className="rounded-lg bg-amber-50 px-4 py-3 text-amber-900">{rich(texts.draft, lang)}</p>}

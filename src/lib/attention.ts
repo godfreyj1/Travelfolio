@@ -1,7 +1,10 @@
 /** Things on the admin overview that need a person. */
 import { ledger } from "./billing";
+import { refundDue } from "./cancel";
 import { fmtExact } from "./currency";
-import { hoursSince } from "./dates";
+import { mailProblem } from "./mail";
+import { needsCancelNotice, needsConfirmation } from "./order-mail";
+import { dateTime, hoursSince } from "./dates";
 import { vatOf } from "./vat";
 import { needsCall, waitingSince } from "./calls";
 import type { Order } from "./types";
@@ -20,6 +23,10 @@ export function alerts(orders: Order[]): Alert[] {
     if (o.status === "in_review") say(o.checks?.find((c) => c.status === "failed")?.note ? `Automatic check failed: ${o.checks.find((c) => c.status === "failed")!.note} Change the trip with the customer or refund.` : "Automatic check failed. Change the trip with the customer or refund.");
     else if (isLate(o)) say(`Paid ${hoursSince(paidAt(o))} hours ago and not published`);
     if (o.status === "paid" && Date.now() - new Date(paidAt(o)).getTime() > 10 * 60_000) say("Paid, but the draft wasn't built");
+    const due = refundDue(o);
+    if (due) say(`Customer cancelled: refund ${fmtExact(due.left, o.cancellation!.currency)} by ${dateTime(due.by)}`, true);
+    if (!mailProblem() && needsConfirmation(o) && hoursSince(paidAt(o)) >= 1) say("The purchase confirmation email couldn't be sent. The customer can still cancel");
+    if (!mailProblem() && needsCancelNotice(o) && hoursSince(o.cancellation!.at) >= 1) say("The email confirming a cancellation couldn't be sent. Write to the customer");
     if (o.emailRequestedAt && !o.emailSentAt) say("Customer is waiting for an email copy");
     for (const p of ledger([o])) if (vatOf(p)?.review) say(`VAT needs checking: ${vatOf(p)!.reason}`, true);
     for (const p of ledger([o])) if (p.duplicate) say(`Paid twice: ${fmtExact(p.amount - p.refunded, p.currency)} should probably be refunded`, true);

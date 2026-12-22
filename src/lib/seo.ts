@@ -23,6 +23,7 @@ export const PUBLIC_PAGES: Record<string, Locale[]> = {
   "/invoice": ["en", "pt"],
   "/terms": ["en", "pt"],
   "/privacy": ["en", "pt"],
+  "/cancel": ["en", "pt"],
   "/cookies": ["en", "pt"],
 };
 

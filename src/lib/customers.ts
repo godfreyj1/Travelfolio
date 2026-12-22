@@ -1,6 +1,7 @@
 /** Customers are grouped from orders by email address; there is no separate customer record. */
 import { createHash } from "crypto";
 import { ledger, paymentsOf } from "./billing";
+import { refundDue } from "./cancel";
 import { needsCall } from "./calls";
 import { readExports, saleDay } from "./invoicing";
 import { listOrders, mutateOrders } from "./store";
@@ -44,7 +45,9 @@ export async function eraseCustomer(id: string): Promise<number> {
     if (mine.some(needsCall)) throw new Error("This customer is waiting for their assisted booking. Finish or refund it first.");
     if (mine.some((o) => o.invoiceRequest?.status === "open")) throw new Error("This customer is waiting for their invoice. Send or decline it first.");
     if (mine.some((o) => paymentsOf(o).some((p) => p.mode === "live" && !p.invoiceNo && !exported[saleDay(p)]))) throw new Error("This customer has a sale that hasn't been handed over for invoicing yet. Download that day's sales first.");
+    if (mine.some((o) => refundDue(o))) throw new Error("This customer cancelled and is waiting for a refund. Make it first.");
     for (const o of mine) {
+      if (o.cancellation) o.cancellation = { ...o.cancellation, name: "Erased" };
       for (const a of o.attempts ?? []) delete a.place; // unpaid checkouts; paid ones keep theirs as VAT proof
       delete o.invoiceRequest; // the invoicing system holds its own copy
       o.details = { ...o.details!, name: "Erased", email: "", nationality: "", secondNationality: undefined, country: "", business: undefined, notes: undefined, billing: undefined, phone: undefined, callTime: undefined };

@@ -7,7 +7,9 @@ import EmailCopyButton from "@/components/EmailCopyButton";
 import MaskedPreview from "@/components/MaskedPreview";
 import { translator } from "@/i18n";
 import { bookingRefOf } from "@/lib/billing";
+import { rightToCancel } from "@/lib/cancel";
 import { fmt, planningFee } from "@/lib/currency";
+import { dateTime } from "@/lib/dates";
 import { CALL_TIMES } from "@/lib/calls";
 import { COUNTRIES } from "@/lib/countries";
 import { asLang, href } from "@/lib/i18n";
@@ -91,6 +93,11 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
             <div className="card text-sm">{t("No flights on this route met your routing and connection rules, so we couldn't build the plan. We'll contact you to change the trip or refund the planning fee in full.")}</div>
           )}
         </div>
+      )}
+
+      {order.cancellation && order.status !== "refunded" && <p className="card mt-6 text-sm">{t("You cancelled this purchase on {date}. We'll refund you within 14 days of that date.", { date: dateTime(order.cancellation.at, lang) })}</p>}
+      {!order.cancellation && rightToCancel(order, fees).can && (
+        <p className="mt-8 text-sm"><Link className="font-semibold text-brand underline" href={href(lang, `/cancel?ref=${encodeURIComponent(bookingRefOf(order))}`)}>{t("Cancel this purchase")}</Link></p>
       )}
 
       {order.status === "refunded" && <div className="card text-sm">{t("This order was refunded.")} <Link className="font-semibold text-brand underline" href={href(lang, `/order/${order.id}/receipt`)}>{t("View proof of payment")}</Link></div>}
