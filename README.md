@@ -1,6 +1,6 @@
 # Travelfolio
 
-Budget-first trip planning: the traveller sets destination, cabin class, days and a hard budget; Travelfolio assembles flights, lodging, ground transport and sightseeing under that cap, a researcher verifies it, and the traveller books each part directly.
+Budget-first trip planning: the traveller sets destination, cabin class, days and a hard budget; Travelfolio assembles flights, lodging, ground transport and sightseeing under that cap, checks it automatically, and the traveller books each part directly.
 
 Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 
@@ -30,7 +30,8 @@ Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
   - **Option A**: upgrade a flight leg and pay for it with the stay; if no upgrade fits, same cabin with a cheaper stay.
   - **Option B**: a better stay, allowing one cheaper flight leg (split cabin).
 - `src/lib/insights.ts` adds traveller value-adds: peak/low season (estimates are adjusted by season), cheaper departure days within the traveller's flexibility, money and plug notes per country, hidden-cost checklist, separate-ticket and EU261 disruption guidance. Season and date tips are free; the rest is in the paid Blueprint.
-- `src/lib/ai.ts` asks Claude (`claude-opus-5-5`) for the day-by-day plan and first-draft entry notes, which the researcher checks.
+- `src/lib/ai.ts` asks Claude (`claude-opus-5-5`) for the day-by-day plan and first-draft entry notes (shown as guidance to confirm with official sources).
+- `src/lib/verify.ts` checks every Blueprint automatically: totals add up, under the cap, connections of at least 90 minutes, every night covered, direct-only respected, car dates inside the trip. It also records, per part, whether the price came from a live API or is an estimate. Passing Blueprints publish straight away; a failure shows on the admin overview for a person to change the trip or refund. An estimate is never shown as verified.
 - We **never take payment for travel**. Only the planning fee is charged. Duffel is used for prices, not for booking.
 
 ## Providers and keys
@@ -76,7 +77,7 @@ Orders, settings, staff and visitor counts are stored in JSON files (`DATA_DIR`)
 - Live API adapters need testing with real keys. Trains between cities are estimates with a comparison link; a rail API (e.g. Trainline or Rail Europe partner APIs) is not connected.
 - Car hire is an estimate (`src/lib/providers/cars.ts`) with a search link; connect a car-hire broker partner API and set `CAR_AFFILIATE_URL` before launch.
 - Season, weekday and country data in `src/lib/places.ts` are rough placeholders; replace with fare history and a maintained country dataset.
-- No email provider yet: "Email me a copy" is recorded and flagged in the researcher queue, and the researcher sends the link.
+- No email provider yet: "Email me a copy" is recorded and flagged on the admin overview, and staff send the link.
 - Payment webhooks and refunds are tested against simulated processor answers, **not yet with real Stripe test keys**.
 - Every sale is invoiced by a separate certified invoicing system, not chosen yet. Daily sales are ready as Excel and over an API ([docs/INVOICING-API.md](docs/INVOICING-API.md)); the connector to the chosen system still has to be written.
 - Terms and privacy text is a placeholder for legal review.

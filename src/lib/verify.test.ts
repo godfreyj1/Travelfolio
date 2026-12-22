@@ -10,7 +10,7 @@ const check: BudgetCheckInput = normalizeCheck({
   departDate: "2027-04-12", days: 0, flexDays: 0, cabin: "economy", adults: 1, childAges: [], rooms: 1,
   budget: 3000, currency: "EUR", hotelStars: 3, routing: "flexible", holidayTypes: [], reason: "holiday",
 });
-const details: BlueprintDetails = { email: "a@b.c", name: "A", nationality: "Portugal", bags: 1, fareFlex: "nonrefundable", maxStops: 2, minLayoverHours: 1.5, neighbourhood: "any", ground: ["public"], priority: "cabin" };
+const details: BlueprintDetails = { email: "a@b.c", name: "A", nationality: "Portugal", country: "PT", bags: 1, fareFlex: "nonrefundable", maxStops: 2, minLayoverHours: 1.5, neighbourhood: "any", ground: ["public"], priority: "cabin" };
 
 describe("verifyBlueprint", () => {
   it("passes the rule checks but never calls an estimate live", async () => {
