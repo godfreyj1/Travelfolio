@@ -17,9 +17,9 @@ const LOCALES: Record<Locale, { prefix: string; hreflang: string; og: string }> 
  * A page left out of this list isn't in the sitemap. Private pages are kept out of search in next.config.ts.
  */
 export const PUBLIC_PAGES: Record<string, Locale[]> = {
-  "/": ["en"],
-  "/sample": ["en"],
-  "/invoice": ["en"],
+  "/": ["en", "pt"],
+  "/sample": ["en", "pt"],
+  "/invoice": ["en", "pt"],
   "/terms": ["en"],
 };
 

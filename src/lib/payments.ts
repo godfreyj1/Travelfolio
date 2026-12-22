@@ -7,6 +7,8 @@
  * Recording payments and refunds on orders happens in billing.ts.
  */
 import { createHmac, timingSafeEqual } from "crypto";
+import { asLang, href } from "./i18n";
+import { translator } from "@/i18n";
 import type { Currency, CustomerPlace, Order, Payment, PaymentAttempt, PaymentMode, Processor, Refund, RefundStatus } from "./types";
 
 /** Off by default, so a leftover PAYSTACK_SECRET_KEY changes nothing. */
@@ -63,6 +65,8 @@ async function call(p: "stripe" | "paystack", method: "GET" | "POST", path: stri
 export async function startCheckout(order: Order, baseUrl: string, demo = false): Promise<{ url: string; attempt: PaymentAttempt }> {
   const fee = order.fee!;
   const processor = processorFor(fee.currency, demo);
+  const lang = asLang(order.lang);
+  const page = baseUrl + href(lang, `/order/${order.id}`);
   const ret = `${baseUrl}/order/${order.id}/return`;
   const attempt = (ref: string): PaymentAttempt => ({ ...fee, ref, processor, mode: modeOf(processor), tier: order.tier, startedAt: new Date().toISOString() });
 
@@ -70,14 +74,15 @@ export async function startCheckout(order: Order, baseUrl: string, demo = false)
     const body = new URLSearchParams({
       mode: "payment",
       success_url: `${ret}?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${baseUrl}/order/${order.id}`,
+      cancel_url: page,
+      locale: lang === "pt" ? "pt" : "en-GB",
       client_reference_id: order.id,
       "metadata[order_id]": order.id,
       billing_address_collection: "required", // proof of the customer's country for VAT
       "line_items[0][quantity]": "1",
       "line_items[0][price_data][currency]": fee.currency.toLowerCase(),
       "line_items[0][price_data][unit_amount]": String(toCents(fee.amount)),
-      "line_items[0][price_data][product_data][name]": tierName(order.tier),
+      "line_items[0][price_data][product_data][name]": translator(lang)(tierName(order.tier)),
     });
     if (order.details?.email) body.set("customer_email", order.details.email);
     const json = await call("stripe", "POST", "/checkout/sessions", body);
@@ -98,7 +103,7 @@ export async function startCheckout(order: Order, baseUrl: string, demo = false)
   }
 
   if (!demoAllowed()) throw new Error("STRIPE_SECRET_KEY isn't set on the server");
-  return { url: `${baseUrl}/order/${order.id}/demo-checkout`, attempt: attempt(`demo_${order.id}`) };
+  return { url: `${page}/demo-checkout`, attempt: attempt(`demo_${order.id}`) };
 }
 
 export const tierName = (tier: Order["tier"]) => (tier === "assisted" ? "Travelfolio Assisted Booking" : "Travelfolio Trip Blueprint");

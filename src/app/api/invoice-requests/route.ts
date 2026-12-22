@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { sayer } from "@/i18n/stored";
 import { audit } from "@/lib/audit";
+import { asLang } from "@/lib/i18n";
 import { requestInvoice } from "@/lib/invoicing";
 import { allow, clientIp } from "@/lib/ratelimit";
 import { BillingSchema } from "@/lib/validate";
@@ -11,12 +13,14 @@ const Schema = BillingSchema.extend({
 });
 
 export async function POST(req: Request) {
-  if (!allow(`invoice:${clientIp(req)}`, 10, 15 * 60_000)) return Response.json({ error: "Too many tries. Wait 15 minutes and try again." }, { status: 429 });
-  const parsed = Schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message ?? "Check the form." }, { status: 400 });
+  const body = await req.json().catch(() => null);
+  const say = sayer(asLang(body?.lang));
+  if (!allow(`invoice:${clientIp(req)}`, 10, 15 * 60_000)) return Response.json({ error: say("Too many tries. Wait 15 minutes and try again.") }, { status: 429 });
+  const parsed = Schema.safeParse(body);
+  if (!parsed.success) return Response.json({ error: say(parsed.error.issues[0]?.message ?? "Check the form.") }, { status: 400 });
   const { ref, email, note, ...billing } = parsed.data;
   const orderId = await requestInvoice(ref, email, billing, note);
-  if (!orderId) return Response.json({ error: "We couldn't find a paid booking with that reference and email address. Check both and try again." }, { status: 404 });
+  if (!orderId) return Response.json({ error: say("We couldn't find a paid booking with that reference and email address. Check both and try again.") }, { status: 404 });
   await audit("system", "Customer asked for their invoice", orderId);
   return Response.json({ ok: true });
 }

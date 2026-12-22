@@ -3,7 +3,8 @@ import type { NextConfig } from "next";
 const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The public site and the admin area have separate root layouts, so "not found" needs its own page.
+  experimental: { globalNotFound: true },
   async headers() {
     return [
       // Orders, paid Blueprints and the admin area stay out of search results, in every language.

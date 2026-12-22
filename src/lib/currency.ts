@@ -1,3 +1,4 @@
+import type { Lang } from "./i18n";
 import type { Currency } from "./types";
 
 /**
@@ -19,8 +20,11 @@ export function toEur(amount: number, from: Currency): number {
   return amount / eurTo(from);
 }
 
-export function fmt(amount: number, currency: Currency): string {
-  return new Intl.NumberFormat(currency === "EUR" ? "en-IE" : "en-ZA", {
+/** Rand always looks the way South Africans write it; euros follow the page's language. */
+const numberLocale = (currency: Currency, lang: Lang) => (currency === "ZAR" ? "en-ZA" : lang === "pt" ? "pt-PT" : "en-IE");
+
+export function fmt(amount: number, currency: Currency, lang: Lang = "en"): string {
+  return new Intl.NumberFormat(numberLocale(currency, lang), {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
@@ -28,9 +32,9 @@ export function fmt(amount: number, currency: Currency): string {
 }
 
 /** Shows cents only when there are any, e.g. partial refunds and VAT. */
-export function fmtExact(amount: number, currency: Currency): string {
+export function fmtExact(amount: number, currency: Currency, lang: Lang = "en"): string {
   const digits = Number.isInteger(amount) ? 0 : 2;
-  return new Intl.NumberFormat(currency === "EUR" ? "en-IE" : "en-ZA", {
+  return new Intl.NumberFormat(numberLocale(currency, lang), {
     style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits,
   }).format(amount);
 }

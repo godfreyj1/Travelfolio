@@ -7,6 +7,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { fmt } from "./currency";
+import { asLang, type Lang } from "./i18n";
 import { findPlace } from "./places";
 import { addDays } from "./trip";
 import type { BlueprintDetails, BudgetCheckInput, DayPlan, EntryNotes, PlanOption } from "./types";
@@ -38,7 +39,9 @@ For entry notes, give the traveller's likely passport-validity, visa and airside
 Shape the free time around the traveller's holiday types and reason for travel (for example quieter romantic evenings for a honeymoon, child-friendly pacing for a family trip). If they arrange their own transport, say which local option suits each day. If they have a hire car, plan the pick-up and drop-off days around it and suggest drives that suit it.
 Keep each field to one or two sentences.`;
 
-export async function draftItinerary(check: BudgetCheckInput, details: BlueprintDetails, plan: PlanOption): Promise<Draft> {
+const IN_PORTUGUESE = `Write every text in European Portuguese (Portugal, current spelling), never Brazilian Portuguese: for example "comboio", "autocarro", "pequeno-almoço", "casa de banho". Address the traveller formally (o seu, pode). Give city names in Portuguese (Tóquio, Londres). Titles under advanceBooking and names of sights may stay as they are usually written in Portugal.`;
+
+export async function draftItinerary(check: BudgetCheckInput, details: BlueprintDetails, plan: PlanOption, lang?: Lang): Promise<Draft> {
   if (!process.env.ANTHROPIC_API_KEY) return mockDraft(check, details, plan);
 
   const client = new Anthropic();
@@ -63,7 +66,7 @@ export async function draftItinerary(check: BudgetCheckInput, details: Blueprint
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     output_config: { effort: "medium", format: betaZodOutputFormat(DraftSchema) },
-    system: SYSTEM,
+    system: asLang(lang) === "pt" ? `${SYSTEM}\n${IN_PORTUGUESE}` : SYSTEM,
     messages: [{ role: "user", content: `Trip brief (JSON):\n${JSON.stringify(brief, null, 2)}` }],
   });
   if (response.stop_reason === "refusal" || !response.parsed_output) {

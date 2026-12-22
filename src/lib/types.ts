@@ -1,3 +1,5 @@
+import type { Lang } from "./i18n";
+
 export type Currency = "EUR" | "ZAR";
 export type Cabin = "economy" | "premium_economy" | "business" | "first";
 export type TradeoffPriority = "cabin" | "hotel" | "sightseeing";
@@ -277,6 +279,7 @@ export interface Order {
   status: OrderStatus;
   tier: Tier;
   check: BudgetCheckInput;
+  lang?: Lang; // language the customer ordered in; older orders are English
   details?: BlueprintDetails;
   fee?: Money;
   paymentRef?: string;
