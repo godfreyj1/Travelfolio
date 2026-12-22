@@ -1,6 +1,7 @@
 /**
- * Duffel flight search (https://duffel.com/docs/api). Used only for live
- * prices: we never book through Duffel, because a Duffel order is paid from
+ * Duffel flight search (https://duffel.com/docs/api). Used for live prices
+ * and to name the exact flights (airline, flight number, operating airline)
+ * in the paid Blueprint. Not used for booking: we never book through Duffel, because a Duffel order is paid from
  * our own balance, which would mean holding customer travel funds. The
  * customer books via the public search link instead.
  *
@@ -11,8 +12,8 @@
  * as a live, bookable price.
  */
 import { convert } from "../currency";
-import type { Cabin, FlightLeg, FlightOption, LegTimes } from "../types";
-import { flightSearchLink } from "./links";
+import type { Cabin, FlightLeg, FlightOption, FlightSegment, LegTimes } from "../types";
+import { flightSearchLink, legSearchLink } from "./links";
 import type { FlightProvider, SearchContext, Slice } from "./types";
 
 const API = "https://api.duffel.com";
@@ -20,7 +21,11 @@ const API = "https://api.duffel.com";
 // Rough EUR rates for non-EUR quotes; replace with a live FX feed.
 const TO_EUR: Record<string, number> = { EUR: 1, USD: 0.92, GBP: 1.17, ZAR: 0.05 };
 
+interface DuffelCarrier { name: string; iata_code?: string }
 interface DuffelSegment {
+  marketing_carrier?: DuffelCarrier;
+  marketing_carrier_flight_number?: string;
+  operating_carrier?: DuffelCarrier;
   origin: { iata_code: string };
   destination: { iata_code: string };
   departing_at: string; // local time at origin, e.g. "2027-04-12T07:40:00"
@@ -92,6 +97,29 @@ function times(slice: { segments: DuffelSegment[] }): LegTimes {
   };
 }
 
+/** The named flights on a slice: airline, flight number, and who operates it. */
+export function segmentsOf(slice: { segments: DuffelSegment[] }, fallbackAirline: DuffelCarrier): FlightSegment[] {
+  return slice.segments.map((s) => {
+    const m = s.marketing_carrier ?? fallbackAirline;
+    const code = m.iata_code ?? "";
+    const op = s.operating_carrier;
+    return {
+      airline: m.name,
+      airlineCode: code,
+      flightNumber: `${code} ${s.marketing_carrier_flight_number ?? ""}`.trim(),
+      ...(op && op.name !== m.name ? { operatedBy: op.name } : {}),
+      from: s.origin.iata_code,
+      to: s.destination.iata_code,
+      departAt: s.departing_at.slice(0, 16),
+      arriveAt: s.arriving_at.slice(0, 16),
+    };
+  });
+}
+
+/** Airlines on an offer, in flying order, e.g. "TAP Air Portugal / Lufthansa". */
+const airlinesOf = (offers: DuffelOffer[]) =>
+  [...new Set(offers.flatMap((o) => o.slices.flatMap((sl) => sl.segments.map((s) => (s.marketing_carrier ?? o.owner).name))))].join(" / ");
+
 /** "duffel" only when every offer used is a live-mode offer. */
 const sourceOf = (offers: DuffelOffer[]) => (offers.every((o) => o.live_mode === true) ? "duffel" : "duffel-test");
 
@@ -106,8 +134,10 @@ export const duffelFlights: FlightProvider = {
     const link = flightSearchLink(slices.map((s) => ({ from: s.from, to: s.to, date: s.date })), slices[0].cabin, ctx.check.adults);
     const bagFee = convert(60, ctx.check.currency); // estimate; real fee is shown at airline checkout
     const req = (list: Slice[]) => list.map((s) => ({ origin: s.from, destination: s.to, departure_date: s.date }));
-    const leg = (sl: { segments: DuffelSegment[] }, s: Slice, extra = ""): FlightLeg => ({
+    const leg = (o: DuffelOffer, sl: { segments: DuffelSegment[] }, s: Slice, extra = ""): FlightLeg => ({
       from: s.from, to: s.to, cabin: s.cabin, summary: `${describe(sl).text}${extra}`, times: times(sl),
+      flights: segmentsOf(sl, o.owner),
+      searchUrl: legSearchLink(s.from, s.to, s.date, s.cabin, ctx.check.adults),
     });
 
     // One request when every leg is in the same cabin (Duffel takes one cabin per request).
@@ -117,9 +147,9 @@ export const duffelFlights: FlightProvider = {
         .map((o): FlightOption | null => {
           const price = priceIn(o, ctx);
           if (price === null || o.slices.length !== slices.length) return null;
-          const legs = o.slices.map((sl, i) => leg(sl, slices[i]));
+          const legs = o.slices.map((sl, i) => leg(o, sl, slices[i]));
           return {
-            id: o.id, carrier: o.owner.name, legs,
+            id: o.id, carrier: airlinesOf([o]), legs,
             cabinOut: slices[0].cabin, cabinBack: slices[slices.length - 1].cabin,
             stops: Math.max(...legs.map((l) => l.times.stops)),
             bagsIncluded: checkedBags(o), bagFeeEach: bagFee,
@@ -140,9 +170,9 @@ export const duffelFlights: FlightProvider = {
     const result: FlightOption[] = [];
     for (let k = 0; k < 3; k++) {
       const pick = ranked.map((r) => r[Math.min(k, r.length - 1)]);
-      const legs = pick.map((x, i) => leg(x.o.slices[0], slices[i], " (separate ticket)"));
+      const legs = pick.map((x, i) => leg(x.o, x.o.slices[0], slices[i], " (separate ticket)"));
       result.push({
-        id: pick.map((x) => x.o.id).join("+"), carrier: [...new Set(pick.map((x) => x.o.owner.name))].join(" / "), legs,
+        id: pick.map((x) => x.o.id).join("+"), carrier: airlinesOf(pick.map((x) => x.o)), legs,
         cabinOut: slices[0].cabin, cabinBack: slices[slices.length - 1].cabin,
         stops: Math.max(...legs.map((l) => l.times.stops)),
         bagsIncluded: Math.min(...pick.map((x) => checkedBags(x.o))), bagFeeEach: bagFee,

@@ -30,6 +30,12 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
   const cabin = check.returnCabin && check.returnCabin !== check.cabin
     ? `${CABIN_LABEL[check.cabin]} out / ${CABIN_LABEL[check.returnCabin]} home` : CABIN_LABEL[check.cabin];
   const recommended = options[0];
+  const legs = recommended?.flight.legs ?? [];
+  // A flight is "named" only when a live supplier gave real airlines and flight numbers.
+  const named = Boolean(recommended && !recommended.flight.source.startsWith("estimate") && legs.some((l) => l.flights?.length));
+  // Google fills one-way and return searches from text but not multi-city, so those get one link per leg.
+  const isReturn = legs.length === 2 && legs[0].from === legs[1].to && legs[0].to === legs[1].from;
+  const perLegLinks = legs.length > 1 && !isReturn;
   const cats = CATS.filter(([cat]) => options.some((o) => o.lines.some((l) => l.category === cat)));
   const route = routeLine(check);
 
@@ -93,12 +99,36 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
         <section className="grid gap-5 md:grid-cols-2">
           <div className="card">
             <h3 className="font-semibold">Flight &amp; baggage card</h3>
-            <p className="mt-2 text-sm">{recommended.flight.carrier}</p>
-            <ol className="mt-1 space-y-1">
+            {named ? (
+              <p className="mt-2 text-sm font-semibold">{recommended.flight.carrier}</p>
+            ) : (
+              <p className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-900">
+                No airline is named yet: live airline data wasn&apos;t available when this plan was built, so the fare is an estimate.
+                Use the links below to pick a flight that matches these times and stops.
+              </p>
+            )}
+            <ol className="mt-2 space-y-2">
               {recommended.flight.legs.map((l, i) => (
                 <li key={i} className="text-sm text-slate-600">
                   <b>{city(l.from)} → {city(l.to)}</b> ({CABIN_LABEL[l.cabin]}): {legSummary(l.times, true)}
-                  <span className="block text-xs text-slate-500">{l.summary}</span>
+                  {l.flights?.length ? (
+                    <ul className="mt-1 space-y-0.5">
+                      {l.flights.map((f, j) => (
+                        <li key={j} className="text-xs text-slate-700">
+                          <span className="font-mono font-semibold">{f.flightNumber}</span> {f.airline}
+                          {f.operatedBy && <span className="text-slate-500"> (operated by {f.operatedBy})</span>} · {f.from} {f.departAt.slice(11)} → {f.to} {f.arriveAt.slice(11)}
+                          {f.arriveAt.slice(0, 10) !== f.departAt.slice(0, 10) && <span> (+1)</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span className="block text-xs text-slate-500">{l.summary}</span>
+                  )}
+                  {perLegLinks && l.searchUrl && (
+                    <a href={l.searchUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">
+                      {l.flights?.length ? `Find ${l.flights.map((f) => f.flightNumber).join(" + ")}` : "Find this flight"}
+                    </a>
+                  )}
                 </li>
               ))}
             </ol>
@@ -106,7 +136,12 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
               Checked bags included: {recommended.flight.bagsIncluded} · extra bag ≈ {fmt(recommended.flight.bagFeeEach, c)} per flight ·{" "}
               {recommended.flight.refundable ? "refundable" : "non-refundable, change fees apply"}
             </p>
-            <a href={recommended.flight.bookingUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-brand underline">Open flight search</a>
+            {named && (
+              <p className="mt-1 text-xs text-slate-500">
+                The search opens pre-filled with your route and dates. Pick the flight numbers above, then book with the airline or the agent Google lists.
+              </p>
+            )}
+            {!perLegLinks && <a href={recommended.flight.bookingUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-brand underline">{named ? "Find these flights" : "Open flight search"}</a>}
           </div>
           <div className="card">
             <h3 className="font-semibold">Stays &amp; getting around</h3>

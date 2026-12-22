@@ -7,7 +7,7 @@
 import { convert } from "../currency";
 import { SEASON_FACTOR, distanceKm, findPlace, seasonOf, sightTags, type Place } from "../places";
 import type { ActivityOption, Cabin, FlightLeg, FlightOption, HopOption, HotelOption, LegTimes, TransferOption } from "../types";
-import { activitySearchLink, flightSearchLink, hotelSearchLink, railSearchLink, transitLink } from "./links";
+import { activitySearchLink, flightSearchLink, legSearchLink, hotelSearchLink, railSearchLink, transitLink } from "./links";
 import type { ActivityProvider, FlightProvider, HopProvider, HotelProvider, SearchContext, TransferProvider } from "./types";
 
 const CABIN_MULT: Record<Cabin, number> = { economy: 1, premium_economy: 1.7, business: 3.4, first: 6 };
@@ -55,10 +55,10 @@ const fmtConn = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(
 interface Variant { key: string; stops: number; mult: number; carrier: string; depart: number; conns: number[] }
 
 const LONG_HAUL: Variant[] = [
-  { key: "ns", stops: 0, mult: 1.25, carrier: "Direct carrier", depart: 10 * 60 + 5, conns: [] },
-  { key: "1s", stops: 1, mult: 1.0, carrier: "Hub carrier", depart: 7 * 60 + 40, conns: [160] },
-  { key: "1t", stops: 1, mult: 0.93, carrier: "Hub carrier (short connection)", depart: 6 * 60 + 10, conns: [65] },
-  { key: "2s", stops: 2, mult: 0.88, carrier: "Budget connection", depart: 6 * 60 + 15, conns: [105, 125] },
+  { key: "ns", stops: 0, mult: 1.25, carrier: "Nonstop airline (estimate)", depart: 10 * 60 + 5, conns: [] },
+  { key: "1s", stops: 1, mult: 1.0, carrier: "Airline via a hub (estimate)", depart: 7 * 60 + 40, conns: [160] },
+  { key: "1t", stops: 1, mult: 0.93, carrier: "Airline via a hub, short connection (estimate)", depart: 6 * 60 + 10, conns: [65] },
+  { key: "2s", stops: 2, mult: 0.88, carrier: "Budget airlines, 2 connections (estimate)", depart: 6 * 60 + 15, conns: [105, 125] },
 ];
 
 export const mockFlights: FlightProvider = {
@@ -87,7 +87,8 @@ export const mockFlights: FlightProvider = {
         price += oneWayEconomyEur(a, b) * CABIN_MULT[s.cabin] * mult * season * pax;
         const depart = i === 0 ? v.depart : s.longHaul ? (v.depart + 13 * 60) % 1440 : 9 * 60 + 30;
         const stopTxt = stops === 0 ? "nonstop" : `${stops} stop${stops > 1 ? "s" : ""}, ${conns.map(fmtConn).join(" + ")} connection${conns.length > 1 ? "s" : ""}`;
-        return { from: s.from, to: s.to, cabin: s.cabin, summary: `${a.city} → ${b.city}, ${stopTxt}`, times: legTimes(a, b, s.date, depart, stops, conns) };
+        return { from: s.from, to: s.to, cabin: s.cabin, summary: `${a.city} → ${b.city}, ${stopTxt}`, times: legTimes(a, b, s.date, depart, stops, conns),
+          searchUrl: legSearchLink(s.from, s.to, s.date, s.cabin, ctx.check.adults) };
       });
       if (!ok) continue;
       const premium = slices[0].cabin !== "economy" || slices[slices.length - 1].cabin !== "economy";
