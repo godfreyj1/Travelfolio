@@ -17,6 +17,11 @@ export function allow(key: string, max: number, windowMs: number): boolean {
 
 export const clearLimit = (key: string) => void hits.delete(key);
 
-/** The address our own proxy (nginx) saw: the last entry it appended. */
-export const forwardedIp = (h: Pick<Headers, "get">) => h.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
+/**
+ * The visitor's address, from the one header a visitor can't fake on this host.
+ * On Render (which sets RENDER) that is Cloudflare's cf-connecting-ip; the end of x-forwarded-for is Render's own proxy.
+ * Behind our own nginx it is the last x-forwarded-for entry, the one nginx appended.
+ */
+export const forwardedIp = (h: Pick<Headers, "get">) =>
+  (process.env.RENDER ? h.get("cf-connecting-ip") : h.get("x-forwarded-for")?.split(",").pop())?.trim() || "local";
 export const clientIp = (req: Request) => forwardedIp(req.headers);

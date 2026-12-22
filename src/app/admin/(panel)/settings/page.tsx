@@ -1,6 +1,7 @@
 import { saveFees, saveSeller, saveVat } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { requirePage } from "@/lib/admin";
+import { publicUrl } from "@/lib/http";
 import { demoAllowed, modeOf, paystackOn } from "@/lib/payments";
 import { apiKeyReady } from "@/lib/invoicing";
 import { getSettings, MARKET_LABEL } from "@/lib/settings";
@@ -10,7 +11,7 @@ const FEES = [["short", "Blueprint, up to 7 days"], ["long", "Blueprint, 8 days 
 export default async function SettingsPage() {
   await requirePage("manage");
   const s = await getSettings();
-  const base = process.env.PUBLIC_BASE_URL?.replace(/\/$/, "") ?? "https://your-domain";
+  const base = publicUrl() || "https://your-domain";
   const set = (k: string) => Boolean(process.env[k]);
   const keyState = (on: boolean, p: "paystack" | "stripe") => (on ? (modeOf(p) === "live" ? "Connected, live: real money" : "Connected, test mode: no real money") : "Not connected");
   const status: Array<[string, string]> = [
@@ -21,7 +22,7 @@ export default async function SettingsPage() {
     ["Transfers (Google Maps)", set("GOOGLE_MAPS_API_KEY") ? "Connected" : "Not connected, using estimates"],
     ["AI itinerary (Claude)", set("ANTHROPIC_API_KEY") ? "Connected" : "Not connected, using a basic plan"],
     ["Invoicing connection (API)", apiKeyReady() ? "On" : "Off: INVOICING_API_KEY isn't set. Excel downloads still work"],
-    ["Public address", set("PUBLIC_BASE_URL") ? base : "PUBLIC_BASE_URL isn't set"],
+    ["Public address", publicUrl() ? base : "PUBLIC_BASE_URL isn't set"],
   ];
   return (
     <div className="space-y-6">
