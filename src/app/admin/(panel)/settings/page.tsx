@@ -1,9 +1,10 @@
-import { saveFees, saveSeller, saveVat } from "@/app/admin/actions";
+import { saveFees, savePrimavera, saveSeller, saveVat } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { requirePage } from "@/lib/admin";
 import { publicUrl } from "@/lib/http";
 import { demoAllowed, modeOf, paystackOn } from "@/lib/payments";
 import { apiKeyReady } from "@/lib/invoicing";
+import { connectionProblem } from "@/lib/primavera-client";
 import { getSettings, MARKET_LABEL } from "@/lib/settings";
 
 const FEES = [["short", "Blueprint, up to 7 days"], ["long", "Blueprint, 8 days or more"], ["assisted", "Assisted Booking"]] as const;
@@ -22,6 +23,7 @@ export default async function SettingsPage() {
     ["Transfers (Google Maps)", set("GOOGLE_MAPS_API_KEY") ? "Connected" : "Not connected, using estimates"],
     ["AI itinerary (Claude)", set("ANTHROPIC_API_KEY") ? "Connected" : "Not connected, using a basic plan"],
     ["Invoicing connection (API)", apiKeyReady() ? "On" : "Off: INVOICING_API_KEY isn't set. Excel downloads still work"],
+    ["Cegid Primavera", connectionProblem(true) ?? (s.primavera.on ? "On" : "Ready, but sending is off")],
     ["Public address", publicUrl() ? base : "PUBLIC_BASE_URL isn't set"],
   ];
   return (
@@ -62,16 +64,36 @@ export default async function SettingsPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div><label className="label" htmlFor="number">Portuguese VAT number (NIF)</label><input id="number" name="number" defaultValue={s.vat.number} className="input" /><p className="mt-1 text-xs text-slate-500">Leave empty while the company doesn&apos;t charge VAT. Every sale is then recorded without VAT.</p></div>
             <div><label className="label" htmlFor="rate">Portuguese VAT rate (%)</label><input id="rate" name="rate" inputMode="decimal" defaultValue={s.vat.rate} className="input" required /></div>
-            {([["automated", "Delivered fully automatically, with no person involved", s.vat.automated, "Then EU rules treat it as an electronic service, and private customers in other EU countries may owe their own country's VAT."], ["outside", "No Portuguese VAT for customers proven to be outside the EU", s.vat.outsideEu, "Untick a product if your accountant says Portuguese VAT applies to it anyway."]] as const).map(([k, title, on, help]) => (
+            {([["automated", "Treated as an electronic service", s.vat.automated, "Private customers in other EU countries may owe their own country's VAT."], ["outside", "No Portuguese VAT for customers proven to be outside the EU", s.vat.outsideEu, "Untick a product if your accountant says Portuguese VAT applies to it anyway."]] as const).map(([k, title, on, help]) => (
               <fieldset key={k} className="space-y-2 text-sm"><legend className="label">{title}</legend>
                 {(["blueprint", "assisted"] as const).map((t) => <label key={t} className="flex items-center gap-2"><input type="checkbox" name={`${k}.${t}`} defaultChecked={on[t]} /> {t === "blueprint" ? "Trip Blueprint" : "Assisted Booking"}</label>)}
                 <p className="text-xs text-slate-500">{help}</p>
               </fieldset>
             ))}
             <div><label className="label" htmlFor="countries">Countries whose own VAT you charge</label><textarea id="countries" name="countries" rows={4} className="input font-mono" placeholder={"ZA 15 your-VAT-number\nES 21"} defaultValue={s.vat.countries.map((c) => [c.country, c.rate, c.number].filter((x) => x !== undefined).join(" ")).join("\n")} />
-              <p className="mt-1 text-xs text-slate-500">One per line: country code, rate, and your VAT number there if you have one. Leave empty until you&apos;re registered in South Africa or use the EU&apos;s One Stop Shop. EU countries here only apply to fully automated products.</p></div>
+              <p className="mt-1 text-xs text-slate-500">One per line: country code, rate, and your VAT number there if you have one. Leave empty until you&apos;re registered in South Africa or use the EU&apos;s One Stop Shop. EU countries here only apply to electronic services.</p></div>
             <div><label className="label" htmlFor="keepYears">Years to keep proof of the customer&apos;s country</label><input id="keepYears" name="keepYears" inputMode="numeric" defaultValue={s.vat.keepYears} className="input" required /><p className="mt-1 text-xs text-slate-500">Full calendar years after the sale. Then it&apos;s deleted automatically.</p></div>
           </div>
+        </ActionForm>
+      </section>
+
+      <section className="card">
+        <h2 className="mb-1 font-semibold">Cegid Primavera</h2>
+        <p className="mb-4 max-w-3xl text-sm text-slate-600">Creates an invoice in Primavera for each sale and a credit note for each refund, once the day has ended. Use the codes from your own Primavera; whoever set it up can give you them. Send test payments first, from Invoices. Setup is in docs/PRIMAVERA.md.</p>
+        <ActionForm action={savePrimavera} submit="Save Primavera">
+          <div className="grid gap-4 md:grid-cols-3">
+            {([["saleType", "Document type for sales", "FR is an invoice that is also the receipt"], ["refundType", "Document type for refunds", "NC is a credit note"], ["series", "Series", ""], ["customer", "General customer", "The buyer's name goes on each invoice"], ["payment", "Payment method", "Can stay empty"], ["blueprint", "Trip Blueprint article", ""], ["assisted", "Assisted Booking article", ""]] as const).map(([k, name, help]) => (
+              <div key={k}><label className="label" htmlFor={`p.${k}`}>{name}</label><input id={`p.${k}`} name={k} defaultValue={s.primavera[k]} className="input" />{help && <p className="mt-1 text-xs text-slate-500">{help}</p>}</div>
+            ))}
+            {([["portugal", "VAT code: Portuguese VAT"], ["outside_eu", "VAT code: customer outside the EU"], ["eu_business", "VAT code: EU business"]] as const).map(([k, name]) => (
+              <div key={k}><label className="label" htmlFor={`p.vat.${k}`}>{name}</label><input id={`p.vat.${k}`} name={`vat.${k}`} defaultValue={s.primavera.vatCodes[k]} className="input" /></div>
+            ))}
+            <div><label className="label" htmlFor="p.rand">Rand sales</label>
+              <select id="p.rand" name="rand" defaultValue={s.primavera.rand} className="input"><option value="wait">Don&apos;t send yet</option><option value="rand_per_euro">Send, rate as rand for 1 euro</option><option value="euro_per_rand">Send, rate as euro for 1 rand</option></select>
+              <p className="mt-1 text-xs text-slate-500">Check in Primavera&apos;s currency table which way round it writes rates.</p></div>
+            <div><label className="label" htmlFor="p.from">First day to send</label><input id="p.from" name="from" type="date" defaultValue={s.primavera.from} className="input" /><p className="mt-1 text-xs text-slate-500">Invoice earlier sales by hand.</p></div>
+          </div>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="on" defaultChecked={s.primavera.on} /> Send finished days automatically</label>
         </ActionForm>
       </section>
 

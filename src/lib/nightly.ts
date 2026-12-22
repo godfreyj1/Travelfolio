@@ -1,5 +1,6 @@
 /** Jobs the site runs by itself, so no scheduler is needed on the host. Safe to repeat. */
 import { tidyCalls } from "./calls";
+import { sendAutomatically } from "./primavera";
 import { getSettings } from "./settings";
 import { mutateOrders } from "./store";
 import { tidyPlaces } from "./vat";
@@ -12,11 +13,13 @@ export async function tidyOldData(now = new Date()): Promise<void> {
 
 const g = globalThis as typeof globalThis & { __tfNightly?: boolean };
 
-/** Runs shortly after the site starts, then once a day. */
+/** Runs shortly after the site starts, then every three hours, so a finished day is invoiced early the next morning. */
 export function startNightly(): void {
   if (g.__tfNightly) return;
   g.__tfNightly = true;
-  const run = () => void tidyOldData().catch((e) => console.error("[nightly]", e));
+  const run = () => {
+    for (const job of [() => tidyOldData(), sendAutomatically]) void job().catch((e) => console.error("[nightly]", e));
+  };
   setTimeout(run, 60_000).unref();
-  setInterval(run, 24 * 3_600_000).unref();
+  setInterval(run, 3 * 3_600_000).unref();
 }

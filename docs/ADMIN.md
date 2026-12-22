@@ -35,7 +35,7 @@ Open the order → Billing → **Refund this payment**. Full and partial refunds
 ## Invoices
 Travelfolio only gives proof of payment. Every sale is invoiced by your certified invoicing system, from the daily sales it gets from Travelfolio.
 
-- **Daily sales**: each day's sales and refunds, and whether they've been handed over. Download the Excel file here, or set up the automatic hand-over in [INVOICING-API.md](INVOICING-API.md). The overview warns you about finished days that haven't been handed over.
+- **Daily sales**: each day's sales and refunds, and whether they've been handed over. Download the Excel file here, or connect Cegid Primavera ([PRIMAVERA.md](PRIMAVERA.md)). The overview warns you about finished days that haven't been handed over.
 - **No number yet**: sales without an invoice number and refunds without a credit note number. A connected system fills these in; otherwise type them.
 - **Customer requests**: customers who want their invoice sent to them. They ask through **Request an invoice** in the page footer, with their booking reference (`TRV-...`) and email. Send it from the invoicing system, then click "I've sent it".
 

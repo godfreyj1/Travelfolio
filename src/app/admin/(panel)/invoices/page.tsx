@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { saveInvoiceNumber, settleInvoiceRequest } from "@/app/admin/actions";
+import { saveInvoiceNumber, sendAgain, sendToPrimavera, settleInvoiceRequest } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { ModeBadge } from "@/components/admin/Badges";
 import Tabs from "@/components/admin/Tabs";
@@ -8,10 +8,11 @@ import { bookingRefOf, paymentsOf } from "@/lib/billing";
 import { fmtExact } from "@/lib/currency";
 import { dateTime, invoicingDay } from "@/lib/dates";
 import { apiKeyReady, invoicingToday, readExports, saleDay, salesDays, type DailySales } from "@/lib/invoicing";
+import { readSent, waitingNow } from "@/lib/primavera";
 import { listOrders } from "@/lib/store";
 import type { BillingDetails, Order, PaymentMode } from "@/lib/types";
 
-type View = "days" | "requests" | "numbers";
+type View = "days" | "requests" | "numbers" | "primavera";
 const MAX = 200;
 
 const sums = (lines: Array<DailySales["sales"][number] | DailySales["refunds"][number]>) =>
@@ -28,9 +29,9 @@ const Billing = ({ b }: { b?: BillingDetails }) => <>{[b?.name, b?.taxNumber && 
 export default async function Invoices(props: PageProps<"/admin/invoices">) {
   await requirePage("billing");
   const sp = await props.searchParams;
-  const view: View = sp.view === "requests" || sp.view === "numbers" ? sp.view : "days";
+  const view: View = sp.view === "requests" || sp.view === "numbers" || sp.view === "primavera" ? sp.view : "days";
   const live = sp.money !== "test";
-  const [orders, done] = await Promise.all([listOrders(), readExports()]);
+  const [orders, done, sent, queue] = await Promise.all([listOrders(), readExports(), readSent(), waitingNow(live)]);
   const mine = (mode: PaymentMode) => (mode === "live") === live;
   const requests = orders.filter((o) => o.invoiceRequest?.status === "open" && paymentsOf(o).some((p) => mine(p.mode)));
   const days = salesDays(orders, live);
@@ -48,6 +49,7 @@ export default async function Invoices(props: PageProps<"/admin/invoices">) {
           { href: href("days", live), name: "Daily sales", on: view === "days" },
           { href: href("requests", live), name: `Customer requests (${requests.length})`, on: view === "requests" },
           { href: href("numbers", live), name: `No number yet (${lines.length})`, on: view === "numbers" },
+          { href: href("primavera", live), name: `Primavera (${queue.length})`, on: view === "primavera" },
         ]} />
         <Tabs label="Payments shown" items={[{ href: href(view, true), name: "Real payments", on: live }, { href: href(view, false), name: "Test and demo payments", on: !live }]} />
       </div>
@@ -71,6 +73,32 @@ export default async function Invoices(props: PageProps<"/admin/invoices">) {
             </tbody>
           </table>
         </div>
+      </>}
+
+      {view === "primavera" && <>
+        <p className="max-w-3xl text-sm text-slate-600">{live ? "Finished days waiting for an invoice or credit note in Primavera, from the first day chosen in Settings. Don't also import their Excel files, or they are invoiced twice." : "Test and demo payments from finished days. They only go to the test company in Primavera, one at a time."}</p>
+        <ActionForm action={sendToPrimavera} hidden={{ live: live ? "1" : "0" }} submit={live ? "Send now" : "Send one test payment"} variant="btn-ghost" />
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Kind</th><th>ID</th><th>Day</th><th className="num">Amount</th><th>State</th></tr></thead>
+            <tbody>
+              {queue.length === 0 && <tr><td colSpan={5} className="text-center text-slate-500">Nothing is waiting.</td></tr>}
+              {queue.slice(0, MAX).map(({ kind, day, line }) => {
+                const s = sent[line.id];
+                const unclear = s?.state === "check" || s?.state === "sending";
+                return (
+                  <tr key={line.id}><td>{kind === "sale" ? "Sale" : "Refund"}</td><td className="font-mono text-xs">{line.id}</td><td className="whitespace-nowrap">{day}</td><td className="num">{fmtExact(line.total, line.currency)}</td>
+                    <td className="min-w-64 space-y-2">{!s ? "Waiting" : unclear ? <>
+                      <p className="font-semibold text-rose-700">Look for {line.id} in Primavera. {s.note}</p>
+                      <div>It&apos;s there: <NumberForm id={line.id} /></div>
+                      <ActionForm action={sendAgain} hidden={{ id: line.id }} submit="It isn't there, send it again" variant="link" className="" />
+                    </> : <p>Not sent. {s.note}</p>}</td></tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {Object.entries(sent).some(([, s]) => s.state === "sent" && s.note) && <ul className="space-y-1 text-sm text-rose-700">{Object.entries(sent).filter(([, s]) => s.state === "sent" && s.note).map(([id, s]) => <li key={id}>{id}: {s.note}</li>)}</ul>}
       </>}
 
       {view === "requests" && (
