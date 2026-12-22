@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { attribution } from "@/lib/attribution";
 import { HOLIDAY_TYPES, REASONS } from "@/lib/labels";
 import { COUNTRY_TRIPS, PLACES, countryInfo, findPlace, suggestStops } from "@/lib/places";
 import { CAR_CLASS_LABEL } from "@/lib/providers/cars";
@@ -108,7 +109,7 @@ export default function BudgetCheckForm() {
     e.preventDefault();
     setBusy(true); setErr(null); setRes(null);
     try {
-      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) });
+      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload(), attribution: attribution() }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       setRes(j);
@@ -121,14 +122,14 @@ export default function BudgetCheckForm() {
 
   async function startBlueprint() {
     setBusy(true);
-    const r = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ check: payload() }) });
+    const r = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ check: payload(), attribution: attribution() }) });
     const j = await r.json();
     if (r.ok) router.push(`/order/${j.id}`);
     else { setErr(j.error); setBusy(false); }
   }
 
   const total = res ? Object.values(res.split).reduce((a, b) => a + b, 0) : 0;
-  const fee = f.currency === "EUR" ? (days <= 7 ? 29 : 49) : (days <= 7 ? 490 : 850);
+  const fee = res?.blueprintFee ?? (f.currency === "EUR" ? (days <= 7 ? 29 : 49) : (days <= 7 ? 490 : 850));
   const splitRows = res ? ([
     ["Flights", res.split.flights], ["Lodging", res.split.lodging], ["Between cities", res.split.intercity], ["Car hire", res.split.car],
     ["Local transport", res.split.transport], ["Sightseeing", res.split.sightseeing], ["Extras", res.split.extras], ["FX & fee buffer", res.split.buffer],

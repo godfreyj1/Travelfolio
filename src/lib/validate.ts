@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isCountry } from "./countries";
 import { normalizeCheck } from "./trip";
 import type { BudgetCheckInput } from "./types";
 
@@ -43,6 +44,9 @@ export const BudgetCheckSchema = z.object({
   reason: z.enum(["holiday", "honeymoon", "anniversary", "birthday", "family", "friends", "solo", "business_leisure", "event", "other"]).default("holiday"),
 });
 
+const blank = (max: number) => z.string().trim().max(max).transform((s) => s || undefined).optional();
+export const BillingSchema = z.object({ name: blank(120), taxNumber: blank(30), address: blank(300), country: blank(60) });
+
 export const DetailsSchema = z.object({
   email: z.string().email(),
   name: z.string().trim().min(1).max(120),
@@ -56,7 +60,12 @@ export const DetailsSchema = z.object({
   ground: z.array(z.enum(["public", "private_transfer", "rental_car", "step_free", "self"])).default(["public"]),
   priority: z.enum(["cabin", "hotel", "sightseeing"]),
   notes: z.string().max(2000).optional(),
-});
+  billing: BillingSchema.optional(),
+  country: z.string("Choose the country you live in").refine(isCountry, "Choose the country you live in"),
+  business: z.boolean().optional(),
+  phone: z.string().trim().regex(/^\+[1-9][\d ()-]{6,20}$/, "Enter your phone number with the country code, such as +351 or +27").optional(),
+  callTime: z.enum(["any", "morning", "afternoon", "evening", "weekend"]).optional(),
+}).refine((d) => !d.business || d.billing?.taxNumber, "Enter your company's VAT or tax number, or untick the business box");
 
 /** Validates and normalises a trip search. Returns an error message when invalid. */
 export function parseCheck(body: unknown): { check: BudgetCheckInput } | { error: string } {

@@ -6,7 +6,7 @@ import type { ActivityProvider, FlightProvider, HopProvider, HotelProvider, Tran
 /**
  * Picks a live provider when its key is configured, otherwise the estimate.
  * A live failure falls back to the estimate so a paid order is never lost;
- * the option's `source` tells the QA reviewer which one was used.
+ * the option's `source` tells the automatic checks (src/lib/verify.ts) which one was used.
  */
 function withFallback<T extends { name: string }, A extends unknown[], R>(
   live: T & { search: (...a: A) => Promise<R[]> },

@@ -27,11 +27,30 @@ export function fmt(amount: number, currency: Currency): string {
   }).format(amount);
 }
 
-/** Planning fee per business case section 4. */
-export function planningFee(tier: "blueprint" | "assisted", days: number, currency: Currency): number {
-  if (tier === "assisted") return currency === "EUR" ? 79 : 1350;
-  if (days <= 7) return currency === "EUR" ? 29 : 490;
-  return currency === "EUR" ? 49 : 850;
+/** Shows cents only when there are any, e.g. partial refunds and VAT. */
+export function fmtExact(amount: number, currency: Currency): string {
+  const digits = Number.isInteger(amount) ? 0 : 2;
+  return new Intl.NumberFormat(currency === "EUR" ? "en-IE" : "en-ZA", {
+    style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits,
+  }).format(amount);
+}
+
+export interface FeeTable {
+  short: number; // Blueprint, up to 7 days
+  long: number; // Blueprint, 8+ days
+  assisted: number;
+}
+
+/** Planning fees per business case section 4. The admin settings page can change them. */
+export const DEFAULT_FEES: Record<Currency, FeeTable> = {
+  EUR: { short: 29, long: 49, assisted: 79 },
+  ZAR: { short: 490, long: 850, assisted: 1350 },
+};
+
+export function planningFee(tier: "blueprint" | "assisted", days: number, currency: Currency, fees = DEFAULT_FEES): number {
+  const t = fees[currency];
+  if (tier === "assisted") return t.assisted;
+  return days <= 7 ? t.short : t.long;
 }
 
 /** FX and fee buffer reserved inside the cap (business case: 5–8%). */

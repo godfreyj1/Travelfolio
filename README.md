@@ -1,6 +1,6 @@
 # Travelfolio
 
-Budget-first trip planning: the traveller sets destination, cabin class, days and a hard budget; Travelfolio assembles flights, lodging, ground transport and sightseeing under that cap, a researcher verifies it, and the traveller books each part directly.
+Budget-first trip planning: the traveller sets destination, cabin class, days and a hard budget; Travelfolio assembles flights, lodging, ground transport and sightseeing under that cap, checks it automatically, and the traveller books each part directly.
 
 Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 
@@ -13,8 +13,12 @@ Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 | `/order/[id]/demo-checkout` | Pretend payment page for walking through the journey without a live processor |
 | `/order/[id]/return` | Confirms payment server-side, then drafts the Blueprint in the background |
 | `/blueprint/[id]` | Shareable full Blueprint page (after payment) |
-| `/admin` | Researcher QA queue (password: `ADMIN_PASSWORD`), flags orders older than 20 h |
-| `/admin/orders/[id]` | Edit every line, entry notes, re-run the engine, mark prices verified, publish |
+| `/order/[id]/receipt` | Printable proof of payment for the planning fee, including refunds. Not an invoice |
+| `/invoice` | Customers ask to be sent their invoice, with their booking reference and email |
+| `/api/v1/sales/daily`, `/api/v1/sales/numbers` | Daily sales for the invoicing system, and its invoice numbers back |
+| `/admin` | Overview: review queue, late orders, payments that need attention. The full admin area (orders, billing, analytics, customers, staff, settings, activity) is described in [docs/ADMIN.md](docs/ADMIN.md) |
+| `/admin/orders/[id]` | Edit every line, entry notes, re-run the engine, mark prices verified, publish, assign, refund |
+| `/api/webhooks/stripe` | Signed payment notifications, so a payment counts even if the customer never returns to the site |
 | `/sample` | Sample Blueprint (Lisbon to Japan, Tokyo then Kyoto, open-jaw, Premium Economy, €4,200) |
 | `/terms` | Draft terms and privacy notice (needs a lawyer before launch) |
 
@@ -26,7 +30,8 @@ Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
   - **Option A**: upgrade a flight leg and pay for it with the stay; if no upgrade fits, same cabin with a cheaper stay.
   - **Option B**: a better stay, allowing one cheaper flight leg (split cabin).
 - `src/lib/insights.ts` adds traveller value-adds: peak/low season (estimates are adjusted by season), cheaper departure days within the traveller's flexibility, money and plug notes per country, hidden-cost checklist, separate-ticket and EU261 disruption guidance. Season and date tips are free; the rest is in the paid Blueprint.
-- `src/lib/ai.ts` asks Claude (`claude-opus-5-5`) for the day-by-day plan and first-draft entry notes, which the researcher checks.
+- `src/lib/ai.ts` asks Claude (`claude-opus-5-5`) for the day-by-day plan and first-draft entry notes (shown as guidance to confirm with official sources).
+- `src/lib/verify.ts` checks every Blueprint automatically: totals add up, under the cap, connections of at least 90 minutes, every night covered, direct-only respected, car dates inside the trip. It also records, per part, whether the price came from a live API or is an estimate. Passing Blueprints publish straight away; a failure shows on the admin overview for a person to change the trip or refund. An estimate is never shown as verified.
 - We **never take payment for travel**. Only the planning fee is charged. Duffel is used for prices, not for booking.
 
 ## Providers and keys
@@ -40,7 +45,7 @@ Every provider has a built-in estimate so the whole flow runs with no keys. A li
 | Hotels | Estimates + Booking.com search links with affiliate ID | No live price API yet |
 | Activities | Estimates + GetYourGuide search links with partner ID | Live API needs partner approval |
 | AI itinerary | Anthropic Claude | Written, not yet tested with a real key |
-| Payments | Stripe Checkout (EUR), Paystack (ZAR) | Written, **not yet tested with real keys** |
+| Payments | Stripe Checkout (EUR and ZAR). Paystack code is kept but off unless `PAYSTACK_ENABLED=1` | Written, **not yet tested with real keys** |
 
 Estimates come from `src/lib/places.ts` (20 cities, rough placeholder prices). Replace with a real corridor dataset before marketing.
 
@@ -54,18 +59,25 @@ npm run dev                  # http://localhost:3000
 
 In development, if the real payment can't start, the form offers **"Continue with a demo payment"**, which opens a pretend checkout page. On a production build, set `ALLOW_MOCK_PAYMENTS=1` only for a demo site.
 
+## Tests
+
+```bash
+npm test        # payments, refunds, invoice requests, staff sign-in, reports
+```
+
 ## Deploy
 
-On Xneelo: see [docs/DEPLOY-XNEELO.md](docs/DEPLOY-XNEELO.md). To test Paystack locally: [docs/TEST-PAYSTACK-LOCALLY.md](docs/TEST-PAYSTACK-LOCALLY.md).
+On Xneelo: see [docs/DEPLOY-XNEELO.md](docs/DEPLOY-XNEELO.md). To test payments locally: [docs/TEST-STRIPE-LOCALLY.md](docs/TEST-STRIPE-LOCALLY.md).
 
 
-Orders are stored in a JSON file (`DATA_DIR`), so deploy to a host with a persistent disk (a small VPS, Render or Railway with a volume). On serverless hosts such as Vercel the file is not kept: move `src/lib/store.ts` to Postgres first.
+Orders, settings, staff and visitor counts are stored in JSON files (`DATA_DIR`), for one server process only, so deploy to a host with a persistent disk (a small VPS, Render or Railway with a volume). On serverless hosts such as Vercel the file is not kept: move `src/lib/jsonfile.ts` and `src/lib/audit.ts` to Postgres first.
 
 ## Known gaps before launch
 
 - Live API adapters need testing with real keys. Trains between cities are estimates with a comparison link; a rail API (e.g. Trainline or Rail Europe partner APIs) is not connected.
 - Car hire is an estimate (`src/lib/providers/cars.ts`) with a search link; connect a car-hire broker partner API and set `CAR_AFFILIATE_URL` before launch.
 - Season, weekday and country data in `src/lib/places.ts` are rough placeholders; replace with fare history and a maintained country dataset.
-- No email provider yet: "Email me a copy" is recorded and flagged in the researcher queue, and the researcher sends the link.
-- Payment webhooks not added (payment is confirmed on the return page only).
+- No email provider yet: "Email me a copy" is recorded and flagged on the admin overview, and staff send the link.
+- Payment webhooks and refunds are tested against simulated processor answers, **not yet with real Stripe test keys**.
+- Every sale is invoiced by a separate certified invoicing system, not chosen yet. Daily sales are ready as Excel and over an API ([docs/INVOICING-API.md](docs/INVOICING-API.md)); the connector to the chosen system still has to be written.
 - Terms and privacy text is a placeholder for legal review.

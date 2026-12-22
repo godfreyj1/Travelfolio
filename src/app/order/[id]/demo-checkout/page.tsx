@@ -26,7 +26,7 @@ export default async function DemoCheckout(props: PageProps<"/order/[id]/demo-ch
         <a href={`/order/${order.id}/return?mock=1`} className="btn w-full">Pay {fmt(order.fee.amount, order.fee.currency)}</a>
         <Link href={`/order/${order.id}`} className="mt-3 block text-center text-sm text-slate-600 underline">Cancel and go back</Link>
       </div>
-      <p className="mt-4 text-center text-xs text-slate-500">On the live site this step is Paystack (ZAR) or Stripe (EUR).</p>
+      <p className="mt-4 text-center text-xs text-slate-500">On the live site this step is Stripe.</p>
     </div>
   );
 }

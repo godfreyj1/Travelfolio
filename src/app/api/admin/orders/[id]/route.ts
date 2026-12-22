@@ -1,31 +1,43 @@
-import { isAdmin } from "@/lib/admin";
+import { currentStaff } from "@/lib/admin";
+import { audit } from "@/lib/audit";
 import { draftOrder } from "@/lib/pipeline";
+import { can } from "@/lib/staff";
 import { getOrder, updateOrder } from "@/lib/store";
 
-/** Reviewer actions: save edits, re-run the draft, publish, refund mark. */
+const PAID = ["paid", "drafted", "in_review", "published"];
+
+/** Staff fix-ups after an automatic check fails: save edits, re-run the engine, publish. Refunds are in the billing actions. */
 export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[id]">) {
-  if (!(await isAdmin())) return Response.json({ error: "Unauthorised" }, { status: 401 });
+  const who = await currentStaff();
+  if (!who) return Response.json({ error: "You've been signed out. Sign in again." }, { status: 401 });
+  if (!can(who, "review")) return Response.json({ error: "Your account can view orders but not edit them." }, { status: 403 });
   const { id } = await ctx.params;
   const order = await getOrder(id);
   if (!order) return Response.json({ error: "Not found" }, { status: 404 });
+  if (!PAID.includes(order.status)) return Response.json({ error: "Only paid orders can be edited." }, { status: 409 });
   const body = await req.json().catch(() => ({}));
 
   switch (body.action) {
-    case "save":
-      return Response.json(await updateOrder(id, {
+    case "save": {
+      const saved = await updateOrder(id, {
         reviewerNotes: typeof body.reviewerNotes === "string" ? body.reviewerNotes : order.reviewerNotes,
         entry: body.entry ?? order.entry,
         options: body.options ?? order.options,
-      }));
-    case "redraft":
-      return Response.json(await draftOrder(id));
-    case "verify-prices":
-      return Response.json(await updateOrder(id, { pricesVerifiedAt: new Date().toISOString() }));
-    case "publish":
-      if (!order.pricesVerifiedAt) return Response.json({ error: "Mark prices as verified first" }, { status: 400 });
-      return Response.json(await updateOrder(id, { status: "published", publishedAt: new Date().toISOString() }));
-    case "refunded":
-      return Response.json(await updateOrder(id, { status: "refunded" }));
+      });
+      await audit(who, "Saved Blueprint edits", id);
+      return Response.json(saved);
+    }
+    case "redraft": {
+      const drafted = await draftOrder(id);
+      await audit(who, "Re-ran the engine", id);
+      return Response.json(drafted);
+    }
+    case "publish": {
+      if (!order.options?.length) return Response.json({ error: "There's no plan to publish. Re-run the engine or refund." }, { status: 400 });
+      const published = await updateOrder(id, (o) => (o.status === "refunded" ? {} : { status: "published", publishedAt: o.publishedAt ?? new Date().toISOString() }));
+      await audit(who, "Published the Blueprint", id);
+      return Response.json(published);
+    }
     default:
       return Response.json({ error: "Unknown action" }, { status: 400 });
   }

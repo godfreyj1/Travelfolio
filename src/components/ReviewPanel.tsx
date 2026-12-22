@@ -30,10 +30,11 @@ export default function ReviewPanel({ order }: { order: Order }) {
     });
     const j = await r.json();
     setBusy(null);
-    if (!r.ok) { setMsg(j.error); return; }
+    if (!r.ok) { setMsg(j.error); return false; }
     if (action === "redraft") { setOptions(j.options ?? []); setEntry(j.entry); }
     setMsg(action === "publish" ? "Published. Send the customer their link." : "Saved.");
     router.refresh();
+    return true;
   }
 
   return (
@@ -69,15 +70,14 @@ export default function ReviewPanel({ order }: { order: Order }) {
       </div>
 
       <div className="card">
-        <label className="label" htmlFor="rn">Internal reviewer notes</label>
+        <label className="label" htmlFor="rn">Internal notes</label>
         <textarea id="rn" rows={3} className="input" value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
 
       <div className="flex flex-wrap gap-3">
         <button className="btn-ghost" disabled={!!busy} onClick={() => act("redraft")}>{busy === "redraft" ? "Re-running…" : "Re-run engine"}</button>
         <button className="btn-ghost" disabled={!!busy} onClick={() => act("save")}>Save edits</button>
-        <button className="btn-ghost" disabled={!!busy} onClick={() => act("verify-prices")}>Mark prices verified now</button>
-        <button className="btn" disabled={!!busy} onClick={async () => { await act("save"); await act("publish"); }}>Save &amp; publish</button>
+        <button className="btn" disabled={!!busy} onClick={async () => { if (await act("save")) await act("publish"); }}>Save &amp; publish</button>
         <a className="btn-ghost" href={`/blueprint/${order.id}`} target="_blank" rel="noopener noreferrer">Preview</a>
       </div>
       {msg && <p className="text-sm">{msg}</p>}

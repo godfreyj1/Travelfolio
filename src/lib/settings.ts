@@ -1,0 +1,46 @@
+/** Business settings edited on /admin/settings: prices, receipt details and ad spend. */
+import { DEFAULT_FEES, type FeeTable } from "./currency";
+import { mutateJson, readJson } from "./jsonfile";
+import type { Currency, Seller } from "./types";
+import { DEFAULT_VAT, type VatSettings } from "./vat";
+
+export interface AdSpend {
+  id: string;
+  date: string; // YYYY-MM-DD
+  market: Currency; // EUR = Portugal/EU, ZAR = South Africa
+  source: string; // matches the utm_source used on the ad links
+  amount: number;
+  currency: Currency; // the currency the ads were paid in
+}
+
+export interface Settings {
+  fees: Record<Currency, FeeTable>;
+  seller: Omit<Seller, "vatNumber" | "vatRate">;
+  vat: VatSettings;
+  adSpend: AdSpend[];
+}
+
+const FILE = "settings.json";
+
+function withDefaults(s: Partial<Settings>): Settings {
+  return {
+    fees: { EUR: { ...DEFAULT_FEES.EUR, ...s.fees?.EUR }, ZAR: { ...DEFAULT_FEES.ZAR, ...s.fees?.ZAR } },
+    seller: { legalName: "", address: "", regNo: "", email: "", ...s.seller },
+    vat: { ...DEFAULT_VAT, ...s.vat, automated: { ...DEFAULT_VAT.automated, ...s.vat?.automated }, outsideEu: { ...DEFAULT_VAT.outsideEu, ...s.vat?.outsideEu } },
+    adSpend: s.adSpend ?? [],
+  };
+}
+
+export async function getSettings(): Promise<Settings> {
+  return withDefaults(await readJson<Partial<Settings>>(FILE, {}));
+}
+
+export function changeSettings(fn: (s: Settings) => Partial<Settings>): Promise<void> {
+  return mutateJson<Partial<Settings>, void>(FILE, {}, (raw) => {
+    Object.assign(raw, fn(withDefaults(raw)));
+  });
+}
+
+export const sellerNow = (s: Settings): Seller => ({ ...s.seller, vatNumber: s.vat.number, vatRate: s.vat.number ? s.vat.rate : 0 });
+
+export const MARKET_LABEL: Record<Currency, string> = { EUR: "Portugal / EU", ZAR: "South Africa" };

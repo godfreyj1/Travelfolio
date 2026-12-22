@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import type { BlueprintDetails, Currency } from "@/lib/types";
+import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 
 const fmt = (n: number, c: Currency) =>
   new Intl.NumberFormat(c === "EUR" ? "en-IE" : "en-ZA", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
 
-export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number; direct: boolean }) {
+export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct, countries, callTimes }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number; direct: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
   const [d, setD] = useState<BlueprintDetails>({
     email: "", name: "", nationality: "", bags: 1, fareFlex: "nonrefundable", maxStops: direct ? 0 : 2, minLayoverHours: 1.5,
-    neighbourhood: "rail", ground: ["public"], priority: "cabin", notes: "",
+    neighbourhood: "rail", ground: ["public"], priority: "cabin", notes: "", country: "",
   });
   const [tier, setTier] = useState<"blueprint" | "assisted">("blueprint");
   const [agree, setAgree] = useState(false);
@@ -17,6 +17,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
   const [err, setErr] = useState<string | null>(null);
   const [demoOffer, setDemoOffer] = useState(false);
   const set = <K extends keyof BlueprintDetails>(k: K, v: BlueprintDetails[K]) => setD((p) => ({ ...p, [k]: v }));
+  const setBilling = (k: keyof BillingDetails, v: string) => setD((p) => ({ ...p, billing: { ...p.billing, [k]: v } }));
   // "I'll arrange it myself" excludes the other transport choices.
   const toggleGround = (g: BlueprintDetails["ground"][number]) => {
     if (g === "self") return set("ground", d.ground.includes("self") ? ["public"] : ["self"]);
@@ -28,7 +29,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
     setBusy(true); setErr(null); setDemoOffer(false);
     const r = await fetch(`/api/orders/${orderId}/checkout`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tier, demo, details: { ...d, secondNationality: d.secondNationality || undefined } }),
+      body: JSON.stringify({ tier, demo, details: { ...d, phone: tier === "assisted" ? d.phone : undefined, secondNationality: d.secondNationality || undefined } }),
     });
     const j = await r.json();
     if (!r.ok) { setErr(j.error); setDemoOffer(Boolean(j.demoAvailable)); setBusy(false); return; }
@@ -43,9 +44,16 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
   return (
     <form onSubmit={pay} className="card grid gap-4 sm:grid-cols-2">
       <div><label className="label" htmlFor="name">Full name</label><input id="name" className="input" required value={d.name} onChange={(e) => set("name", e.target.value)} /></div>
-      <div><label className="label" htmlFor="email">Email (for your payment receipt)</label><input id="email" type="email" className="input" required value={d.email} onChange={(e) => set("email", e.target.value)} /></div>
+      <div><label className="label" htmlFor="email">Email (for your proof of payment)</label><input id="email" type="email" className="input" required value={d.email} onChange={(e) => set("email", e.target.value)} /></div>
       <div><label className="label" htmlFor="nat">Passport nationality</label><input id="nat" className="input" required placeholder="e.g. South Africa" value={d.nationality} onChange={(e) => set("nationality", e.target.value)} /></div>
       <div><label className="label" htmlFor="nat2">Second passport (optional)</label><input id="nat2" className="input" value={d.secondNationality ?? ""} onChange={(e) => set("secondNationality", e.target.value)} /></div>
+      <div className="sm:col-span-2">
+        <label className="label" htmlFor="country">Country you live in</label>
+        <select id="country" className="input" required value={d.country} onChange={(e) => set("country", e.target.value)}>
+          <option value="">Choose a country</option>{countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+        </select>
+        <p className="mt-1 text-xs text-slate-500">We use this, your billing address, your card&apos;s country and your internet address to work out VAT. The price stays the same. If you&apos;re buying for a business, choose the country it&apos;s based in.</p>
+      </div>
       <div>
         <label className="label" htmlFor="bags">Checked bags per person</label>
         <select id="bags" className="input" value={d.bags} onChange={(e) => set("bags", Number(e.target.value) as 0 | 1 | 2)}>
@@ -94,19 +102,37 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
       </fieldset>
       <div className="sm:col-span-2"><label className="label" htmlFor="notes">Anything else? (optional)</label><textarea id="notes" className="input" rows={3} value={d.notes} onChange={(e) => set("notes", e.target.value)} /></div>
 
+      <details className="rounded-lg border border-slate-200 p-4 text-sm sm:col-span-2">
+        <summary className="cursor-pointer font-semibold text-brand">Add a company name or tax number to the invoice (optional)</summary>
+        <p className="mt-2 text-xs text-slate-600">Add these now if you need them: an invoice often can&apos;t be changed once it&apos;s issued.</p>
+        <label className="mt-3 flex items-center gap-2"><input type="checkbox" checked={d.business ?? false} onChange={(e) => set("business", e.target.checked)} /> I&apos;m buying for a business (its tax or VAT number is needed)</label>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {([["name", "Name or company on the invoice", 120], ["taxNumber", "Tax or VAT number, such as your NIF", 30], ["address", "Address on the invoice", 300]] as const).map(([k, l, max]) => (
+            <div key={k}><label className="label" htmlFor={`billing-${k}`}>{l}</label><input id={`billing-${k}`} className="input" required={k === "taxNumber" && d.business} maxLength={max} value={d.billing?.[k] ?? ""} onChange={(e) => setBilling(k, e.target.value)} /></div>
+          ))}
+        </div>
+      </details>
+
       <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
         <legend className="label">Choose your plan</legend>
         <label className={`card cursor-pointer p-4 ${tier === "blueprint" ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <input type="radio" className="sr-only" checked={tier === "blueprint"} onChange={() => setTier("blueprint")} />
           <span className="font-semibold">Trip Blueprint · {fmt(blueprintFee, currency)}</span>
-          <span className="mt-1 block text-xs text-slate-600">Verified plan with direct booking links within 24 hours.</span>
+          <span className="mt-1 block text-xs text-slate-600">Full plan with direct booking links, ready in about a minute.</span>
         </label>
         <label className={`card cursor-pointer p-4 ${tier === "assisted" ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <input type="radio" className="sr-only" checked={tier === "assisted"} onChange={() => setTier("assisted")} />
           <span className="font-semibold">Assisted Booking · {fmt(assistedFee, currency)}</span>
-          <span className="mt-1 block text-xs text-slate-600">Blueprint plus a guided booking session on your own card.</span>
+          <span className="mt-1 block text-xs text-slate-600">Blueprint plus a phone call to guide you through booking, on your own card.</span>
         </label>
       </fieldset>
+
+      {tier === "assisted" && <>
+        <div><label className="label" htmlFor="phone">Phone number, with country code</label><input id="phone" type="tel" autoComplete="tel" className="input" required maxLength={22} placeholder="+351 912 345 678" value={d.phone ?? ""} onChange={(e) => set("phone", e.target.value)} /></div>
+        <div><label className="label" htmlFor="callTime">Best time to call, your local time</label>
+          <select id="callTime" className="input" value={d.callTime ?? "any"} onChange={(e) => set("callTime", e.target.value as NonNullable<BlueprintDetails["callTime"]>)}>{Object.entries(callTimes).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+        <p className="text-xs text-slate-600 sm:col-span-2">Our booking assistants work from a call centre in South Africa. They see your name, phone number and trip plan, and will never ask for card details, passwords or PINs.</p>
+      </>}
 
       <label className="flex items-start gap-2 text-xs text-slate-600 sm:col-span-2">
         <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5" />

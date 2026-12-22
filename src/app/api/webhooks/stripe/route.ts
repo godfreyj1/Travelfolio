@@ -1,0 +1,33 @@
+import { after } from "next/server";
+import { applyRefundNotice, confirmPayment, findByPaymentRef, paymentsOf } from "@/lib/billing";
+import { refundStatus, stripeSigned } from "@/lib/payments";
+import { draftSafely } from "@/lib/pipeline";
+import { listOrders } from "@/lib/store";
+
+export const maxDuration = 300;
+
+/** Stripe notifications (snapshot format). An error answer makes Stripe send the notice again later. */
+export async function POST(req: Request) {
+  const raw = await req.text();
+  if (!stripeSigned(raw, req.headers.get("stripe-signature"))) return new Response("Bad signature", { status: 401 });
+  const event = JSON.parse(raw);
+  const x = event.data?.object ?? {};
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    const order = await findByPaymentRef(String(x.id));
+    if (order) {
+      const { first } = await confirmPayment(order.id, String(x.id));
+      if (first) after(() => draftSafely(order.id));
+    }
+  } else if (typeof event.type === "string" && event.type.startsWith("refund.") && x.payment_intent) {
+    for (const o of await listOrders()) {
+      const p = paymentsOf(o).find((y) => y.processorId === x.payment_intent);
+      if (!p) continue;
+      await applyRefundNotice(o.id, {
+        paymentRef: p.ref, refundIds: [x.id, x.metadata?.refund_id].filter(Boolean), processorRef: x.id,
+        amount: Number(x.amount) / 100, status: refundStatus("stripe", x.status),
+      });
+      break;
+    }
+  }
+  return new Response("ok");
+}

@@ -1,7 +1,7 @@
 /**
  * Stand-in providers. Prices are generated from the reference table in
  * places.ts so the whole flow works before any live API key is configured.
- * Every option carries source "estimate" so the QA reviewer and the customer
+ * Every option carries source "estimate" so the automatic checks and the customer
  * page can tell estimates from live quotes.
  */
 import { convert } from "../currency";

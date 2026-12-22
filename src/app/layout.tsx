@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import TrackVisit from "@/components/TrackVisit";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -27,11 +28,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </nav>
           </div>
         </header>
+        <TrackVisit />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-slate-200 bg-white text-xs text-slate-500">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-5 py-6">
             <p>© Travelfolio. We sell trip-planning Blueprints, not travel packages. You book and pay suppliers directly.</p>
-            <Link href="/terms" className="hover:text-brand">Terms &amp; privacy</Link>
+            <p className="flex gap-4"><Link href="/invoice" className="hover:text-brand">Request an invoice</Link><Link href="/terms" className="hover:text-brand">Terms &amp; privacy</Link></p>
           </div>
         </footer>
       </body>
