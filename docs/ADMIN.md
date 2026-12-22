@@ -4,7 +4,7 @@ Open `/admin`. As the owner, leave the email empty and use `ADMIN_PASSWORD` from
 
 ## First-time setup
 1. **Settings → Prices**: check what each market pays.
-2. **Settings → Business details**: your registered name, address and, if registered, VAT number and rate. The name and address appear on proofs of payment; the VAT rate is used in the invoicing download.
+2. **Settings → Business details**: your registered name and address, shown on proofs of payment. **Settings → VAT**: your VAT number and the rules your accountant confirms, see [VAT.md](VAT.md).
 3. **Payment notifications**, so payments count even if the customer closes the page early:
    - Stripe dashboard → Webhooks → add a **snapshot** endpoint `https://YOUR-DOMAIN/api/webhooks/stripe` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `refund.created`, `refund.updated` and `refund.failed`. Copy its `whsec_...` secret into `STRIPE_WEBHOOK_SECRET` and restart.
 4. **Staff**: add each person with their own account.
@@ -37,6 +37,9 @@ Travelfolio only gives proof of payment. Every sale is invoiced by your certifie
 
 Customers can add a company name and tax number at checkout. If they ask for changes after the day has ended, the request says the invoice may need correcting.
 
+## VAT
+Each sale gets its VAT from the customer's country, with the proof kept on the order page. Sales marked **needs checking** appear on the overview; settle them before the day ends in Portugal, or the invoice may need correcting. Rules and open questions: [VAT.md](VAT.md).
+
 ## How the numbers are counted
 - Real money, test-key payments and demo payments are never added together. Real proofs of payment are numbered `TF-YEAR-00001` onwards; test and demo ones have their own series.
 - Refunds count against the date of the original payment.
@@ -46,7 +49,7 @@ Customers can add a company name and tax number at checkout. If they ask for cha
 - Tag ad links with `?utm_source=meta&utm_campaign=name`, and enter ad spend with the same source name, to see the cost per sale.
 
 ## Privacy requests
-Customers → the person → Privacy requests: download everything held about them, or erase it. Erasing keeps the name and amount on payment records for tax. Backups are not changed.
+Customers → the person → Privacy requests: download everything held about them, or erase it. Erasing keeps the name, amount and proof of country on payment records for tax. Backups are not changed.
 
 ## Files
 All data is in `DATA_DIR`: `orders.json`, `settings.json`, `staff.json`, `traffic.json`, `invoicing-exports.json`, `activity.jsonl` and `session.key` (deleting `session.key` signs everyone out).

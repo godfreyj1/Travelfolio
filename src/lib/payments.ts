@@ -7,7 +7,7 @@
  * Recording payments and refunds on orders happens in billing.ts.
  */
 import { createHmac, timingSafeEqual } from "crypto";
-import type { Currency, Order, Payment, PaymentAttempt, PaymentMode, Processor, Refund, RefundStatus } from "./types";
+import type { Currency, CustomerPlace, Order, Payment, PaymentAttempt, PaymentMode, Processor, Refund, RefundStatus } from "./types";
 
 /** Off by default, so a leftover PAYSTACK_SECRET_KEY changes nothing. */
 export const paystackOn = () => process.env.PAYSTACK_ENABLED === "1" && Boolean(process.env.PAYSTACK_SECRET_KEY);
@@ -73,6 +73,7 @@ export async function startCheckout(order: Order, baseUrl: string, demo = false)
       cancel_url: `${baseUrl}/order/${order.id}`,
       client_reference_id: order.id,
       "metadata[order_id]": order.id,
+      billing_address_collection: "required", // proof of the customer's country for VAT
       "line_items[0][quantity]": "1",
       "line_items[0][price_data][currency]": fee.currency.toLowerCase(),
       "line_items[0][price_data][unit_amount]": String(toCents(fee.amount)),
@@ -106,15 +107,30 @@ export interface Confirmed {
   paidAt?: string;
   processorFee?: number;
   processorId?: string;
+  place?: Pick<CustomerPlace, "address" | "addressCountry" | "cardCountry" | "simulated">;
 }
+
+/** A demo has no real address or card, so it pretends they match what the customer said. */
+const demoPlace = (a: PaymentAttempt): Confirmed["place"] => ({ addressCountry: a.place?.country, cardCountry: a.place?.country, simulated: true });
 
 /** Asks the processor whether this checkout was really paid, for the right amount. Never trust the redirect alone. */
 export async function verifyAttempt(orderId: string, a: PaymentAttempt): Promise<Confirmed | null> {
-  if (a.processor === "mock") return demoAllowed() ? {} : null;
+  if (a.processor === "mock") return demoAllowed() ? { place: demoPlace(a) } : null;
   if (a.processor === "stripe") {
-    const s = await call("stripe", "GET", `/checkout/sessions/${encodeURIComponent(a.ref)}`);
+    const s = await call("stripe", "GET", `/checkout/sessions/${encodeURIComponent(a.ref)}?expand[]=payment_intent.latest_charge`);
     const ok = s.payment_status === "paid" && s.client_reference_id === orderId && s.amount_total === toCents(a.amount) && s.currency === a.currency.toLowerCase();
-    return ok ? { processorId: typeof s.payment_intent === "string" ? s.payment_intent : undefined } : null;
+    if (!ok) return null;
+    const intent = s.payment_intent;
+    const method = intent?.latest_charge?.payment_method_details;
+    const ad = s.customer_details?.address;
+    return {
+      processorId: typeof intent === "string" ? intent : intent?.id,
+      place: {
+        address: [ad?.line1, ad?.line2, ad?.postal_code, ad?.city, ad?.state].filter(Boolean).join(", ") || undefined,
+        addressCountry: ad?.country ?? undefined,
+        cardCountry: method?.[method.type]?.country ?? undefined, // cards and SEPA debits carry a country; some methods don't
+      },
+    };
   }
   const { data } = await call("paystack", "GET", `/transaction/verify/${encodeURIComponent(a.ref)}`);
   if (data?.status !== "success" || data.amount !== toCents(a.amount) || data.currency !== a.currency) return null;

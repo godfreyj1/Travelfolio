@@ -11,7 +11,8 @@ import { mutateJson, readJson } from "./jsonfile";
 import { tierName } from "./payments";
 import { mutateOrders } from "./store";
 import { addDays } from "./trip";
-import type { BillingDetails, Currency, Order, Payment, PaymentMode, Refund } from "./types";
+import type { BillingDetails, Currency, Order, Payment, PaymentMode, Refund, VatDecision, VatTreatment } from "./types";
+import { vatAt, vatOf, type VatSettings } from "./vat";
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -35,7 +36,15 @@ export interface SaleLine {
   customerEmail: string;
   customerTaxNumber: string;
   customerAddress: string;
-  customerCountry: string;
+  customerCountry: string; // ISO code
+  customerIsBusiness: boolean;
+  vatTreatment: VatTreatment;
+  vatReason: string;
+  vatNeedsChecking: boolean;
+  addressCountry: string; // the proof of country; the full proof stays in Travelfolio
+  internetCountry: string;
+  cardCountry: string;
+  euVatNumberCheck: string;
   paymentCompany: string;
   paymentReference: string;
 }
@@ -50,6 +59,7 @@ export interface RefundLine {
   vatRate: number;
   net: number;
   vat: number;
+  vatTreatment: VatTreatment;
   reason: string;
 }
 
@@ -68,6 +78,9 @@ const split = (total: number, rate: number) => {
 };
 const oneLine = (s = "") => s.replace(/\s*\n\s*/g, ", ");
 
+/** Payments from before VAT was decided per sale. */
+const noDecision = (p: Payment): VatDecision => ({ treatment: p.seller?.vatRate ? "portugal" : "not_registered", rate: p.seller?.vatRate ?? 0, country: "", reason: "Sold before VAT was decided per sale.", review: false, decidedAt: p.paidAt });
+
 export function dailySales(orders: Order[], date: string, live: boolean): DailySales {
   const sales: SaleLine[] = [];
   const refunds: RefundLine[] = [];
@@ -75,17 +88,21 @@ export function dailySales(orders: Order[], date: string, live: boolean): DailyS
     const b = o.details?.billing;
     for (const p of paymentsOf(o)) {
       if (!wanted(p.mode, live)) continue;
-      const rate = p.seller?.vatRate ?? 0;
       if (saleDay(p) === date) {
+        const v = p.vat ?? noDecision(p);
+        const pl = p.place;
         sales.push({
           id: p.receiptNo, bookingReference: bookingRefOf(o), paidOn: invoicingDay(p.paidAt), description: tierName(p.tier), quantity: 1, currency: p.currency,
-          ...split(p.amount, rate), customerName: b?.name ?? p.customerName, customerEmail: o.details?.email ?? "", customerTaxNumber: b?.taxNumber ?? "",
-          customerAddress: oneLine(b?.address), customerCountry: b?.country ?? "", paymentCompany: p.processor, paymentReference: p.ref,
+          ...split(p.amount, v.rate), customerName: b?.name ?? p.customerName, customerEmail: o.details?.email ?? "", customerTaxNumber: b?.taxNumber ?? pl?.taxNumber ?? "",
+          customerAddress: oneLine(b?.address ?? pl?.address), customerCountry: v.country, customerIsBusiness: pl?.business ?? false,
+          vatTreatment: v.treatment, vatReason: v.reason, vatNeedsChecking: v.review, addressCountry: pl?.addressCountry ?? "", internetCountry: pl?.ipCountry ?? "", cardCountry: pl?.cardCountry ?? "", euVatNumberCheck: pl?.vatCheck?.status ?? "",
+          paymentCompany: p.processor, paymentReference: p.ref,
         });
       }
       for (const r of o.refunds ?? []) {
         if (r.paymentRef !== p.ref || r.status !== "processed" || refundDay(r) !== date) continue;
-        refunds.push({ id: r.id, saleId: p.receiptNo, bookingReference: bookingRefOf(o), refundedOn: date, currency: r.currency, ...split(r.amount, rate), reason: r.reason });
+        const rv = vatAt(p, r.settledAt ?? r.at) ?? noDecision(p);
+        refunds.push({ id: r.id, saleId: p.receiptNo, bookingReference: bookingRefOf(o), refundedOn: date, currency: r.currency, ...split(r.amount, rv.rate), vatTreatment: rv.treatment, reason: r.reason });
       }
     }
   }
@@ -189,6 +206,36 @@ export async function closeRequest(orderId: string, status: "sent" | "declined")
     if (o?.invoiceRequest?.status !== "open") throw new Error("There is no open request on this order.");
     if (status === "sent" && !paymentsOf(o).some((p) => p.invoiceNo)) throw new Error("Save the invoice number first.");
     o.invoiceRequest.status = status;
+  });
+}
+
+// ---- Correcting VAT by hand ----
+
+/**
+ * Records a person's VAT decision. While the sale's day is still open it
+ * replaces the first one. Afterwards the exported sale stays as it was; `late`
+ * says the VAT changed, so the invoice itself has to be corrected.
+ */
+export function changeVat(orderId: string, paymentRef: string, to: VatTreatment, note: string, by: string, s: VatSettings): Promise<{ late: boolean }> {
+  return mutateOrders((all) => {
+    const o = Object.hasOwn(all, orderId) ? all[orderId] : null;
+    const p = o && paymentsOf(o).find((x) => x.ref === paymentRef);
+    if (!o || !p) throw new Error("That payment doesn't exist.");
+    const now = vatOf(p);
+    const country = p.place?.country ?? now?.country ?? "";
+    const own = s.countries.find((c) => c.country === country);
+    if (to === "country" && !own) throw new Error("Add this country's VAT rate in Settings first.");
+    if (to !== "not_registered" && !s.number) throw new Error("Add your VAT number in Settings first.");
+    const rate = to === "portugal" ? s.rate : to === "country" ? own!.rate : 0;
+    const next: VatDecision = { treatment: to, rate, country, reason: note, review: false, decidedAt: new Date().toISOString(), by };
+    o.payments = paymentsOf(o);
+    const saved = o.payments.find((x) => x.ref === paymentRef)!;
+    if (saleDay(p) >= invoicingToday()) {
+      saved.vat = next;
+      return { late: false };
+    }
+    saved.vatFix = next;
+    return { late: now?.treatment !== to || now.rate !== rate };
   });
 }
 

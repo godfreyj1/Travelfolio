@@ -7,9 +7,10 @@
 import { randomBytes, randomInt } from "crypto";
 import { audit } from "./audit";
 import { fetchRefund, modeOf, ProcessorError, sendRefund, toCents, verifyAttempt, type Confirmed } from "./payments";
-import { getSettings, sellerFor } from "./settings";
+import { getSettings, sellerNow } from "./settings";
 import type { StaffMember } from "./staff";
 import { getOrder, listOrders, mutateOrders } from "./store";
+import { decideVat, tidyPlaces } from "./vat";
 import type { Currency, Order, Payment, PaymentAttempt, PaymentMode, Processor, Refund, RefundStatus } from "./types";
 
 const UNPAID = ["preview", "awaiting_payment"];
@@ -88,7 +89,8 @@ export async function confirmPayment(orderId: string, ref: string): Promise<{ pa
 }
 
 export async function recordPayment(orderId: string, a: PaymentAttempt, c: Confirmed): Promise<{ paid: boolean; first: boolean }> {
-  const seller = sellerFor(await getSettings(), a.currency);
+  const settings = await getSettings();
+  const place = a.place && { ...a.place, ...c.place };
   const result = await mutateOrders((all) => {
     const o = all[orderId];
     if (!o) return { paid: false, first: false };
@@ -98,8 +100,11 @@ export async function recordPayment(orderId: string, a: PaymentAttempt, c: Confi
     const receiptNo = nextReceipt(all, a.mode, new Date().toISOString().slice(0, 4));
     o.payments = [...before, {
       ref: a.ref, processor: a.processor, mode: a.mode, tier: a.tier, amount: a.amount, currency: a.currency,
-      paidAt, receiptNo, customerName: o.details?.name ?? "", seller, processorFee: c.processorFee, processorId: c.processorId, recordedAt: new Date().toISOString(),
+      paidAt, receiptNo, customerName: o.details?.name ?? "", seller: sellerNow(settings), processorFee: c.processorFee, processorId: c.processorId, recordedAt: new Date().toISOString(),
+      place, vat: decideVat(place, a.tier, settings.vat),
     }];
+    for (const x of o.attempts ?? []) if (x.ref === a.ref) delete x.place; // now on the payment
+    tidyPlaces(all, settings.vat.keepYears);
     o.bookingRef ??= newBookingRef(all);
     const first = UNPAID.includes(o.status);
     if (first) {
