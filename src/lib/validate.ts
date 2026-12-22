@@ -43,6 +43,9 @@ export const BudgetCheckSchema = z.object({
   reason: z.enum(["holiday", "honeymoon", "anniversary", "birthday", "family", "friends", "solo", "business_leisure", "event", "other"]).default("holiday"),
 });
 
+const blank = (max: number) => z.string().trim().max(max).transform((s) => s || undefined).optional();
+export const BillingSchema = z.object({ name: blank(120), taxNumber: blank(30), address: blank(300), country: blank(60) });
+
 export const DetailsSchema = z.object({
   email: z.string().email(),
   name: z.string().trim().min(1).max(120),
@@ -56,6 +59,7 @@ export const DetailsSchema = z.object({
   ground: z.array(z.enum(["public", "private_transfer", "rental_car", "step_free", "self"])).default(["public"]),
   priority: z.enum(["cabin", "hotel", "sightseeing"]),
   notes: z.string().max(2000).optional(),
+  billing: BillingSchema.optional(),
 });
 
 /** Validates and normalises a trip search. Returns an error message when invalid. */

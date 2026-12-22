@@ -2,6 +2,7 @@ import { saveFees, saveSeller } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { requirePage } from "@/lib/admin";
 import { demoAllowed, modeOf, paystackOn } from "@/lib/payments";
+import { apiKeyReady } from "@/lib/invoicing";
 import { getSettings, MARKET_LABEL } from "@/lib/settings";
 
 const FEES = [["short", "Blueprint, up to 7 days"], ["long", "Blueprint, 8 days or more"], ["assisted", "Assisted Booking"]] as const;
@@ -19,6 +20,7 @@ export default async function SettingsPage() {
     ["Live flight prices (Duffel)", set("DUFFEL_ACCESS_TOKEN") ? "Connected" : "Not connected, using estimates"],
     ["Transfers (Google Maps)", set("GOOGLE_MAPS_API_KEY") ? "Connected" : "Not connected, using estimates"],
     ["AI itinerary (Claude)", set("ANTHROPIC_API_KEY") ? "Connected" : "Not connected, using a basic plan"],
+    ["Invoicing connection (API)", apiKeyReady() ? "On" : "Off: INVOICING_API_KEY isn't set. Excel downloads still work"],
     ["Public address", set("PUBLIC_BASE_URL") ? base : "PUBLIC_BASE_URL isn't set"],
   ];
   return (
@@ -41,7 +43,7 @@ export default async function SettingsPage() {
 
       <section className="card">
         <h2 className="mb-1 font-semibold">Business details</h2>
-        <p className="mb-4 text-sm text-slate-600">The name and address appear on proofs of payment. The VAT rate is only used in the file you download for your invoicing system. Leave VAT empty if you aren&apos;t registered, and ask your accountant which rate applies.</p>
+        <p className="mb-4 text-sm text-slate-600">The name and address appear on proofs of payment. The VAT rate is only used in the daily sales sent to your invoicing system. Leave VAT empty if you aren&apos;t registered, and ask your accountant which rate applies.</p>
         <ActionForm action={saveSeller} submit="Save details">
           <div className="grid gap-3 md:grid-cols-2">
             <div><label className="label" htmlFor="legalName">Registered business name</label><input id="legalName" name="legalName" defaultValue={s.seller.legalName} className="input" /></div>

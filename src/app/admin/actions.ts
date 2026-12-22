@@ -6,7 +6,7 @@ import { currentStaff, requireCan } from "@/lib/admin";
 import { audit } from "@/lib/audit";
 import { confirmPayment, attemptsOf, refreshRefund, refundPayment, setRefund } from "@/lib/billing";
 import { fmtExact } from "@/lib/currency";
-import { declineInvoice, recordInvoice } from "@/lib/invoicing";
+import { closeRequest, saveNumbers } from "@/lib/invoicing";
 import { eraseCustomer } from "@/lib/customers";
 import { draftOrder } from "@/lib/pipeline";
 import { changeSettings } from "@/lib/settings";
@@ -129,21 +129,23 @@ export async function updateRefund(f: FormData): Promise<Result> {
 export async function saveInvoiceNumber(f: FormData): Promise<Result> {
   return attempt(async () => {
     const who = await requireCan("billing");
-    const id = text(f, "orderId");
-    const number = z.string().min(1, "Enter the invoice number").max(60).parse(text(f, "number"));
-    await recordInvoice(id, number);
-    await audit(who, `Recorded invoice ${number}`, id);
-    return `Saved invoice ${number}.`;
+    const id = text(f, "id");
+    const number = z.string().min(1, "Enter the number").max(60).parse(text(f, "number"));
+    const [r] = await saveNumbers([{ id, number }]);
+    if (r.error) throw new Error(r.error);
+    await audit(who, `Saved number ${number} for ${id}`, r.orderId);
+    return `Saved ${number}.`;
   });
 }
 
-export async function declineInvoiceRequest(f: FormData): Promise<Result> {
+export async function settleInvoiceRequest(f: FormData): Promise<Result> {
   return attempt(async () => {
     const who = await requireCan("billing");
     const id = text(f, "orderId");
-    await declineInvoice(id);
-    await audit(who, "Declined an invoice request", id);
-    return "Declined. Email the customer to explain why.";
+    const status = z.enum(["sent", "declined"]).parse(text(f, "to"));
+    await closeRequest(id, status);
+    await audit(who, status === "sent" ? "Marked the customer's invoice as sent" : "Declined an invoice request", id);
+    return status === "sent" ? "Marked as sent." : "Declined. Email the customer to explain why.";
   });
 }
 

@@ -29,15 +29,13 @@ Open the order → Billing → **Refund this payment**. Full and partial refunds
 - Already refunded in the dashboard? Choose "only record it".
 
 ## Invoices
-Travelfolio only gives proof of payment. Official invoices come from your certified invoicing system.
+Travelfolio only gives proof of payment. Every sale is invoiced by your certified invoicing system, from the daily sales it gets from Travelfolio.
 
-1. The customer opens **Request an invoice** (page footer, or the link on their proof of payment) and gives their booking reference (`TRV-...`), the email they booked with, and billing details.
-2. The request shows on the overview and under **Invoices → Customer requests**.
-3. Click **Download for the invoicing system**. You get a CSV with one row per payment. Each sale is handed over once, unless you tick "Include ones already downloaded".
-4. Create the invoices in the invoicing system and email them to the customers from there.
-5. Save each invoice number in the list. The customer's proof of payment then says an invoice was issued.
+- **Daily sales**: each day's sales and refunds, and whether they've been handed over. Download the Excel file here, or set up the automatic hand-over in [INVOICING-API.md](INVOICING-API.md). The overview warns you about finished days that haven't been handed over.
+- **No number yet**: sales without an invoice number and refunds without a credit note number. A connected system fills these in; otherwise type them.
+- **Customer requests**: customers who want their invoice sent to them. They ask through **Request an invoice** in the page footer, with their booking reference (`TRV-...`) and email. Send it from the invoicing system, then click "I've sent it".
 
-**All sales without an invoice** lists every payment, requested or not. Portuguese VAT law (CIVA article 29) asks for an invoice for every sale even if the customer doesn't ask, so check with your accountant which sales you need to hand over. If you refund a sale after invoicing it, the **Issued** list says a credit note may be needed.
+Customers can add a company name and tax number at checkout. If they ask for changes after the day has ended, the request says the invoice may need correcting.
 
 ## How the numbers are counted
 - Real money, test-key payments and demo payments are never added together. Real proofs of payment are numbered `TF-YEAR-00001` onwards; test and demo ones have their own series.
@@ -51,4 +49,4 @@ Travelfolio only gives proof of payment. Official invoices come from your certif
 Customers → the person → Privacy requests: download everything held about them, or erase it. Erasing keeps the name and amount on payment records for tax. Backups are not changed.
 
 ## Files
-All data is in `DATA_DIR`: `orders.json`, `settings.json`, `staff.json`, `traffic.json`, `activity.jsonl` and `session.key` (deleting `session.key` signs everyone out).
+All data is in `DATA_DIR`: `orders.json`, `settings.json`, `staff.json`, `traffic.json`, `invoicing-exports.json`, `activity.jsonl` and `session.key` (deleting `session.key` signs everyone out).

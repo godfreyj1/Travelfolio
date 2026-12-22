@@ -90,6 +90,7 @@ export interface BlueprintDetails {
   ground: GroundMode[];
   priority: TradeoffPriority;
   notes?: string;
+  billing?: BillingDetails;
 }
 
 export interface Money {
@@ -267,7 +268,6 @@ export interface Order {
   statusBeforeRefund?: OrderStatus;
   bookingRef?: string; // short reference customers quote; set when paid
   invoiceRequest?: InvoiceRequest;
-  invoice?: InvoiceRecord;
 }
 
 /** Where the visitor came from, e.g. an ad's utm_source. No personal identifiers. */
@@ -276,23 +276,20 @@ export interface Attribution {
   campaign?: string;
 }
 
-/** What the customer wants on their invoice. */
-export interface InvoiceRequest {
-  requestedAt: string;
-  status: "open" | "declined";
-  name: string; // person or company
-  taxNumber: string;
-  address: string;
-  country: string;
-  note: string;
+/** What goes on the invoice. Anything left out falls back to the customer's name. */
+export interface BillingDetails {
+  name?: string; // person or company
+  taxNumber?: string;
+  address?: string;
+  country?: string;
 }
 
-/** Travelfolio never issues invoices; this tracks what the certified invoicing system did. */
-export interface InvoiceRecord {
-  exportedAt?: string;
-  resend?: boolean; // details changed after a download, so it goes out again
-  number?: string;
-  issuedAt?: string;
+/** Every sale is invoiced anyway; this is a customer asking for their copy. */
+export interface InvoiceRequest {
+  requestedAt: string;
+  status: "open" | "sent" | "declined";
+  note?: string;
+  changes?: BillingDetails; // given too late for the day's export, so the invoice may need correcting
 }
 
 export type Processor = "stripe" | "paystack" | "mock";
@@ -328,6 +325,8 @@ export interface Payment extends Money {
   seller?: Seller;
   processorFee?: number; // what the processor kept, when it tells us
   processorId?: string; // Stripe payment intent
+  recordedAt?: string; // when we learned of it; decides which daily export it is in
+  invoiceNo?: string; // from the invoicing system
 }
 
 /** requested: sending to the processor. check: we don't know if the processor accepted it. */
@@ -342,5 +341,7 @@ export interface Refund extends Money {
   by: string;
   at: string;
   processorRef?: string;
+  settledAt?: string; // when it was confirmed; decides which daily export it is in
+  creditNoteNo?: string; // from the invoicing system
   error?: string;
 }
