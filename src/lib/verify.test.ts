@@ -34,3 +34,13 @@ describe("verifyBlueprint", () => {
     expect(anyFailed(verifyBlueprint(check, details, [], false))).toBe(true);
   });
 });
+
+describe("test-mode supplier data", () => {
+  it("labels a Duffel test-mode fare as not live", async () => {
+    const { options } = await solve(check, details, "full", true);
+    const test = [{ ...options[0], flight: { ...options[0].flight, source: "duffel-test" } }];
+    const flights = verifyBlueprint(check, details, test, false).find((c) => c.part === "Flights");
+    expect(flights?.status).toBe("estimate");
+    expect(flights?.note).toMatch(/Test-mode/);
+  });
+});

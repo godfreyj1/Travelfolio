@@ -22,6 +22,11 @@ export const NEEDS: Record<string, string> = {
 };
 
 function source(part: string, sources: string[], at: string): PartCheck {
+  if (sources.some((s) => s.endsWith("-test"))) {
+    return { part, status: "estimate", source: sources.join(", "), checkedAt: at,
+      note: "Test-mode fare from our flight supplier, not a bookable live price. Confirm the price on the booking link before you pay.",
+      needs: `${NEEDS[part] ?? "a supplier API"}: switch to a live-mode token` };
+  }
   const live = sources.length > 0 && sources.every((s) => !s.includes("estimate"));
   const partly = !live && sources.some((s) => s !== "estimate");
   const name = [...new Set(sources.flatMap((s) => s.split("+")).filter((s) => s !== "estimate"))].join(", ");
