@@ -81,6 +81,11 @@ export const PT_PAGES: Messages = {
   "When you ordered ({date}), you accepted our Terms of Use of {version} and asked us to start straight away.": "Quando fez o pedido ({date}), aceitou os nossos Termos de Utilização de {version} e pediu que começássemos de imediato.",
   "You accepted that you lose the 14-day right to cancel once your Blueprint has been delivered.": "Aceitou que perde o direito de livre resolução de 14 dias quando o seu Blueprint for entregue.",
   "You accepted that you lose the 14-day right to cancel once your guided booking is finished.": "Aceitou que perde o direito de livre resolução de 14 dias quando a sua reserva orientada estiver concluída.",
+  "Cancel a purchase · Travelfolio": "Cancelar uma compra · Travelfolio", "Cancel a purchase": "Cancelar uma compra", "When you can cancel": "Quando pode cancelar",
+  "Cancel your Travelfolio purchase within 14 days. You need your booking reference and the email address you ordered with.": "Cancele a sua compra na Travelfolio no prazo de 14 dias. Precisa da referência da reserva e do email que usou na compra.",
+  "Use this form to cancel what you bought from Travelfolio within 14 days.": "Utilize este formulário para cancelar, no prazo de 14 dias, o que comprou à Travelfolio (livre resolução).",
+  "Flights, stays and activities have to be cancelled with the supplier you booked with.": "Os voos, o alojamento e as atividades têm de ser cancelados junto do fornecedor onde reservou.",
+  "Cancel this purchase": "Cancelar esta compra (livre resolução)", "You cancelled this purchase on {date}. We'll refund you within 14 days of that date.": "Cancelou esta compra em {date}. Fazemos o reembolso no prazo de 14 dias a contar dessa data.",
   "Reg. no. {n}": "N.º de registo {n}", "Paid by": "Pago por", "Total paid": "Total pago", "Refund": "Reembolso", "(on its way)": "(em curso)", "Payment reference": "Referência do pagamento",
   "This is a proof of payment, not an invoice. It covers our planning fee only. Flights, stays and activities are booked and paid for directly with each supplier.": "Este documento é um comprovativo de pagamento, não uma fatura. Refere-se apenas à nossa taxa de planeamento. Os voos, o alojamento e as atividades são reservados e pagos diretamente a cada fornecedor.",
 

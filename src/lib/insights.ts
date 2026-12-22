@@ -80,7 +80,7 @@ export function fullInsights(check: BudgetCheckInput, plan?: PlanOption): Insigh
       text: "Flights departing the EU (and EU airlines flying into it) fall under EU261: you can be owed care, rebooking and, for long delays, compensation. Keep receipts and ask the airline in writing." });
   }
   out.push({ kind: "disruption", title: "If something goes wrong",
-    text: "Save your booking references offline, keep the hotel's phone number handy, and for strikes or weather check the airline app first: rebooking yourself there is usually faster than the queue. Assisted-booking customers can message us for help re-planning within budget." });
+    text: "Save your booking references offline, keep the hotel's phone number handy, and for strikes or weather check the airline app first: rebooking yourself there is usually faster than the queue." });
   if (check.stops.length > 1 && check.flightPattern === "return") {
     out.push({ kind: "watch", title: "You fly home from your first city",
       text: "Because your flights are a return, you'll travel back to the first city on your last day. Allow plenty of time, or choose an open-jaw ticket (home from your last city) to save the journey." });

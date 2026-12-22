@@ -1,5 +1,6 @@
 /** Jobs the site runs by itself, so no scheduler is needed on the host. Safe to repeat. */
 import { tidyCalls } from "./calls";
+import { sendMissedMail } from "./order-mail";
 import { sendAutomatically } from "./primavera";
 import { getSettings } from "./settings";
 import { mutateOrders } from "./store";
@@ -18,7 +19,7 @@ export function startNightly(): void {
   if (g.__tfNightly) return;
   g.__tfNightly = true;
   const run = () => {
-    for (const job of [() => tidyOldData(), sendAutomatically]) void job().catch((e) => console.error("[nightly]", e));
+    for (const job of [() => tidyOldData(), sendAutomatically, () => sendMissedMail()]) void job().catch((e) => console.error("[nightly]", e));
   };
   setTimeout(run, 60_000).unref();
   setInterval(run, 3 * 3_600_000).unref();

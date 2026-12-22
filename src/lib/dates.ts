@@ -14,5 +14,9 @@ export const dayOf = (iso: string | Date) => DAY.format(new Date(iso));
 export const today = () => dayOf(new Date());
 const FULL = { en: full("en"), pt: full("pt") };
 export const dateTime = (iso: string, lang: Lang = "en") => FULL[lang].format(new Date(iso));
+const notice = (lang: Lang) => new Intl.DateTimeFormat(HTML_LANG[lang], { timeZone: "Europe/Lisbon", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const NOTICE = { en: notice("en"), pt: notice("pt") };
+/** Portuguese time, named, for emails that prove when something happened: the cancel deadline follows it. */
+export const noticeTime = (iso: string, lang: Lang) => `${NOTICE[lang].format(new Date(iso))} (${lang === "pt" ? "hora de Lisboa" : "Lisbon time"})`;
 export const shortDay = (day: string) => SHORT.format(new Date(`${day}T00:00:00Z`));
 export const hoursSince = (iso: string) => Math.round((Date.now() - new Date(iso).getTime()) / 36e5);

@@ -28,14 +28,16 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   if (!details.success) return Response.json({ error: say(details.error.issues[0]?.message ?? "Invalid details") }, { status: 400 });
   if (body?.agree !== true || body?.startNow !== true) return Response.json({ error: say("Tick both boxes above the pay button to continue.") }, { status: 400 });
   const tier = body?.tier === "assisted" ? "assisted" : "blueprint";
+  const { fees, sellAssisted } = await getSettings();
+  if (tier === "assisted" && !sellAssisted) return Response.json({ error: say("Assisted Booking isn't on sale at the moment. Refresh the page to buy the Trip Blueprint.") }, { status: 409 });
   if (tier === "assisted" && !details.data.phone) return Response.json({ error: say("Enter your phone number so we can call you.") }, { status: 400 });
   // The number is only for the call, so it isn't kept for customers who don't want one.
   if (tier !== "assisted") Object.assign(details.data, { phone: undefined, callTime: undefined });
-  const fee = { amount: planningFee(tier, order.check.days, order.check.currency, (await getSettings()).fees), currency: order.check.currency };
+  const fee = { amount: planningFee(tier, order.check.days, order.check.currency, fees), currency: order.check.currency };
   const demo = body?.demo === true;
   if (demo && !demoAllowed()) return Response.json({ error: say("Demo payments are switched off on this site.") }, { status: 403 });
   const updated = (await updateOrder(id, (o) => (["preview", "awaiting_payment"].includes(o.status)
-    ? { attempts: attemptsOf(o), details: details.data, agreement: { at: new Date().toISOString(), termsVersion: LEGAL_VERSION, startNow: true }, tier, fee, lang, status: "awaiting_payment" }
+    ? { attempts: attemptsOf(o), details: details.data, agreement: { at: new Date().toISOString(), termsVersion: LEGAL_VERSION, startNow: true, blueprintFee: planningFee("blueprint", order.check.days, order.check.currency, fees) }, tier, fee, lang, status: "awaiting_payment" }
     : {})))!;
   if (updated.status !== "awaiting_payment") return Response.json({ error: say("Order already paid") }, { status: 409 });
   const { country, business, billing } = details.data;

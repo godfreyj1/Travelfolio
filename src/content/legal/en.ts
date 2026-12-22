@@ -36,7 +36,7 @@ export const en: LegalTexts = {
             ["**You**: name, email, passport nationality (and a second one if you add it), country you live in, language, travel preferences, notes you write", "To build your Blueprint, prepare entry notes for your nationality and contact you about your order", "Contract"],
             ["**Assisted Booking only**: phone number, best time to call, notes of our calls", "To call you and guide you through booking", "Contract"],
             ["**Invoice details**: billing name, address and tax number, if you give them", "To issue your invoice. An EU VAT number is also checked in the EU's VIES service", "Legal obligation"],
-            ["**Payment**: amount, date, payment reference, refunds", "To confirm your payment, keep our accounts and make refunds", "Contract and legal obligation"],
+            ["**Payment**: amount, date, payment reference, refunds, and your notice if you cancel", "To confirm your purchase, keep our accounts and make refunds", "Contract and legal obligation"],
             ["**Proof of your country**: the country you give us, billing address, country of your card, and your internet (IP) address with the country it belongs to", "To charge the right VAT and prove it to the tax authorities", "Legal obligation"],
             ["**Technical data**: your internet address and basic request details", "To deliver the site, keep it secure, stop abuse and choose the language on a first visit", "Our legitimate interest in a safe site that works"],
             ["**Visit counts**: daily totals of visits, budget checks, destinations, and the ad or website people came from", "To see what works. These are totals only, and don't identify anyone", "Not personal data once counted"],
@@ -122,14 +122,14 @@ export const en: LegalTexts = {
       ],
       sections: [
         { id: "who", title: "Who we are", body: [
-          `Travelfolio is run by **${C.name}**, ${C.address}. Tax number (NIF) and company number: ${C.taxNumber}. Email: ${mail}. "We" means this company.`,
+          `Travelfolio is run by **${C.name}**, a private limited company (sociedade por quotas) with its registered office at ${C.address}. Registered at the Commercial Registry Office (Conservatória do Registo Comercial) of ${C.registryOffice}, tax number (NIF) and company number ${C.taxNumber}. Share capital: €${C.shareCapital.toLocaleString("en-GB")}. Email: ${mail}. "We" means this company.`,
         ] },
         { id: "service", title: "What we sell", body: [
           "We sell trip planning, not travel.",
           { list: [
             "**Free Budget Check**: an instant estimate of whether your trip fits your budget.",
             "**Trip Blueprint**: an online plan with options for flights, stays, transport and activities, a day-by-day plan, costs, and links to book.",
-            "**Assisted Booking**: a Blueprint, plus a phone call in which an agent guides you while you book.",
+            "**Assisted Booking**: a Blueprint, plus a phone call in which an agent guides you while you book. We may not have it on sale at all times. If you can buy it, you'll see it at checkout.",
           ] },
           "We don't sell, organise or combine travel services, and we never take payment for flights, stays, car hire or activities. You book and pay each supplier yourself, in your own name. That contract is between you and the supplier, on the supplier's terms, and the supplier is responsible for the service.",
         ] },
@@ -160,7 +160,7 @@ export const en: LegalTexts = {
             "**Assisted Booking**: you lose it once the guided booking is finished. If you cancel after the Blueprint is delivered but before that, we keep the price of the Blueprint on its own and refund the rest.",
           ] },
           "You keep the full 14 days if we didn't get that agreement from you or didn't confirm it to you as the law requires. The refunds in the section above apply in any case.",
-          `To cancel, send a clear message to ${mail} before the 14 days end. You can use this wording, but you don't have to:`,
+          `To cancel, use the [Cancel a purchase](/cancel) page, which is also linked on your trip page while you can cancel. We'll email you a confirmation. Or send a clear message to ${mail} before the 14 days end. You can use this wording, but you don't have to:`,
           `"To ${C.name}, ${C.address}, ${C.email}: I cancel my contract for the following service: [Trip Blueprint or Assisted Booking]. Ordered on: [date]. Booking reference: [TRV-...]. Name: [your name]. Address: [your address]. Date: [today]."`,
           "We'll refund you within 14 days of your message, to the way you paid, at no cost to you.",
         ] },

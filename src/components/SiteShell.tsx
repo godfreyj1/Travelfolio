@@ -39,6 +39,7 @@ export default function SiteShell({ lang, languageSwitch = true, children }: { l
             <p>{t("© Travelfolio. We sell trip-planning Blueprints, not travel packages. You book and pay suppliers directly.")}</p>
             <nav aria-label={t("Legal")} className="flex flex-wrap gap-x-4 gap-y-2">
               <Link href={href(lang, "/invoice")} className="hover:text-brand">{t("Request an invoice")}</Link>
+              <Link href={href(lang, "/cancel")} className="hover:text-brand">{t("Cancel a purchase")}</Link>
               <Link href={href(lang, "/privacy")} className="hover:text-brand">{t("Privacy Policy")}</Link>
               <Link href={href(lang, "/terms")} className="hover:text-brand">{t("Terms of Use")}</Link>
               <Link href={href(lang, "/cookies")} className="hover:text-brand">{t("Cookie Policy")}</Link>

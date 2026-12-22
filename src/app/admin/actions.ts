@@ -10,6 +10,7 @@ import { changeVat, closeRequest, saveNumbers } from "@/lib/invoicing";
 import { giveBack, logCall, OUTCOMES, takeCall } from "@/lib/calls";
 import { eraseCustomer } from "@/lib/customers";
 import { draftOrder } from "@/lib/pipeline";
+import { sendMail } from "@/lib/mail";
 import { isCountry } from "@/lib/countries";
 import { allowAgain, sendWaiting, setupProblem } from "@/lib/primavera";
 import { connectionProblem } from "@/lib/primavera-client";
@@ -70,6 +71,17 @@ export async function buildDraft(f: FormData): Promise<Result> {
     await draftOrder(id);
     await audit(who, "Built the draft by hand", id);
     return "Draft built.";
+  });
+}
+
+export async function sendTestMail(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("manage");
+    const to = z.string().email("Enter an email address").parse(text(f, "to"));
+    await sendMail(to, { subject: "Test from Travelfolio", blocks: ["This is a test. Emails from Travelfolio work."] }, "en")
+      .catch((e: Error) => { throw new Error(`The mail server said: ${e.message}`); });
+    await audit(who, "Sent a test email");
+    return "The mail server accepted it. Check that it arrives, and not as spam.";
   });
 }
 
@@ -239,7 +251,10 @@ export async function saveFees(f: FormData): Promise<Result> {
       return { short: get("short"), long: get("long"), assisted: get("assisted") };
     };
     const fees = { EUR: read("EUR"), ZAR: read("ZAR") };
-    await changeSettings(() => ({ fees }));
+    const sellAssisted = f.get("sellAssisted") === "on";
+    const before = (await getSettings()).sellAssisted;
+    await changeSettings(() => ({ fees, sellAssisted }));
+    if (sellAssisted !== before) await audit(who, `${sellAssisted ? "Started" : "Stopped"} selling Assisted Booking`);
     await audit(who, `Changed prices to EUR ${Object.values(fees.EUR).join("/")}, ZAR ${Object.values(fees.ZAR).join("/")}`);
     return "Prices saved. New checkouts use them straight away.";
   });

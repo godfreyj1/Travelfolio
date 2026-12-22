@@ -28,12 +28,12 @@ const steps = [
 
 const blueprintPrice = (fees: typeof DEFAULT_FEES, c: "EUR" | "ZAR", lang: Lang) => `${fmtExact(fees[c].short, c, lang)} / ${fmtExact(fees[c].long, c, lang)}`;
 
-const tiersFor = (fees: typeof DEFAULT_FEES, lang: Lang) => {
+const tiersFor = (fees: typeof DEFAULT_FEES, lang: Lang, sellAssisted: boolean) => {
   const t = translator(lang);
   return [
   { name: t("Free Budget Check"), eur: fmtExact(0, "EUR", lang), zar: "R0", what: t("Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips."), how: t("Instant estimate") },
   { name: t("Trip Blueprint"), eur: blueprintPrice(fees, "EUR", lang), zar: blueprintPrice(fees, "ZAR", lang), what: t("Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days."), how: t("Built and checked automatically in about a minute"), featured: true },
-  { name: t("Assisted Booking"), eur: fmtExact(fees.EUR.assisted, "EUR", lang), zar: fmtExact(fees.ZAR.assisted, "ZAR"), what: t("Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name."), how: t("Booking assistant by phone") },
+  ...(sellAssisted ? [{ name: t("Assisted Booking"), eur: fmtExact(fees.EUR.assisted, "EUR", lang), zar: fmtExact(fees.ZAR.assisted, "ZAR"), what: t("Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name."), how: t("Booking assistant by phone") }] : []),
   ];
 };
 
@@ -82,7 +82,7 @@ export default async function Home(props: PageProps<"/[lang]">) {
 
       <section id="pricing" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-10">
         <h2 className="mb-5 text-2xl font-bold">{t("Pricing")}</h2>
-        <Suspense fallback={<PriceCards fees={DEFAULT_FEES} lang={lang} />}>
+        <Suspense fallback={<PriceCards fees={DEFAULT_FEES} lang={lang} sellAssisted={false} />}>
           <CurrentPrices lang={lang} />
         </Suspense>
         <p className="mt-4 text-xs text-slate-500">
@@ -93,10 +93,10 @@ export default async function Home(props: PageProps<"/[lang]">) {
   );
 }
 
-function PriceCards({ fees, lang }: { fees: typeof DEFAULT_FEES; lang: Lang }) {
+function PriceCards({ fees, lang, sellAssisted }: { fees: typeof DEFAULT_FEES; lang: Lang; sellAssisted: boolean }) {
   return (
-    <div className="grid gap-5 md:grid-cols-3">
-      {tiersFor(fees, lang).map((t) => (
+    <div className={`grid gap-5 ${sellAssisted ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+      {tiersFor(fees, lang, sellAssisted).map((t) => (
         <div key={t.name} className={`card ${t.featured ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <h3 className="font-semibold">{t.name}</h3>
           <p className="mt-2 text-2xl font-bold text-brand">{t.eur}</p>
@@ -113,18 +113,18 @@ function PriceCards({ fees, lang }: { fees: typeof DEFAULT_FEES; lang: Lang }) {
 async function CurrentPrices({ lang }: { lang: Lang }) {
   await connection();
   const t = translator(lang);
-  const { fees } = await getSettings();
+  const { fees, sellAssisted } = await getSettings();
   const p = schemaPrices(fees);
-  const [free, blueprint, assisted] = tiersFor(fees, lang);
+  const [free, blueprint, assisted] = tiersFor(fees, lang, sellAssisted);
   return (
     <>
-      <PriceCards fees={fees} lang={lang} />
+      <PriceCards fees={fees} lang={lang} sellAssisted={sellAssisted} />
       <JsonLd
         data={serviceSchema([
           { name: free.name, description: free.what, prices: p.free },
           { name: `${blueprint.name}, ${t("up to 7 days")}`, description: blueprint.what, prices: p.short },
           { name: `${blueprint.name}, ${t("8+ days")}`, description: blueprint.what, prices: p.long },
-          { name: assisted.name, description: assisted.what, prices: p.assisted },
+          ...(assisted ? [{ name: assisted.name, description: assisted.what, prices: p.assisted }] : []),
         ], t(about), lang)}
       />
     </>

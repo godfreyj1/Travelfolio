@@ -1,7 +1,8 @@
-import { saveFees, savePrimavera, saveSeller, saveVat } from "@/app/admin/actions";
+import { saveFees, sendTestMail, savePrimavera, saveSeller, saveVat } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { requirePage } from "@/lib/admin";
 import { publicUrl } from "@/lib/http";
+import { mailProblem } from "@/lib/mail";
 import { demoAllowed, modeOf, paystackOn } from "@/lib/payments";
 import { apiKeyReady } from "@/lib/invoicing";
 import { connectionProblem } from "@/lib/primavera-client";
@@ -27,6 +28,7 @@ export default async function SettingsPage() {
     ["AI itinerary (Claude)", set("ANTHROPIC_API_KEY") ? "Connected" : "Not connected, using a basic plan"],
     ["Invoicing connection (API)", apiKeyReady() ? "On" : "Off: INVOICING_API_KEY isn't set. Excel downloads still work"],
     ["Cegid Primavera", connectionProblem(true) ?? (s.primavera.on ? "On" : "Ready, but sending is off")],
+    ["Email to customers", mailProblem() ? `Off: ${mailProblem()}. Customers get no confirmation, so they can cancel for 14 days` : "Set up. Send a test below"],
     ["Public address", publicUrl() ? base : "PUBLIC_BASE_URL isn't set"],
     ["Google and other search engines", /\.onrender\.com$/.test(publicUrl()) ? "Hidden while the site uses its Render address. Add your domain and set PUBLIC_BASE_URL to appear in search" : publicUrl() ? "Allowed on the public address" : "PUBLIC_BASE_URL isn't set"],
   ];
@@ -45,6 +47,7 @@ export default async function SettingsPage() {
               </fieldset>
             ))}
           </div>
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="sellAssisted" defaultChecked={s.sellAssisted} className="mt-1" /> <span><b>Sell Assisted Booking</b><br />Tick this once the call centre agreement is signed. While it&apos;s off, the site doesn&apos;t offer it. Bookings already sold carry on as normal.</span></label>
         </ActionForm>
       </section>
 
@@ -105,6 +108,9 @@ export default async function SettingsPage() {
         <h2 className="mb-3 font-semibold">Connections</h2>
         <dl className="grid gap-x-6 gap-y-2 md:grid-cols-[220px_1fr]">{status.map(([k, v]) => <div key={k} className="contents"><dt className="text-slate-600">{k}</dt><dd>{v}</dd></div>)}</dl>
         <p className="mt-4 text-slate-600">Keys are set in <code>.env.local</code> on the server and are never shown here.</p>
+        {!mailProblem() && <ActionForm action={sendTestMail} submit="Send a test email" variant="btn-ghost" className="mt-5 flex flex-wrap items-end gap-3">
+          <div><label className="label" htmlFor="testTo">Send a test email to</label><input id="testTo" name="to" type="email" className="input" required /></div>
+        </ActionForm>}
         <h3 className="mt-5 mb-2 font-semibold">Payment notifications (webhooks)</h3>
         <p className="mb-2 text-slate-600">These record a payment even if the customer closes the page before returning to the site.</p>
         {paystackOn() && <p><b>Paystack:</b> paste <code className="break-all">{base}/api/webhooks/paystack</code> into Settings, API Keys &amp; Webhooks.</p>}

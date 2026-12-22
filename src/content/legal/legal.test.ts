@@ -22,6 +22,6 @@ it("names the company on the terms and privacy pages", () => {
 
 it("links only to pages that exist, with the English address", () => {
   for (const lang of ["en", "pt"] as const) {
-    for (const [, to] of textOf(LEGAL[lang]).matchAll(/\]\((\/[^)]*)\)/g)) expect(["/privacy", "/terms", "/cookies", "/invoice"]).toContain(to);
+    for (const [, to] of textOf(LEGAL[lang]).matchAll(/\]\((\/[^)]*)\)/g)) expect(["/privacy", "/terms", "/cookies", "/invoice", "/cancel"]).toContain(to);
   }
 });

@@ -33,7 +33,7 @@ export const pt: LegalTexts = {
             ["**A sua identificação**: nome, email, nacionalidade do passaporte (e uma segunda, se a indicar), país onde vive, idioma, preferências de viagem e notas que escrever", "Criar o seu Blueprint, preparar notas de entrada para a sua nacionalidade e contactá-lo(a) sobre a sua encomenda", "Contrato"],
             ["**Apenas na Reserva Assistida**: número de telefone, melhor hora para ligar e notas das nossas chamadas", "Ligar-lhe e orientar as suas reservas", "Contrato"],
             ["**Dados da fatura**: nome, morada e número fiscal para faturação, se os indicar", "Emitir a sua fatura. Um número de IVA da UE é também verificado no serviço VIES da UE", "Obrigação legal"],
-            ["**Pagamento**: valor, data, referência do pagamento e reembolsos", "Confirmar o seu pagamento, manter a nossa contabilidade e fazer reembolsos", "Contrato e obrigação legal"],
+            ["**Pagamento**: valor, data, referência do pagamento, reembolsos e a sua declaração, se cancelar", "Confirmar a sua compra, manter a nossa contabilidade e fazer reembolsos", "Contrato e obrigação legal"],
             ["**Prova do seu país**: o país que nos indica, a morada de faturação, o país do seu cartão e o seu endereço de internet (IP), com o país a que pertence", "Cobrar o IVA correto e comprová-lo perante as autoridades fiscais", "Obrigação legal"],
             ["**Dados técnicos**: o seu endereço de internet e dados básicos de cada pedido", "Apresentar o site, mantê-lo seguro, impedir abusos e escolher o idioma na primeira visita", "O nosso interesse legítimo em ter um site seguro e a funcionar"],
             ["**Contagem de visitas**: totais diários de visitas, verificações de orçamento, destinos e o anúncio ou site de origem", "Perceber o que funciona. São apenas totais e não identificam ninguém", "Depois de contados, não são dados pessoais"],
@@ -119,14 +119,14 @@ export const pt: LegalTexts = {
       ],
       sections: [
         { id: "who", title: "Quem somos", body: [
-          `A Travelfolio é explorada pela **${C.name}**, ${C.addressPt}. NIF e número de pessoa coletiva: ${C.taxNumber}. Email: ${mail}. "Nós" refere-se a esta empresa.`,
+          `A Travelfolio é explorada pela **${C.name}**, sociedade por quotas com sede na ${C.addressPt}. Matriculada na Conservatória do Registo Comercial de ${C.registryOffice}, com o NIF e número de pessoa coletiva ${C.taxNumber}. Capital social: ${C.shareCapital.toLocaleString("en-GB").replace(",", "\u00a0")} €. Email: ${mail}. "Nós" refere-se a esta empresa.`,
         ] },
         { id: "service", title: "O que vendemos", body: [
           "Vendemos planeamento de viagens, não viagens.",
           { list: [
             "**Verificação gratuita do orçamento**: uma estimativa imediata que indica se a viagem cabe no seu orçamento.",
             "**Blueprint de viagem**: um plano online com opções de voos, alojamento, transportes e atividades, um plano dia a dia, custos e ligações para reservar.",
-            "**Reserva Assistida**: um Blueprint e uma chamada telefónica em que um assistente o(a) orienta enquanto faz as reservas.",
+            "**Reserva Assistida**: um Blueprint e uma chamada telefónica em que um assistente o(a) orienta enquanto faz as reservas. Pode não estar sempre à venda. Se a puder comprar, aparece no momento do pagamento.",
           ] },
           "Não vendemos, organizamos nem combinamos serviços de viagem, e nunca recebemos pagamentos de voos, alojamento, aluguer de carros ou atividades. É o cliente quem reserva e paga a cada fornecedor, em seu próprio nome. Esse contrato é celebrado entre o cliente e o fornecedor, nas condições do fornecedor, que é o responsável pelo serviço.",
         ] },
@@ -157,7 +157,7 @@ export const pt: LegalTexts = {
             "**Reserva Assistida**: perde esse direito quando a reserva orientada estiver concluída. Se cancelar depois da entrega do Blueprint mas antes desse momento, ficamos com o preço do Blueprint em separado e reembolsamos o restante.",
           ] },
           "Mantém os 14 dias completos se não obtivermos essa aceitação ou não lha confirmarmos nos termos da lei. Os reembolsos da secção anterior aplicam-se em qualquer caso.",
-          `Para cancelar, envie uma mensagem clara para ${mail} antes do fim dos 14 dias. Pode utilizar este texto, mas não é obrigatório:`,
+          `Para cancelar, utilize a página [Cancelar uma compra](/cancel), que também aparece na página da sua viagem enquanto puder cancelar. Enviaremos uma confirmação por email. Em alternativa, envie uma mensagem clara para ${mail} antes do fim dos 14 dias. Pode utilizar este texto, mas não é obrigatório:`,
           `"À ${C.name}, ${C.addressPt}, ${C.email}: comunico que resolvo o meu contrato relativo ao seguinte serviço: [Blueprint de viagem ou Reserva Assistida]. Encomendado em: [data]. Referência de reserva: [TRV-...]. Nome: [o seu nome]. Morada: [a sua morada]. Data: [hoje]."`,
           "Faremos o reembolso no prazo de 14 dias após a sua mensagem, pelo meio de pagamento que utilizou e sem custos para si.",
         ] },
