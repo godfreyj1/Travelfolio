@@ -15,7 +15,9 @@ export default async function AdminLogin(props: PageProps<"/admin/login">) {
           <input id="pw" name="password" type="password" autoComplete="current-password" className="input" required />
         </div>
         {sp.error === "wait" && <p className="text-sm text-rose-700">Too many attempts. Wait 15 minutes and try again.</p>}
-        {sp.error === "1" && <p className="text-sm text-rose-700">Those details don&apos;t match an active account. For the owner password, check that ADMIN_PASSWORD is set on the server.</p>}
+        {sp.error === "1" && <p className="text-sm text-rose-700">That email and password don&apos;t match an active account. To use the owner password, leave the email empty.</p>}
+        {sp.error === "owner" && <p className="text-sm text-rose-700">That isn&apos;t the owner password this site is using. Compare it with ADMIN_PASSWORD in the server&apos;s settings, including capital letters.</p>}
+        {sp.error === "unset" && <p className="text-sm text-rose-700">This site has no owner password yet. Set ADMIN_PASSWORD in the server&apos;s settings and restart the site.</p>}
         {sp.error === "place" && <p className="text-sm text-rose-700">Call centre accounts only work from the call centre&apos;s own network.</p>}
         <button className="btn w-full">Sign in</button>
       </form>

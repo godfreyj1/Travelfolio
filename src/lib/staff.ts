@@ -79,11 +79,14 @@ export async function changeStaff(id: string, patch: { role?: Role; active?: boo
   });
 }
 
+/** The owner password, without the spaces or line breaks that slip in when it is pasted into a host's settings. */
+export const ownerPassword = () => process.env.ADMIN_PASSWORD?.trim() || undefined;
+
 /** Checks a sign-in. An empty email means the owner password. */
 export async function authenticate(email: string, password: string): Promise<StaffMember | null> {
   if (!email) {
-    const owner = process.env.ADMIN_PASSWORD;
-    return owner && same(password, owner) ? OWNER : null;
+    const owner = ownerPassword();
+    return owner && same(password.trim(), owner) ? OWNER : null;
   }
   const found = Object.values(await readStaff()).find((s) => s.email === email.toLowerCase());
   // Do the same work for unknown addresses so timing doesn't reveal who has an account.
@@ -121,7 +124,10 @@ const sign = (key: string, text: string) => createHmac("sha256", key).update(tex
 
 /** The person behind a session, plus a marker that changes with their password so old sessions stop working. */
 async function lookup(id: string): Promise<{ who: StaffMember; secret: string } | null> {
-  if (id === OWNER.id) return process.env.ADMIN_PASSWORD ? { who: OWNER, secret: process.env.ADMIN_PASSWORD } : null;
+  if (id === OWNER.id) {
+    const secret = ownerPassword();
+    return secret ? { who: OWNER, secret } : null;
+  }
   const all = await readStaff();
   const s = Object.hasOwn(all, id) ? all[id] : null;
   return s?.active ? { who: { id: s.id, name: s.name, role: s.role }, secret: s.password } : null;
