@@ -20,7 +20,7 @@ Cost on 22 December 2026, before VAT: $7 a month for the 512 MB service and $1.2
 4. Check that the region says **Frankfurt**. It can't be changed later. Then click **Deploy Blueprint**.
 5. When it's live, open the `onrender.com` address and sign in at `/admin`.
 6. In Stripe, add the payment notification address as described in [ADMIN.md](ADMIN.md), and put its secret in `STRIPE_WEBHOOK_SECRET`.
-7. Domain: service → **Settings → Custom Domains → Add**, then add the DNS records Render shows and click **Verify** ([Render's guide](https://render.com/docs/custom-domains)). Then set `PUBLIC_BASE_URL` and update the address in Stripe.
+7. Domain: service → **Settings → Custom Domains → Add**, then add the DNS records Render shows and click **Verify** ([Render's guide](https://render.com/docs/custom-domains)). Then set `PUBLIC_BASE_URL`, choose **Save, rebuild, and deploy** (the addresses Google reads are fixed when the site is built, so **Save and deploy** isn't enough), and update the address in Stripe.
 
 Where other guides say `.env.local`, use the **Environment** page.
 
@@ -36,6 +36,16 @@ Admin → **Activity** shows the reason, such as a missing or wrong Stripe key. 
 
 ## Check that orders are kept
 The disk only helps if the site writes to it. **Settings → Connections → Order storage** must say **OK**. If it doesn't, set `DATA_DIR` under **Environment** to exactly the disk's mount path, `/var/lib/travelfolio`. Until then the site refuses real payments, because the next update would erase the orders. Test payments still work.
+
+## Being found on Google
+The site stays out of search results while it's on its `onrender.com` address, so Google doesn't learn a temporary address first. Once step 7 is done:
+
+1. Open `https://your-domain/sitemap.xml`. Every address in it must start with your domain. If not, check `PUBLIC_BASE_URL` and rebuild.
+2. Open [Google Search Console](https://search.google.com/search-console), add your domain, and add the DNS record it shows at your domain provider.
+3. Under **Sitemaps**, submit `https://your-domain/sitemap.xml`.
+4. Paste your home page's address in Google's [Rich Results Test](https://search.google.com/test/rich-results) to check that Google can read it.
+
+Orders, paid Blueprints and `/admin` are always kept out of search. New public pages go in `PUBLIC_PAGES` in `src/lib/seo.ts`.
 
 ## Daily running
 - **Updates**: a change merged into `main` goes live by itself. The site is away for a few seconds each time, because it has a disk.

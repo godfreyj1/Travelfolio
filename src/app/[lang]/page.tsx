@@ -2,8 +2,17 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import BudgetCheckForm from "@/components/BudgetCheckForm";
+import JsonLd from "@/components/JsonLd";
 import { DEFAULT_FEES, fmtExact } from "@/lib/currency";
+import { pageMeta, schemaPrices, serviceSchema, siteSchema } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
+
+const about = "Travelfolio plans a whole trip, with flights, stays, transport and sightseeing, inside a budget you set. You book and pay each supplier directly.";
+
+export const metadata = pageMeta("/", {
+  title: "Trip planner that fits your whole budget · Travelfolio",
+  description: "Tell us where, how long, your cabin class and the most you can spend. We plan flights, stays, transport and sights to fit. Start with a free budget check.",
+});
 
 const steps = [
   ["Set your rules", "Pick one place, your own multi-city route or a whole country. Choose return, open-jaw or multi-city flights, your cabin class, hotel level and the most you want to spend."],
@@ -22,6 +31,7 @@ const tiersFor = (fees: typeof DEFAULT_FEES) => [
 export default function Home() {
   return (
     <>
+      <JsonLd data={siteSchema(about)} />
       <section className="bg-gradient-to-b from-brand-soft to-[#f8fafc]">
         <div className="mx-auto max-w-6xl px-5 pt-14 pb-10">
           <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
@@ -91,5 +101,20 @@ function PriceCards({ fees }: { fees: typeof DEFAULT_FEES }) {
 /** Prices can be changed on /admin/settings, so read them per request. */
 async function CurrentPrices() {
   await connection();
-  return <PriceCards fees={(await getSettings()).fees} />;
+  const { fees } = await getSettings();
+  const p = schemaPrices(fees);
+  const [free, blueprint, assisted] = tiersFor(fees);
+  return (
+    <>
+      <PriceCards fees={fees} />
+      <JsonLd
+        data={serviceSchema([
+          { name: free.name, description: free.what, prices: p.free },
+          { name: `${blueprint.name}, up to 7 days`, description: blueprint.what, prices: p.short },
+          { name: `${blueprint.name}, 8+ days`, description: blueprint.what, prices: p.long },
+          { name: assisted.name, description: assisted.what, prices: p.assisted },
+        ], about)}
+      />
+    </>
+  );
 }
