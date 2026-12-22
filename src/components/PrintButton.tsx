@@ -1,5 +1,8 @@
 "use client";
 
+import { useLang } from "./LangProvider";
+
 export default function PrintButton() {
-  return <button type="button" className="btn-ghost" onClick={() => window.print()}>Print or save as PDF</button>;
+  const { t } = useLang();
+  return <button type="button" className="btn-ghost" onClick={() => window.print()}>{t("Print or save as PDF")}</button>;
 }

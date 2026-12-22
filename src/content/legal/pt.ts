@@ -30,7 +30,7 @@ export const pt: LegalTexts = {
           "A maior parte destes dados é fornecida por si. A morada de faturação e o país do cartão são-nos enviados pela Stripe, a nossa empresa de pagamentos, depois de pagar.",
           { head: ["Dados", "Para que os utilizamos", "Fundamento jurídico (RGPD)"], rows: [
             ["**A sua viagem**: cidades, datas, orçamento, classe, nível do hotel, número de adultos, idades das crianças, tipo de férias, motivo da viagem, opções de aluguer de carro e idade do condutor principal", "Verificar o seu orçamento e criar o seu Blueprint", "Diligências pré-contratuais a seu pedido e contrato"],
-            ["**A sua identificação**: nome, email, nacionalidade do passaporte (e uma segunda, se a indicar), país onde vive, preferências de viagem e notas que escrever", "Criar o seu Blueprint, preparar notas de entrada para a sua nacionalidade e contactá-lo(a) sobre a sua encomenda", "Contrato"],
+            ["**A sua identificação**: nome, email, nacionalidade do passaporte (e uma segunda, se a indicar), país onde vive, idioma, preferências de viagem e notas que escrever", "Criar o seu Blueprint, preparar notas de entrada para a sua nacionalidade e contactá-lo(a) sobre a sua encomenda", "Contrato"],
             ["**Apenas na Reserva Assistida**: número de telefone, melhor hora para ligar e notas das nossas chamadas", "Ligar-lhe e orientar as suas reservas", "Contrato"],
             ["**Dados da fatura**: nome, morada e número fiscal para faturação, se os indicar", "Emitir a sua fatura. Um número de IVA da UE é também verificado no serviço VIES da UE", "Obrigação legal"],
             ["**Pagamento**: valor, data, referência do pagamento e reembolsos", "Confirmar o seu pagamento, manter a nossa contabilidade e fazer reembolsos", "Contrato e obrigação legal"],
@@ -43,7 +43,7 @@ export const pt: LegalTexts = {
           "Se viajar com outras pessoas, perguntamos apenas quantos são os adultos e as idades das crianças, não os nomes. Não acrescente às notas dados de outras pessoas sem o acordo delas.",
         ] },
         { id: "ai", title: "Planeamento automático e IA", body: [
-          "O nosso software cria e verifica o seu Blueprint automaticamente. Quando é utilizada IA para o plano diário e as notas de entrada, enviamos ao fornecedor de IA a sua viagem, as idades dos viajantes, a nacionalidade, as preferências de viagem e as notas que escreveu. Não enviamos o seu nome, email, número de telefone nem dados de pagamento.",
+          "O nosso software cria e verifica o seu Blueprint automaticamente. Quando é utilizada IA para o plano dia a dia e as notas de entrada, enviamos ao fornecedor de IA a sua viagem, as idades dos viajantes, a nacionalidade, as preferências de viagem e as notas que escreveu. Não enviamos o seu nome, email, número de telefone nem dados de pagamento.",
           "Isto não dá origem a decisões com efeitos jurídicos, ou efeitos graves semelhantes, sobre si. É sempre o cliente quem escolhe o que reservar, e pode pedir a uma pessoa que analise qualquer resultado.",
         ] },
         { id: "sharing", title: "Quem recebe os seus dados", body: [
@@ -51,7 +51,7 @@ export const pt: LegalTexts = {
           { head: ["Quem", "Para quê", "O que recebe"], rows: [
             ["**Render** (EUA), com servidores em Frankfurt, na Alemanha, e **Cloudflare**, utilizada pela Render", "Alojar o site e guardar os seus dados", "Tudo o que está guardado no site e dados técnicos, como o seu endereço de internet"],
             ["**Stripe**", "Receber pagamentos e fazer reembolsos", "O seu email, o valor, um número de encomenda e os dados do cartão e de faturação que escrever na página da Stripe. Consulte a [política de privacidade da Stripe](https://stripe.com/privacy)"],
-            ["**Anthropic**", "IA para o plano diário e as notas de entrada", "Os dados da viagem indicados acima, sem o seu nome nem os seus contactos"],
+            ["**Anthropic**", "IA para o plano dia a dia e as notas de entrada", "Os dados da viagem indicados acima, sem o seu nome nem os seus contactos"],
             ["**Duffel** (Reino Unido)", "Preços de voos", "Percurso, datas, classe, número de adultos e idades das crianças. Sem nomes nem contactos"],
             ["**Google Maps**", "Tempos de percurso", "Apenas nomes de cidades"],
             ["**O nosso centro de atendimento na África do Sul**", "Chamadas da Reserva Assistida, se a comprar", "Nome, número de telefone, país e plano da viagem. Não recebe o seu email, a nacionalidade, as notas nem os pagamentos"],
@@ -112,9 +112,9 @@ export const pt: LegalTexts = {
     },
     terms: {
       title: "Termos de Utilização",
-      description: "Os termos para utilizar a Travelfolio e comprar um Trip Blueprint ou a Reserva Assistida, incluindo os reembolsos e o direito de livre resolução.",
+      description: "Os termos para utilizar a Travelfolio e comprar um Blueprint de viagem ou a Reserva Assistida, incluindo os reembolsos e o direito de livre resolução.",
       intro: [
-        "Estes termos aplicam-se quando utiliza este site ou compra um Trip Blueprint ou a Reserva Assistida. Não retiram nenhum direito que a lei lhe confira como consumidor.",
+        "Estes termos aplicam-se quando utiliza este site ou compra um Blueprint de viagem ou a Reserva Assistida. Não retiram nenhum direito que a lei lhe confira como consumidor.",
       ],
       sections: [
         { id: "who", title: "Quem somos", body: [
@@ -124,19 +124,19 @@ export const pt: LegalTexts = {
           "Vendemos planeamento de viagens, não viagens.",
           { list: [
             "**Verificação gratuita do orçamento**: uma estimativa imediata que indica se a viagem cabe no seu orçamento.",
-            "**Trip Blueprint**: um plano online com opções de voos, alojamento, transportes e atividades, um plano diário, custos e ligações para reservar.",
+            "**Blueprint de viagem**: um plano online com opções de voos, alojamento, transportes e atividades, um plano dia a dia, custos e ligações para reservar.",
             "**Reserva Assistida**: um Blueprint e uma chamada telefónica em que um assistente o(a) orienta enquanto faz as reservas.",
           ] },
           "Não vendemos, organizamos nem combinamos serviços de viagem, e nunca recebemos pagamentos de voos, alojamento, aluguer de carros ou atividades. É o cliente quem reserva e paga a cada fornecedor, em seu próprio nome. Esse contrato é celebrado entre o cliente e o fornecedor, nas condições do fornecedor, que é o responsável pelo serviço.",
         ] },
         { id: "buying", title: "Comprar os nossos serviços", body: [
-          "Tem de ter pelo menos 18 anos e indicar dados corretos. Pode voltar atrás e alterar a encomenda até pagar. O contrato começa quando o seu pagamento é confirmado. Pode comprar em inglês, ou em português onde o site o disponibilizar.",
+          "Tem de ter pelo menos 18 anos e indicar dados corretos. Pode voltar atrás e alterar a encomenda até pagar. O contrato começa quando o seu pagamento é confirmado. Pode comprar em português ou em inglês.",
           "O preço é apresentado antes de pagar, em euros ou em rands, e inclui o IVA aplicável. O pagamento é processado pela Stripe. O comprovativo de pagamento fica na página da sua viagem, e pode [pedir a sua fatura](/invoice).",
           "Normalmente, o Blueprint fica pronto poucos minutos depois do pagamento, na página da sua viagem. Se não o conseguirmos concluir automaticamente, entraremos em contacto para alterar a viagem ou fazer o reembolso. As chamadas da Reserva Assistida começam quando o Blueprint estiver pronto.",
         ] },
         { id: "prices", title: "Preços e informações no seu Blueprint", body: [
           "Cada Blueprint indica que preços vieram de uma fonte em tempo real e quais são estimativas. Ambos podem mudar antes de reservar, e a disponibilidade não é garantida. Confirme sempre o preço, as datas e as condições no site do fornecedor antes de pagar.",
-          "Partes do Blueprint, como o plano diário e as notas de entrada, podem ser escritas por IA e conter erros. Verifique os factos que forem importantes para si.",
+          "Partes do Blueprint, como o plano dia a dia e as notas de entrada, podem ser escritas por IA e conter erros. Verifique os factos que forem importantes para si.",
           "**As regras sobre passaportes, vistos, trânsito e saúde são apenas uma orientação.** Cabe-lhe confirmá-las junto de fontes oficiais e ter os documentos e o seguro adequados.",
         ] },
         { id: "refunds", title: "Quando fazemos o reembolso", body: [
@@ -152,12 +152,12 @@ export const pt: LegalTexts = {
           "Como consumidor, pode cancelar a sua compra no prazo de 14 dias, sem indicar o motivo. Damos este direito aos clientes de todos os países.",
           "Como o Blueprint é entregue online quase de imediato, pedimos-lhe no pagamento que aceite que comecemos logo. Se aceitar:",
           { list: [
-            "**Trip Blueprint**: perde o direito de livre resolução quando o seu Blueprint for entregue.",
+            "**Blueprint de viagem**: perde o direito de livre resolução quando o seu Blueprint for entregue.",
             "**Reserva Assistida**: perde esse direito quando a reserva orientada estiver concluída. Se cancelar depois da entrega do Blueprint mas antes desse momento, ficamos com o preço do Blueprint em separado e reembolsamos o restante.",
           ] },
           "Mantém os 14 dias completos se não obtivermos essa aceitação ou não lha confirmarmos nos termos da lei. Os reembolsos da secção anterior aplicam-se em qualquer caso.",
           `Para cancelar, envie uma mensagem clara para ${mail} antes do fim dos 14 dias. Pode utilizar este texto, mas não é obrigatório:`,
-          `"À ${C.name}, ${C.addressPt}, ${C.email}: comunico que resolvo o meu contrato relativo ao seguinte serviço: [Trip Blueprint ou Reserva Assistida]. Encomendado em: [data]. Referência de reserva: [TRV-...]. Nome: [o seu nome]. Morada: [a sua morada]. Data: [hoje]."`,
+          `"À ${C.name}, ${C.addressPt}, ${C.email}: comunico que resolvo o meu contrato relativo ao seguinte serviço: [Blueprint de viagem ou Reserva Assistida]. Encomendado em: [data]. Referência de reserva: [TRV-...]. Nome: [o seu nome]. Morada: [a sua morada]. Data: [hoje]."`,
           "Faremos o reembolso no prazo de 14 dias após a sua mensagem, pelo meio de pagamento que utilizou e sem custos para si.",
         ] },
         { id: "assisted", title: "Chamadas da Reserva Assistida", body: [

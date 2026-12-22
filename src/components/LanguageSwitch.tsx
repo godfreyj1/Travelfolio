@@ -4,11 +4,15 @@ import { usePathname } from "next/navigation";
 import type { MouseEvent } from "react";
 import { barePath, href, HTML_LANG, LANG_COOKIE, LANG_NAME, LANGS, type Lang } from "@/lib/i18n";
 
+const remember = (to: Lang) => {
+  document.cookie = `${LANG_COOKIE}=${to}; path=/; max-age=31536000; samesite=lax${window.location.protocol === "https:" ? "; secure" : ""}`;
+};
+
 /** Plain links to the same page in each language, so they also work for search engines and without JavaScript. */
 export default function LanguageSwitch({ lang }: { lang: Lang }) {
   const path = barePath(usePathname());
   function choose(e: MouseEvent<HTMLAnchorElement>, to: Lang) {
-    document.cookie = `${LANG_COOKIE}=${to}; path=/; max-age=31536000; samesite=lax${window.location.protocol === "https:" ? "; secure" : ""}`;
+    remember(to);
     e.currentTarget.href = href(to, path) + window.location.search + window.location.hash;
   }
   return (

@@ -1,4 +1,5 @@
 /** Turns the traveller's search into concrete stops, dates and flight slices. */
+import { plain, type Translate } from "./i18n";
 import { findPlace, suggestStops } from "./places";
 import type { SearchContext, Slice, StopPlan } from "./providers/types";
 import type { BlueprintDetails, BudgetCheckInput, Cabin } from "./types";
@@ -83,17 +84,17 @@ export function contextFor(check: BudgetCheckInput, details?: BlueprintDetails):
 }
 
 const PATTERN_LABEL = { return: "return flights", open_jaw: "open-jaw flights", multi_city: "multi-city flights" } as const;
-export const patternLabel = (check: BudgetCheckInput) => (check.stops?.length > 1 ? PATTERN_LABEL[check.flightPattern] : "return flights");
+export const patternLabel = (check: BudgetCheckInput, t: Translate = plain) => t(check.stops?.length > 1 ? PATTERN_LABEL[check.flightPattern] : "return flights");
 const cityOf = (code: string) => findPlace(code)?.city ?? code;
 
 /** "Lisbon → Tokyo" or "Lisbon → Rome, Florence, Venice". */
-export function tripTitle(check: BudgetCheckInput): string {
+export function tripTitle(check: BudgetCheckInput, t: Translate = plain): string {
   const stops = check.stops?.length ? check.stops : [{ code: check.destination, nights: check.days - 1 }];
-  return `${cityOf(check.origin)} → ${stops.map((s) => cityOf(s.code)).join(", ")}`;
+  return `${t(cityOf(check.origin))} → ${stops.map((s) => t(cityOf(s.code))).join(", ")}`;
 }
 
 /** "Rome 4 nights → Florence 3 nights" for multi-city trips, else "". */
-export function routeLine(check: BudgetCheckInput): string {
+export function routeLine(check: BudgetCheckInput, t: Translate = plain): string {
   if (!check.stops || check.stops.length < 2) return "";
-  return check.stops.map((s) => `${cityOf(s.code)} ${s.nights} night${s.nights > 1 ? "s" : ""}`).join(" → ");
+  return check.stops.map((s) => `${t(cityOf(s.code))} ${t(s.nights > 1 ? "{n} nights" : "{n} night", { n: s.nights })}`).join(" → ");
 }

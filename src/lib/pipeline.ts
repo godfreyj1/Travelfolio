@@ -45,7 +45,7 @@ export async function draftOrder(id: string) {
     const checks = verifyBlueprint(order.check, order.details, [], false);
     return updateOrder(id, (o) => ({ status: afterDraft(o, true), options: [], checks, reviewerNotes: "No flights met the routing/connection rules. Contact the customer: change the trip or refund." }));
   }
-  const draft = await draftItinerary(order.check, order.details, options[0]);
+  const draft = await draftItinerary(order.check, order.details, options[0], order.lang);
   const flights = options[0].lines.find((l) => l.category === "flights")?.amount ?? 0;
   const insights = [...freeInsights(order.check, flights), ...fullInsights(order.check, options[0])];
   const checks = verifyBlueprint(order.check, order.details, options, Boolean(draft.entry));

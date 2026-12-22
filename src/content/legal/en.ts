@@ -33,7 +33,7 @@ export const en: LegalTexts = {
           "Most of this comes from you. The billing address and card country come from Stripe, our payment company, after you pay.",
           { head: ["Data", "Why we use it", "Legal basis (GDPR)"], rows: [
             ["**Your trip**: cities, dates, budget, cabin, hotel level, number of adults, children's ages, type of holiday, reason for travel, hire car choices and the main driver's age", "To check your budget and build your Blueprint", "Steps you ask for before a contract, and the contract"],
-            ["**You**: name, email, passport nationality (and a second one if you add it), country you live in, travel preferences, notes you write", "To build your Blueprint, prepare entry notes for your nationality and contact you about your order", "Contract"],
+            ["**You**: name, email, passport nationality (and a second one if you add it), country you live in, language, travel preferences, notes you write", "To build your Blueprint, prepare entry notes for your nationality and contact you about your order", "Contract"],
             ["**Assisted Booking only**: phone number, best time to call, notes of our calls", "To call you and guide you through booking", "Contract"],
             ["**Invoice details**: billing name, address and tax number, if you give them", "To issue your invoice. An EU VAT number is also checked in the EU's VIES service", "Legal obligation"],
             ["**Payment**: amount, date, payment reference, refunds", "To confirm your payment, keep our accounts and make refunds", "Contract and legal obligation"],
@@ -133,7 +133,7 @@ export const en: LegalTexts = {
           "We don't sell, organise or combine travel services, and we never take payment for flights, stays, car hire or activities. You book and pay each supplier yourself, in your own name. That contract is between you and the supplier, on the supplier's terms, and the supplier is responsible for the service.",
         ] },
         { id: "buying", title: "Buying from us", body: [
-          "You must be at least 18 and give correct details. You can go back and change your order until you pay. The contract starts when your payment is confirmed. You can buy in English, or in Portuguese where the site offers it.",
+          "You must be at least 18 and give correct details. You can go back and change your order until you pay. The contract starts when your payment is confirmed. You can buy in English or Portuguese.",
           "The price is shown before you pay, in euro or rand, and includes any VAT. Stripe handles the payment. Your proof of payment is on your trip page, and you can [ask for your invoice](/invoice).",
           "A Blueprint is usually ready within minutes of payment, on your trip page. If we can't complete it automatically, we'll contact you to change the trip or refund you. Assisted Booking calls start once the Blueprint is ready.",
         ] },

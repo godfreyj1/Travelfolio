@@ -1,8 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLang } from "./LangProvider";
 import { attribution } from "@/lib/attribution";
+import { fmt as money } from "@/lib/currency";
+import { href, HTML_LANG } from "@/lib/i18n";
 import { HOLIDAY_TYPES, REASONS } from "@/lib/labels";
 import { COUNTRY_TRIPS, PLACES, countryInfo, findPlace, suggestStops } from "@/lib/places";
 import { CAR_CLASS_LABEL } from "@/lib/providers/cars";
@@ -16,7 +19,6 @@ const CABINS: Array<[Cabin, string]> = [
   ["economy", "Economy"], ["premium_economy", "Premium Economy"], ["business", "Business"], ["first", "First"],
 ];
 const ORIGINS = [["LIS", "Lisbon"], ["OPO", "Porto"], ["JNB", "Johannesburg"], ["CPT", "Cape Town"]];
-const CITIES = [...PLACES].sort((a, b) => a.city.localeCompare(b.city));
 const TRIP_TABS: Array<[TripType, string, string]> = [
   ["single", "One place", "A city or resort"],
   ["multi", "Several cities", "Your own route, up to 5 stops"],
@@ -34,18 +36,18 @@ function inDays(n: number) {
   return d.toISOString().slice(0, 10);
 }
 
-const fmt = (n: number, c: Currency) =>
-  new Intl.NumberFormat(c === "EUR" ? "en-IE" : "en-ZA", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
-
 const VERDICT = {
   feasible: { label: "Your budget works", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
   tight: { label: "Tight, but it fits", cls: "bg-amber-50 text-amber-800 border-amber-200" },
   unrealistic: { label: "Not at this cabin & budget", cls: "bg-rose-50 text-rose-800 border-rose-200" },
 };
-const cityName = (code: string) => findPlace(code)?.city ?? code;
 
 export default function BudgetCheckForm() {
   const router = useRouter();
+  const { lang, t } = useLang();
+  const fmt = (n: number, c: Currency) => money(n, c, lang);
+  const cityName = (code: string) => t(findPlace(code)?.city ?? code);
+  const CITIES = useMemo(() => PLACES.map((p) => ({ ...p, name: t(p.city) })).sort((a, b) => a.name.localeCompare(b.name, HTML_LANG[lang])), [lang]); // eslint-disable-line react-hooks/exhaustive-deps -- t follows lang
   const [f, setF] = useState<BudgetCheckInput>({
     origin: "LIS", destination: "TYO", tripType: "single", stops: [], flightPattern: "open_jaw",
     extras: { insurance: false, dailySpend: false, seats: false },
@@ -70,8 +72,8 @@ export default function BudgetCheckForm() {
     resultRef.current.focus({ preventScroll: true });
   }, [res]);
 
-  const toggleType = (t: HolidayType) =>
-    setF((p) => ({ ...p, holidayTypes: p.holidayTypes.includes(t) ? p.holidayTypes.filter((x) => x !== t) : [...p.holidayTypes, t] }));
+  const toggleType = (type: HolidayType) =>
+    setF((p) => ({ ...p, holidayTypes: p.holidayTypes.includes(type) ? p.holidayTypes.filter((x) => x !== type) : [...p.holidayTypes, type] }));
   const set = <K extends keyof BudgetCheckInput>(k: K, v: BudgetCheckInput[K]) => { setF((p) => ({ ...p, [k]: v })); setRes(null); };
   const setRoute2 = (r: Stop[]) => { setRoute(r); setRes(null); };
 
@@ -117,12 +119,12 @@ export default function BudgetCheckForm() {
     e.preventDefault();
     setBusy(true); setErr(null); setRes(null);
     try {
-      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload(), attribution: attribution() }) });
+      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload(), lang, attribution: attribution() }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       setRes(j);
     } catch (e) {
-      setErr((e as Error).message || "Something went wrong");
+      setErr((e as Error).message || t("Something went wrong"));
     } finally {
       setBusy(false);
     }
@@ -130,9 +132,9 @@ export default function BudgetCheckForm() {
 
   async function startBlueprint() {
     setBusy(true);
-    const r = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ check: payload(), attribution: attribution() }) });
+    const r = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ check: payload(), lang, attribution: attribution() }) });
     const j = await r.json();
-    if (r.ok) router.push(`/order/${j.id}`);
+    if (r.ok) router.push(href(lang, `/order/${j.id}`));
     else { setErr(j.error); setBusy(false); }
   }
 
@@ -143,51 +145,53 @@ export default function BudgetCheckForm() {
     ["Local transport", res.split.transport], ["Sightseeing", res.split.sightseeing], ["Extras", res.split.extras], ["FX & fee buffer", res.split.buffer],
   ] as const).filter(([k, v]) => v > 0 || ["Flights", "Lodging", "FX & fee buffer"].includes(k)) : [];
 
+  const where = (w: "pickup" | "dropoff") => t(w === "pickup" ? "Pick up" : "Drop off");
+
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <form onSubmit={check} className="card grid gap-4 sm:grid-cols-2 lg:col-span-3">
         <div className="rounded-xl bg-brand-soft p-4 sm:col-span-2">
-          <label className="label text-brand-dark" htmlFor="budget">1. Your hard budget for the whole trip</label>
+          <label className="label text-brand-dark" htmlFor="budget">{t("1. Your hard budget for the whole trip")}</label>
           <div className="flex gap-2">
-            <select aria-label="Currency" className="input max-w-32 flex-none" value={f.currency} onChange={(e) => set("currency", e.target.value as Currency)}>
+            <select aria-label={t("Currency")} className="input max-w-32 flex-none" value={f.currency} onChange={(e) => set("currency", e.target.value as Currency)}>
               <option value="EUR">EUR €</option><option value="ZAR">ZAR R</option>
             </select>
             <input id="budget" type="number" min={1} className="input text-lg font-semibold" value={f.budget} onChange={(e) => set("budget", Number(e.target.value))} required />
           </div>
-          <p className="mt-1 text-xs text-slate-500">Covers flights, hotels, travel between cities, local transport and sights{f.extras.dailySpend ? ", plus meals" : ". Meals and shopping sit outside the cap unless you tick them below"}.</p>
+          <p className="mt-1 text-xs text-slate-500">{t(f.extras.dailySpend ? "Covers flights, hotels, travel between cities, local transport and sights, plus meals." : "Covers flights, hotels, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you tick them below.")}</p>
         </div>
         <fieldset className="sm:col-span-2">
-          <legend className="label">2. Where to?</legend>
+          <legend className="label">{t("2. Where to?")}</legend>
           <div role="tablist" className="grid grid-cols-3 gap-2">
             {TRIP_TABS.map(([k, l, sub]) => (
               <button type="button" role="tab" key={k} aria-selected={f.tripType === k} onClick={() => set("tripType", k)}
                 className={`rounded-xl border px-3 py-2 text-left text-sm ${f.tripType === k ? "border-brand bg-brand text-white" : "border-slate-300 bg-white hover:border-brand"}`}>
-                <span className="block font-semibold">{l}</span>
-                <span className={`block text-xs ${f.tripType === k ? "text-white/80" : "text-slate-500"}`}>{sub}</span>
+                <span className="block font-semibold">{t(l)}</span>
+                <span className={`block text-xs ${f.tripType === k ? "text-white/80" : "text-slate-500"}`}>{t(sub)}</span>
               </button>
             ))}
           </div>
         </fieldset>
 
         <div>
-          <label className="label" htmlFor="origin">From</label>
+          <label className="label" htmlFor="origin">{t("From")}</label>
           <select id="origin" className="input" value={f.origin} onChange={(e) => onOrigin(e.target.value)}>
-            {ORIGINS.map(([c, n]) => <option key={c} value={c}>{n} ({c})</option>)}
+            {ORIGINS.map(([c, n]) => <option key={c} value={c}>{t(n)} ({c})</option>)}
           </select>
         </div>
         {f.tripType === "single" && (
           <div>
-            <label className="label" htmlFor="dest">To</label>
+            <label className="label" htmlFor="dest">{t("To")}</label>
             <select id="dest" className="input" value={f.destination} onChange={(e) => set("destination", e.target.value)}>
-              {CITIES.filter((p) => p.code !== f.origin).map((p) => <option key={p.code} value={p.code}>{p.city} ({countryInfo(p.country)?.name ?? p.country})</option>)}
+              {CITIES.filter((p) => p.code !== f.origin).map((p) => <option key={p.code} value={p.code}>{p.name} ({t(countryInfo(p.country)?.name ?? p.country)})</option>)}
             </select>
           </div>
         )}
         {f.tripType === "country" && (
           <div>
-            <label className="label" htmlFor="country">Country</label>
+            <label className="label" htmlFor="country">{t("Country")}</label>
             <select id="country" className="input" value={country} onChange={(e) => { setCountry(e.target.value); setRes(null); }}>
-              {COUNTRY_TRIPS.map((c) => <option key={c} value={c}>{countryInfo(c)?.name ?? c}</option>)}
+              {COUNTRY_TRIPS.map((c) => <option key={c} value={c}>{t(countryInfo(c)?.name ?? c)}</option>)}
             </select>
           </div>
         )}
@@ -195,65 +199,65 @@ export default function BudgetCheckForm() {
 
         {f.tripType === "multi" && (
           <div className="sm:col-span-2">
-            <p className="label">Your route, in visiting order</p>
+            <p className="label">{t("Your route, in visiting order")}</p>
             <ol className="space-y-2">
               {route.map((s, i) => (
                 <li key={i} className="flex items-center gap-2">
                   <span className="w-5 text-sm font-semibold text-slate-500">{i + 1}</span>
-                  <select aria-label={`City ${i + 1}`} className="input" value={s.code} onChange={(e) => setRoute2(route.map((x, j) => (j === i ? { ...x, code: e.target.value } : x)))}>
-                    {CITIES.filter((p) => p.code !== f.origin).map((p) => <option key={p.code} value={p.code}>{p.city}</option>)}
+                  <select aria-label={t("City {n}", { n: i + 1 })} className="input" value={s.code} onChange={(e) => setRoute2(route.map((x, j) => (j === i ? { ...x, code: e.target.value } : x)))}>
+                    {CITIES.filter((p) => p.code !== f.origin).map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
                   </select>
-                  <input aria-label={`Nights in city ${i + 1}`} type="number" min={1} max={30} className="input w-20" value={s.nights}
+                  <input aria-label={t("Nights in city {n}", { n: i + 1 })} type="number" min={1} max={30} className="input w-20" value={s.nights}
                     onChange={(e) => setRoute2(route.map((x, j) => (j === i ? { ...x, nights: Math.max(1, Number(e.target.value)) } : x)))} />
-                  <span className="text-xs text-slate-500">nights</span>
+                  <span className="text-xs text-slate-500">{t("nights")}</span>
                   <button type="button" className="text-sm text-slate-500 hover:text-rose-700 disabled:opacity-30" disabled={route.length <= 2}
-                    onClick={() => setRoute2(route.filter((_, j) => j !== i))} aria-label={`Remove city ${i + 1}`}>✕</button>
+                    onClick={() => setRoute2(route.filter((_, j) => j !== i))} aria-label={t("Remove city {n}", { n: i + 1 })}>✕</button>
                 </li>
               ))}
             </ol>
             {route.length < 5 && (
               <button type="button" className="mt-2 text-sm font-semibold text-brand" onClick={() => setRoute2([...route, { code: CITIES.find((p) => !route.some((r) => r.code === p.code) && p.code !== f.origin)!.code, nights: 3 }])}>
-                + Add a city
+                + {t("Add a city")}
               </button>
             )}
           </div>
         )}
 
         <div>
-          <label className="label" htmlFor="date">Departure date</label>
+          <label className="label" htmlFor="date">{t("Departure date")}</label>
           <input id="date" type="date" className="input" min={inDays(3)} value={f.departDate} onChange={(e) => set("departDate", e.target.value)} required />
         </div>
         {f.tripType === "multi" ? (
           <div>
-            <p className="label">Trip length</p>
-            <p className="py-2 text-sm">{days} days ({days - 1} nights)</p>
+            <p className="label">{t("Trip length")}</p>
+            <p className="py-2 text-sm">{t("{n} days", { n: days })} ({t(days > 2 ? "{n} nights" : "{n} night", { n: days - 1 })})</p>
           </div>
         ) : (
           <div>
-            <label className="label" htmlFor="days">Trip length (days)</label>
+            <label className="label" htmlFor="days">{t("Trip length (days)")}</label>
             <input id="days" type="number" min={2} max={60} className="input" value={f.days} onChange={(e) => set("days", Number(e.target.value))} required />
           </div>
         )}
 
         {f.tripType === "country" && suggested.length > 0 && (
           <div className="rounded-xl bg-brand-soft px-4 py-3 text-sm sm:col-span-2">
-            <p className="font-semibold">Suggested route: {suggested.map((s) => `${cityName(s.code)} (${s.nights} nights)`).join(" → ")}</p>
+            <p className="font-semibold">{t("Suggested route:")} {suggested.map((s) => `${cityName(s.code)} (${t(s.nights > 1 ? "{n} nights" : "{n} night", { n: s.nights })})`).join(" → ")}</p>
             <button type="button" className="mt-1 text-xs font-semibold text-brand" onClick={() => { setRoute(suggested); set("tripType", "multi"); }}>
-              Change the cities or nights
+              {t("Change the cities or nights")}
             </button>
           </div>
         )}
 
         {several && (
           <fieldset className="sm:col-span-2">
-            <legend className="label">How should the flights work?</legend>
+            <legend className="label">{t("How should the flights work?")}</legend>
             <div className="grid gap-2 sm:grid-cols-3">
               {PATTERNS.map(([k, l, sub]) => (
                 <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${f.flightPattern === k ? "border-brand bg-brand-soft" : "border-slate-300"}`}>
                   <span className="flex items-center gap-2 font-semibold">
-                    <input type="radio" name="pattern" checked={f.flightPattern === k} onChange={() => set("flightPattern", k)} />{l}
+                    <input type="radio" name="pattern" checked={f.flightPattern === k} onChange={() => set("flightPattern", k)} />{t(l)}
                   </span>
-                  <span className="mt-1 block text-xs text-slate-600">{sub}</span>
+                  <span className="mt-1 block text-xs text-slate-600">{t(sub)}</span>
                 </label>
               ))}
             </div>
@@ -261,144 +265,144 @@ export default function BudgetCheckForm() {
         )}
 
         <div>
-          <label className="label" htmlFor="cabin">{split ? "Outbound cabin" : "Cabin class"}</label>
+          <label className="label" htmlFor="cabin">{t(split ? "Outbound cabin" : "Cabin class")}</label>
           <select id="cabin" className="input" value={f.cabin} onChange={(e) => set("cabin", e.target.value as Cabin)}>
-            {CABINS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+            {CABINS.map(([c, n]) => <option key={c} value={c}>{t(n)}</option>)}
           </select>
           <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
-            <input type="checkbox" checked={split} onChange={(e) => { setSplit(e.target.checked); if (e.target.checked && !f.returnCabin) set("returnCabin", f.cabin); }} /> Different cabin on the way home
+            <input type="checkbox" checked={split} onChange={(e) => { setSplit(e.target.checked); if (e.target.checked && !f.returnCabin) set("returnCabin", f.cabin); }} /> {t("Different cabin on the way home")}
           </label>
-          {several && <p className="mt-1 text-xs text-slate-500">Applies to the long-haul flights. Flights between cities are economy.</p>}
+          {several && <p className="mt-1 text-xs text-slate-500">{t("Applies to the long-haul flights. Flights between cities are economy.")}</p>}
         </div>
         {split ? (
           <div>
-            <label className="label" htmlFor="rcabin">Cabin home</label>
+            <label className="label" htmlFor="rcabin">{t("Cabin home")}</label>
             <select id="rcabin" className="input" value={f.returnCabin ?? f.cabin} onChange={(e) => set("returnCabin", e.target.value as Cabin)}>
-              {CABINS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+              {CABINS.map(([c, n]) => <option key={c} value={c}>{t(n)}</option>)}
             </select>
           </div>
         ) : (
           <div>
-            <label className="label" htmlFor="flex">Date flexibility</label>
+            <label className="label" htmlFor="flex">{t("Date flexibility")}</label>
             <select id="flex" className="input" value={f.flexDays} onChange={(e) => set("flexDays", Number(e.target.value))}>
-              <option value={0}>Exact dates</option><option value={1}>± 1 day</option><option value={3}>± 3 days</option>
+              <option value={0}>{t("Exact dates")}</option><option value={1}>{t("± 1 day")}</option><option value={3}>{t("± 3 days")}</option>
             </select>
           </div>
         )}
         <div className="grid grid-cols-3 gap-2 sm:col-span-2">
           <div>
-            <label className="label" htmlFor="adults">Adults</label>
+            <label className="label" htmlFor="adults">{t("Adults")}</label>
             <input id="adults" type="number" min={1} max={9} className="input" value={f.adults} onChange={(e) => set("adults", Number(e.target.value))} />
           </div>
           <div>
-            <label className="label" htmlFor="kids">Child ages</label>
-            <input id="kids" placeholder="e.g. 4, 9" className="input" value={kids}
+            <label className="label" htmlFor="kids">{t("Child ages")}</label>
+            <input id="kids" placeholder={t("e.g. 4, 9")} className="input" value={kids}
               onChange={(e) => { setKids(e.target.value); set("childAges", e.target.value.split(",").map((s) => s.trim()).filter(Boolean).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 17)); }} />
           </div>
           <div>
-            <label className="label" htmlFor="rooms">Rooms</label>
+            <label className="label" htmlFor="rooms">{t("Rooms")}</label>
             <input id="rooms" type="number" min={1} max={5} className="input" value={f.rooms} onChange={(e) => set("rooms", Number(e.target.value))} />
           </div>
         </div>
         <div>
-          <label className="label" htmlFor="stars">Hotel level</label>
+          <label className="label" htmlFor="stars">{t("Hotel level")}</label>
           <select id="stars" className="input" value={f.hotelStars} onChange={(e) => set("hotelStars", Number(e.target.value))}>
-            <option value={2}>2-star (budget)</option><option value={3}>3-star</option><option value={4}>4-star</option><option value={5}>5-star</option>
+            <option value={2}>{t("2-star (budget)")}</option><option value={3}>{t("3-star")}</option><option value={4}>{t("4-star")}</option><option value={5}>{t("5-star")}</option>
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="reason">Reason for travelling</label>
+          <label className="label" htmlFor="reason">{t("Reason for travelling")}</label>
           <select id="reason" className="input" value={f.reason} onChange={(e) => set("reason", e.target.value as TravelReason)}>
-            {REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            {REASONS.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}
           </select>
         </div>
         <fieldset className="sm:col-span-2">
-          <legend className="label">Flight routing</legend>
+          <legend className="label">{t("Flight routing")}</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "direct"} onChange={() => set("routing", "direct")} />Direct flights only</label>
-            <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "flexible"} onChange={() => set("routing", "flexible")} />Flexible (connections of 90 minutes or more)</label>
+            <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "direct"} onChange={() => set("routing", "direct")} />{t("Direct flights only")}</label>
+            <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "flexible"} onChange={() => set("routing", "flexible")} />{t("Flexible (connections of 90 minutes or more)")}</label>
           </div>
         </fieldset>
         <fieldset className="sm:col-span-2">
-          <legend className="label">Do you need a hire car?</legend>
+          <legend className="label">{t("Do you need a hire car?")}</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            <label className="flex items-center gap-2"><input type="radio" name="car" checked={!car} onChange={() => wantCar(false)} />No</label>
-            <label className="flex items-center gap-2"><input type="radio" name="car" checked={Boolean(car)} onChange={() => wantCar(true)} />Yes, include car hire in my budget</label>
+            <label className="flex items-center gap-2"><input type="radio" name="car" checked={!car} onChange={() => wantCar(false)} />{t("No")}</label>
+            <label className="flex items-center gap-2"><input type="radio" name="car" checked={Boolean(car)} onChange={() => wantCar(true)} />{t("Yes, include car hire in my budget")}</label>
           </div>
           {car && (
             <div className="mt-3 grid gap-3 rounded-xl border border-brand-mist bg-brand-soft p-4 sm:grid-cols-2">
               {(["pickup", "dropoff"] as const).map((w) => (
                 <div key={w} className="space-y-2">
-                  <p className="text-sm font-semibold">{w === "pickup" ? "Pick up" : "Drop off"}</p>
+                  <p className="text-sm font-semibold">{where(w)}</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <select aria-label={`${w} city`} className="input" value={car[`${w}City`]} onChange={(e) => setC(`${w}City`, e.target.value)}>
-                      {CITIES.map((p) => <option key={p.code} value={p.code}>{p.city}</option>)}
+                    <select aria-label={`${where(w)}: ${t("City")}`} className="input" value={car[`${w}City`]} onChange={(e) => setC(`${w}City`, e.target.value)}>
+                      {CITIES.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
                     </select>
-                    <select aria-label={`${w} location`} className="input" value={car[`${w}At`]} onChange={(e) => setC(`${w}At`, e.target.value as CarHire["pickupAt"])}>
-                      <option value="airport">Airport</option><option value="city">City centre</option>
+                    <select aria-label={`${where(w)}: ${t("Location")}`} className="input" value={car[`${w}At`]} onChange={(e) => setC(`${w}At`, e.target.value as CarHire["pickupAt"])}>
+                      <option value="airport">{t("Airport")}</option><option value="city">{t("City centre")}</option>
                     </select>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <input aria-label={`${w} date`} type="date" className="input" min={f.departDate} max={tripEnd} value={car[`${w}Date`]} onChange={(e) => setC(`${w}Date`, e.target.value)} />
-                    <input aria-label={`${w} time`} type="time" className="input" value={car[`${w}Time`]} onChange={(e) => setC(`${w}Time`, e.target.value)} />
+                    <input aria-label={`${where(w)}: ${t("Date")}`} type="date" className="input" min={f.departDate} max={tripEnd} value={car[`${w}Date`]} onChange={(e) => setC(`${w}Date`, e.target.value)} />
+                    <input aria-label={`${where(w)}: ${t("Time")}`} type="time" className="input" value={car[`${w}Time`]} onChange={(e) => setC(`${w}Time`, e.target.value)} />
                   </div>
                 </div>
               ))}
               <div>
-                <label className="label" htmlFor="carclass">Car class</label>
+                <label className="label" htmlFor="carclass">{t("Car class")}</label>
                 <select id="carclass" className="input" value={car.carClass} onChange={(e) => setC("carClass", e.target.value as CarClass)}>
-                  {(Object.keys(CAR_CLASS_LABEL) as CarClass[]).map((k) => <option key={k} value={k}>{CAR_CLASS_LABEL[k]}</option>)}
+                  {(Object.keys(CAR_CLASS_LABEL) as CarClass[]).map((k) => <option key={k} value={k}>{t(CAR_CLASS_LABEL[k])}</option>)}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="label" htmlFor="gearbox">Gearbox</label>
+                  <label className="label" htmlFor="gearbox">{t("Gearbox")}</label>
                   <select id="gearbox" className="input" value={car.transmission} onChange={(e) => setC("transmission", e.target.value as CarHire["transmission"])}>
-                    <option value="manual">Manual</option><option value="automatic">Automatic</option>
+                    <option value="manual">{t("Manual")}</option><option value="automatic">{t("Automatic")}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="label" htmlFor="dage">Driver age</label>
+                  <label className="label" htmlFor="dage">{t("Driver age")}</label>
                   <input id="dage" type="number" min={18} max={99} className="input" value={car.driverAge} onChange={(e) => setC("driverAge", Number(e.target.value))} />
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm sm:col-span-2">
-                <label className="flex items-center gap-2 whitespace-nowrap">Child seats
+                <label className="flex items-center gap-2 whitespace-nowrap">{t("Child seats")}
                   <input type="number" min={0} max={4} className="input w-16" value={car.extras.childSeats} onChange={(e) => setC("extras", { ...car.extras, childSeats: Number(e.target.value) })} />
                 </label>
                 {([["additionalDriver", "Additional driver"], ["gps", "GPS"], ["fullCover", "Zero-excess cover"]] as const).map(([k, l]) => (
                   <label key={k} className="flex items-center gap-2">
-                    <input type="checkbox" checked={car.extras[k]} onChange={(e) => setC("extras", { ...car.extras, [k]: e.target.checked })} />{l}
+                    <input type="checkbox" checked={car.extras[k]} onChange={(e) => setC("extras", { ...car.extras, [k]: e.target.checked })} />{t(l)}
                   </label>
                 ))}
               </div>
-              <p className="text-xs text-slate-600 sm:col-span-2">We add a fuel and tolls allowance, airport and one-way fees, and a young-driver fee if the driver is under 25.</p>
+              <p className="text-xs text-slate-600 sm:col-span-2">{t("We add a fuel and tolls allowance, airport and one-way fees, and a young-driver fee if the driver is under 25.")}</p>
             </div>
           )}
         </fieldset>
         <fieldset className="sm:col-span-2">
-          <legend className="label">Type of holiday (pick any)</legend>
+          <legend className="label">{t("Type of holiday (pick any)")}</legend>
           <div className="flex flex-wrap gap-2">
             {HOLIDAY_TYPES.map(([k, l]) => (
               <button type="button" key={k} aria-pressed={f.holidayTypes.includes(k)} onClick={() => toggleType(k)}
                 className={`rounded-full border px-3 py-1 text-sm ${f.holidayTypes.includes(k) ? "border-brand bg-brand text-white" : "border-slate-300 bg-white text-slate-700 hover:border-brand"}`}>
-                {l}
+                {t(l)}
               </button>
             ))}
           </div>
         </fieldset>
         <fieldset className="sm:col-span-2">
-          <legend className="label">Also count inside my budget (optional)</legend>
+          <legend className="label">{t("Also count inside my budget (optional)")}</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             {([["insurance", "Travel insurance"], ["dailySpend", "Meals & spending money"], ["seats", "Seat selection"]] as const).map(([k, l]) => (
               <label key={k} className="flex items-center gap-2">
-                <input type="checkbox" checked={f.extras[k]} onChange={(e) => set("extras", { ...f.extras, [k]: e.target.checked })} />{l}
+                <input type="checkbox" checked={f.extras[k]} onChange={(e) => set("extras", { ...f.extras, [k]: e.target.checked })} />{t(l)}
               </label>
             ))}
           </div>
         </fieldset>
         <div className="sm:col-span-2">
-          <button className="btn w-full" disabled={busy}>{busy ? "Checking…" : "Check if my budget works (free)"}</button>
+          <button className="btn w-full" disabled={busy}>{busy ? t("Checking…") : t("Check if my budget works (free)")}</button>
           {err && <p className="mt-2 text-sm text-rose-700">{err}</p>}
         </div>
       </form>
@@ -406,28 +410,28 @@ export default function BudgetCheckForm() {
       <div ref={resultRef} tabIndex={-1} className="scroll-mt-6 outline-none lg:col-span-2" aria-live="polite">
         {!res ? (
           <div className="card bg-brand-soft/60 text-sm text-slate-600">
-            <p className="font-semibold text-ink">What you get in under 15 seconds</p>
+            <p className="font-semibold text-ink">{t("What you get in under 15 seconds")}</p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
-              <li>A verdict: feasible, tight or unrealistic</li>
-              <li>A split across flights, hotels, travel between cities, car hire, transport and sights</li>
-              <li>The lowest realistic total for this trip</li>
-              <li>Season and cheaper-date tips</li>
+              <li>{t("A verdict: feasible, tight or unrealistic")}</li>
+              <li>{t("A split across flights, hotels, travel between cities, car hire, transport and sights")}</li>
+              <li>{t("The lowest realistic total for this trip")}</li>
+              <li>{t("Season and cheaper-date tips")}</li>
             </ul>
           </div>
         ) : (
           <div className="card">
-            <div className={`rounded-lg border px-3 py-2 text-sm font-semibold ${VERDICT[res.verdict].cls}`}>{VERDICT[res.verdict].label}</div>
+            <div className={`rounded-lg border px-3 py-2 text-sm font-semibold ${VERDICT[res.verdict].cls}`}>{t(VERDICT[res.verdict].label)}</div>
             <p className="mt-3 text-sm text-slate-700">{res.message}</p>
-            {several && <p className="mt-2 text-xs text-slate-600">Route: {stops.map((s) => `${cityName(s.code)} ${s.nights}n`).join(" → ")}</p>}
+            {several && <p className="mt-2 text-xs text-slate-600">{t("Route:")} {stops.map((s) => `${cityName(s.code)} ${t("{n}n", { n: s.nights })}`).join(" → ")}</p>}
             {res.cheapestPossible > 0 && <dl className="mt-4 space-y-2 text-sm">
               {splitRows.map(([k, v]) => (
                 <div key={k}>
-                  <div className="flex justify-between"><dt>{k}</dt><dd className="font-mono">{fmt(v, res.currency)}</dd></div>
+                  <div className="flex justify-between"><dt>{t(k)}</dt><dd className="font-mono">{fmt(v, res.currency)}</dd></div>
                   <div className="h-1.5 rounded bg-brand-mist"><div className="h-1.5 rounded bg-brand" style={{ width: `${total ? (v / total) * 100 : 0}%` }} /></div>
                 </div>
               ))}
-              <div className="flex justify-between border-t pt-2 font-semibold"><dt>Estimated total</dt><dd className="font-mono">{fmt(total, res.currency)}</dd></div>
-              <div className="flex justify-between text-slate-500"><dt>Lowest possible version</dt><dd className="font-mono">{fmt(res.cheapestPossible, res.currency)}</dd></div>
+              <div className="flex justify-between border-t pt-2 font-semibold"><dt>{t("Estimated total")}</dt><dd className="font-mono">{fmt(total, res.currency)}</dd></div>
+              <div className="flex justify-between text-slate-500"><dt>{t("Lowest possible version")}</dt><dd className="font-mono">{fmt(res.cheapestPossible, res.currency)}</dd></div>
             </dl>}
             {res.insights?.length ? (
               <ul className="mt-4 space-y-2">
@@ -436,9 +440,9 @@ export default function BudgetCheckForm() {
                 ))}
               </ul>
             ) : null}
-            <p className="mt-3 text-xs text-slate-500">Estimate only. Next, preview your Blueprint free before you decide to buy it ({fmt(fee, f.currency)}).</p>
+            <p className="mt-3 text-xs text-slate-500">{t("Estimate only. Next, preview your Blueprint free before you decide to buy it ({amount}).", { amount: fmt(fee, f.currency) })}</p>
             {res.cheapestPossible > 0 && (res.verdict !== "unrealistic" || res.cheapestPossible <= f.budget) ? (
-              <button onClick={startBlueprint} className="btn mt-4 w-full" disabled={busy}>See my Blueprint preview (free)</button>
+              <button onClick={startBlueprint} className="btn mt-4 w-full" disabled={busy}>{t("See my Blueprint preview (free)")}</button>
             ) : null}
           </div>
         )}
