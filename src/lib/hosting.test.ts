@@ -6,6 +6,7 @@ import { publicUrl } from "./http";
 import { tidyOldData } from "./nightly";
 import { forwardedIp } from "./ratelimit";
 import { getOrder, saveOrder } from "./store";
+import { storageProblem } from "./storage";
 import type { Order } from "./types";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -27,6 +28,19 @@ it("uses Render's own address until a domain is set", () => {
   expect(publicUrl()).toBe("https://example.com");
   vi.stubEnv("PUBLIC_BASE_URL", " example.com ");
   expect(publicUrl()).toBe("https://example.com");
+});
+
+it("warns when Render would throw the orders away", async () => {
+  vi.stubEnv("RENDER", "");
+  expect(await storageProblem()).toBeNull();
+  vi.stubEnv("RENDER", "true");
+  vi.stubEnv("DATA_DIR", "");
+  expect(await storageProblem()).toContain("DATA_DIR isn't set");
+  vi.stubEnv("DATA_DIR", path.join(process.cwd(), "node_modules", ".tf-test"));
+  expect(await storageProblem()).toContain("isn't on a Render disk");
+  if (process.platform !== "linux") return;
+  vi.stubEnv("DATA_DIR", "/dev/shm/tf-test"); // a separate mount, like Render's disk
+  expect(await storageProblem()).toBeNull();
 });
 
 it("deletes old call details without new sales", async () => {

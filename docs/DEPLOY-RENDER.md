@@ -31,6 +31,9 @@ Where other guides say `.env.local`, use the **Environment** page.
 ## If a payment can't start
 Admin → **Activity** shows the reason, such as a missing or wrong Stripe key. **Settings → Connections** shows whether a Stripe key is set. Fix the value under **Environment**, then choose **Save and deploy**.
 
+## Check that orders are kept
+The disk only helps if the site writes to it. **Settings → Connections → Order storage** must say **OK**. If it doesn't, set `DATA_DIR` under **Environment** to exactly the disk's mount path, `/var/lib/travelfolio`. Until then the site refuses real payments, because the next update would erase the orders. Test payments still work.
+
 ## Daily running
 - **Updates**: a change merged into `main` goes live by itself. The site is away for a few seconds each time, because it has a disk.
 - **Backups**: Render copies the disk once a day and keeps each copy for 7 days ([disks](https://render.com/docs/disks)). Restoring one loses everything after it. For longer, download the spreadsheets from `/admin` regularly.

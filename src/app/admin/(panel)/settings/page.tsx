@@ -5,6 +5,7 @@ import { publicUrl } from "@/lib/http";
 import { demoAllowed, modeOf, paystackOn } from "@/lib/payments";
 import { apiKeyReady } from "@/lib/invoicing";
 import { connectionProblem } from "@/lib/primavera-client";
+import { storageProblem } from "@/lib/storage";
 import { getSettings, MARKET_LABEL } from "@/lib/settings";
 
 const FEES = [["short", "Blueprint, up to 7 days"], ["long", "Blueprint, 8 days or more"], ["assisted", "Assisted Booking"]] as const;
@@ -15,7 +16,9 @@ export default async function SettingsPage() {
   const base = publicUrl() || "https://your-domain";
   const set = (k: string) => Boolean(process.env[k]);
   const keyState = (on: boolean, p: "paystack" | "stripe") => (on ? (modeOf(p) === "live" ? "Connected, live: real money" : "Connected, test mode: no real money") : "Not connected");
+  const lost = await storageProblem();
   const status: Array<[string, string]> = [
+    ["Order storage", lost ?? "OK, kept when the site is updated"],
     [paystackOn() ? "Stripe (EUR)" : "Stripe (EUR and ZAR)", keyState(Boolean(process.env.STRIPE_SECRET_KEY?.trim()), "stripe")],
     ...(paystackOn() ? [["Paystack (ZAR)", keyState(true, "paystack")] as [string, string]] : []),
     ["Demo checkout", demoAllowed() ? "On: anyone can get a Blueprint without paying. Switch it off before launch" : "Off"],

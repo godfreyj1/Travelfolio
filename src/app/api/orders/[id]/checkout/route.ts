@@ -1,7 +1,8 @@
 import { audit } from "@/lib/audit";
 import { planningFee } from "@/lib/currency";
 import { attemptsOf } from "@/lib/billing";
-import { demoAllowed, startCheckout } from "@/lib/payments";
+import { storageProblem } from "@/lib/storage";
+import { demoAllowed, modeOf, startCheckout } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { countryOfIp } from "@/lib/geo";
 import { publicUrl } from "@/lib/http";
@@ -39,6 +40,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   };
   const base = publicUrl() || new URL(req.url).origin;
   try {
+    // Never take real money for an order that the next update would erase.
+    const lost = !demo && modeOf("stripe") === "live" ? await storageProblem() : null;
+    if (lost) throw new Error(lost);
     const { url, attempt } = await startCheckout(updated, base, demo);
     // Keep every checkout: the customer may go back and pay an earlier one.
     await updateOrder(id, (o) => ({ paymentRef: attempt.ref, attempts: [...(o.attempts ?? []).filter((a) => a.ref !== attempt.ref), { ...attempt, place }] }));

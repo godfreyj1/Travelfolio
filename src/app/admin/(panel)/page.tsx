@@ -9,13 +9,14 @@ import { dayOf, hoursSince, today } from "@/lib/dates";
 import { daysWaiting, readExports } from "@/lib/invoicing";
 import { liveProviders } from "@/lib/providers";
 import { getSettings } from "@/lib/settings";
+import { storageProblem } from "@/lib/storage";
 import { can, listStaff, OWNER } from "@/lib/staff";
 import { listOrders } from "@/lib/store";
 import { tripTitle } from "@/lib/trip";
 
 export default async function AdminHome() {
   const who = await requirePage("orders");
-  const [orders, staff, settings] = await Promise.all([listOrders(), listStaff(), getSettings()]);
+  const [orders, staff, settings, lost] = await Promise.all([listOrders(), listStaff(), getSettings(), storageProblem()]);
   const queue = orders.filter(isOpen).sort((a, b) => paidAt(a).localeCompare(paidAt(b)));
   const money = can(who, "billing");
   const todo = alerts(orders).filter((a) => money || !a.money);
@@ -30,6 +31,7 @@ export default async function AdminHome() {
         <h1 className="text-2xl font-bold">Overview</h1>
         <p className="mt-1 text-xs text-slate-500">Data sources: flights {p.flights} · hotels {p.hotels} · transfers {p.transfers} · activities {p.activities}</p>
       </div>
+      {lost && <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900">{lost} Real payments are refused until this is fixed.</p>}
       {can(who, "manage") && !settings.seller.legalName && (
         <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Proofs of payment don&apos;t show your business name yet. <Link href="/admin/settings" className="font-semibold underline">Add your business details</Link></p>
       )}
