@@ -29,7 +29,7 @@ export default async function AdminHome() {
         <p className="mt-1 text-xs text-slate-500">Data sources: flights {p.flights} · hotels {p.hotels} · transfers {p.transfers} · activities {p.activities}</p>
       </div>
       {can(who, "manage") && !settings.seller.legalName && (
-        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Receipts don&apos;t show your business name yet. <Link href="/admin/settings" className="font-semibold underline">Add your business details</Link></p>
+        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Proofs of payment don&apos;t show your business name yet. <Link href="/admin/settings" className="font-semibold underline">Add your business details</Link></p>
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile label="Blueprints to review" value={queue.length} />

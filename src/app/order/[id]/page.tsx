@@ -5,6 +5,7 @@ import BlueprintView from "@/components/BlueprintView";
 import DetailsForm from "@/components/DetailsForm";
 import EmailCopyButton from "@/components/EmailCopyButton";
 import MaskedPreview from "@/components/MaskedPreview";
+import { bookingRefOf } from "@/lib/billing";
 import { fmt, planningFee } from "@/lib/currency";
 import { HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
 import { CABIN_LABEL } from "@/lib/solver";
@@ -55,7 +56,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
           <AutoRefresh />
           <h2 className="text-lg font-semibold">Payment received. Building your Blueprint…</h2>
           <p className="mt-2 text-sm text-slate-700">This usually takes under a minute. This page updates by itself.</p>
-          <p className="mt-3 text-xs text-slate-500">Reference: {order.id}</p>
+          <p className="mt-3 text-xs text-slate-500">Booking reference: {bookingRefOf(order)}</p>
         </div>
       )}
 
@@ -71,8 +72,8 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
             )}
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <EmailCopyButton orderId={order.id} email={order.details?.email} already={Boolean(order.emailRequestedAt)} />
-              <Link className="text-sm font-semibold text-brand underline" href={`/order/${order.id}/receipt`}>Payment receipt</Link>
-              <span className="text-xs text-slate-600">Bookmark this page to come back any time. Reference: {order.id}</span>
+              <Link className="text-sm font-semibold text-brand underline" href={`/order/${order.id}/receipt`}>Proof of payment</Link>
+              <span className="text-xs text-slate-600">Bookmark this page to come back any time. Booking reference: <b>{bookingRefOf(order)}</b></span>
             </div>
           </div>
           {order.options && order.options.length > 0 ? (
@@ -83,7 +84,7 @@ export default async function OrderPage(props: PageProps<"/order/[id]">) {
         </div>
       )}
 
-      {order.status === "refunded" && <div className="card text-sm">This order was refunded. <Link className="font-semibold text-brand underline" href={`/order/${order.id}/receipt`}>View receipt</Link></div>}
+      {order.status === "refunded" && <div className="card text-sm">This order was refunded. <Link className="font-semibold text-brand underline" href={`/order/${order.id}/receipt`}>View proof of payment</Link></div>}
     </div>
   );
 }

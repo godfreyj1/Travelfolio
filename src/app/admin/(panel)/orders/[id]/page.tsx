@@ -27,7 +27,7 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Order <span className="font-mono">{o.id}</span></h1>
-      <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600"><StatusBadge status={o.status} /> Created {dateTime(o.createdAt)}{o.publishedAt ? ` · published ${dateTime(o.publishedAt)}` : ""}{o.attribution ? ` · came from ${o.attribution.source}${o.attribution.campaign ? `, ${o.attribution.campaign}` : ""}` : ""}</p>
+      <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600"><StatusBadge status={o.status} />{o.bookingRef ? ` Booking reference ${o.bookingRef} ·` : ""} Created {dateTime(o.createdAt)}{o.publishedAt ? ` · published ${dateTime(o.publishedAt)}` : ""}{o.attribution ? ` · came from ${o.attribution.source}${o.attribution.campaign ? `, ${o.attribution.campaign}` : ""}` : ""}</p>
       <div className="card grid gap-2 text-sm md:grid-cols-3">
         <p><b>Trip:</b> {tripTitle(o.check)}, {o.check.departDate}, {o.check.days} days, ±{o.check.flexDays}d</p>
         <p><b>Cabin:</b> {o.check.cabin}{o.check.returnCabin ? ` / ${o.check.returnCabin}` : ""}</p>

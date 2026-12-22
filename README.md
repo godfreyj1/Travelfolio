@@ -13,7 +13,8 @@ Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
 | `/order/[id]/demo-checkout` | Pretend payment page for walking through the journey without a live processor |
 | `/order/[id]/return` | Confirms payment server-side, then drafts the Blueprint in the background |
 | `/blueprint/[id]` | Shareable full Blueprint page (after payment) |
-| `/order/[id]/receipt` | Printable receipt for the planning fee, including refunds and VAT when set |
+| `/order/[id]/receipt` | Printable proof of payment for the planning fee, including refunds. Not an invoice |
+| `/invoice` | Customers request an invoice with their booking reference and email |
 | `/admin` | Overview: review queue, late orders, payments that need attention. The full admin area (orders, billing, analytics, customers, staff, settings, activity) is described in [docs/ADMIN.md](docs/ADMIN.md) |
 | `/admin/orders/[id]` | Edit every line, entry notes, re-run the engine, mark prices verified, publish, assign, refund |
 | `/api/webhooks/paystack`, `/api/webhooks/stripe` | Signed payment notifications, so a payment counts even if the customer never returns to the site |
@@ -59,7 +60,7 @@ In development, if the real payment can't start, the form offers **"Continue wit
 ## Tests
 
 ```bash
-npm test        # payments, refunds, receipts, staff sign-in, reports
+npm test        # payments, refunds, invoice requests, staff sign-in, reports
 ```
 
 ## Deploy
@@ -76,5 +77,5 @@ Orders, settings, staff and visitor counts are stored in JSON files (`DATA_DIR`)
 - Season, weekday and country data in `src/lib/places.ts` are rough placeholders; replace with fare history and a maintained country dataset.
 - No email provider yet: "Email me a copy" is recorded and flagged in the researcher queue, and the researcher sends the link.
 - Payment webhooks and refunds are tested against simulated processor answers, **not yet with real Paystack or Stripe test keys**.
-- EUR receipts are proof of payment, not official Portuguese invoices. Ask an accountant about certified invoicing software before selling in Portugal.
+- Official invoices come from a separate certified invoicing system. The hand-over is a CSV download; there is no direct connection yet. Ask an accountant which sales need an invoice: Portuguese VAT law asks for one per sale, requested or not.
 - Terms and privacy text is a placeholder for legal review.

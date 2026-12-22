@@ -40,8 +40,8 @@ export default async function SettingsPage() {
       </section>
 
       <section className="card">
-        <h2 className="mb-1 font-semibold">Business details on receipts</h2>
-        <p className="mb-4 text-sm text-slate-600">Leave VAT empty if you aren&apos;t registered. Ask your accountant which rate and wording apply: in Portugal, official invoices usually have to come from tax-authority-certified software, so treat the EUR receipt as proof of payment only.</p>
+        <h2 className="mb-1 font-semibold">Business details</h2>
+        <p className="mb-4 text-sm text-slate-600">The name and address appear on proofs of payment. The VAT rate is only used in the file you download for your invoicing system. Leave VAT empty if you aren&apos;t registered, and ask your accountant which rate applies.</p>
         <ActionForm action={saveSeller} submit="Save details">
           <div className="grid gap-3 md:grid-cols-2">
             <div><label className="label" htmlFor="legalName">Registered business name</label><input id="legalName" name="legalName" defaultValue={s.seller.legalName} className="input" /></div>

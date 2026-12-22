@@ -33,15 +33,15 @@ export async function GET(req: Request, ctx: RouteContext<"/api/admin/export/[ki
   await audit(who!, `Downloaded ${kind} as a spreadsheet`);
   if (kind === "orders") {
     return download(toCsv(
-      ["Order", "Created", "Status", "Trip", "Departs", "Days", "Market", "Budget", "Product", "Fee", "Customer", "Email", "Source", "Campaign", "Published"],
-      orders.map((o) => [o.id, o.createdAt, o.status, tripTitle(o.check), o.check.departDate, o.check.days, o.check.currency, o.check.budget, o.tier, o.fee?.amount, o.details?.name, o.details?.email, o.attribution?.source, o.attribution?.campaign, o.publishedAt]),
+      ["Order", "Booking reference", "Created", "Status", "Trip", "Departs", "Days", "Market", "Budget", "Product", "Fee", "Customer", "Email", "Source", "Campaign", "Published"],
+      orders.map((o) => [o.id, o.bookingRef, o.createdAt, o.status, tripTitle(o.check), o.check.departDate, o.check.days, o.check.currency, o.check.budget, o.tier, o.fee?.amount, o.details?.name, o.details?.email, o.attribution?.source, o.attribution?.campaign, o.publishedAt]),
     ), `travelfolio-orders-${today()}.csv`, "text/csv");
   }
   const live = q.get("money") !== "test";
   const month = q.get("month") ?? "";
   const rows = ledger(orders).filter((r) => (r.mode === "live") === live && dayOf(r.paidAt).startsWith(month));
   return download(toCsv(
-    ["Receipt", "Paid", "Order", "Customer", "Product", "Processor", "Type", "Reference", "Currency", "Amount", "VAT rate %", "Refunded", "Processor fee", "Kept"],
-    rows.map((r) => [r.receiptNo, r.paidAt, r.orderId, r.customerName, r.tier, r.processor, r.mode, r.ref, r.currency, r.amount, r.seller?.vatRate, r.refunded, r.processorFee, r.net]),
+    ["Proof of payment", "Paid", "Booking reference", "Order", "Customer", "Product", "Processor", "Type", "Reference", "Currency", "Amount", "VAT rate %", "Refunded", "Processor fee", "Kept"],
+    rows.map((r) => [r.receiptNo, r.paidAt, r.bookingRef, r.orderId, r.customerName, r.tier, r.processor, r.mode, r.ref, r.currency, r.amount, r.seller?.vatRate, r.refunded, r.processorFee, r.net]),
   ), `travelfolio-payments-${month || "all"}${live ? "" : "-test"}.csv`, "text/csv");
 }

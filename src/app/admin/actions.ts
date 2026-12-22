@@ -6,6 +6,7 @@ import { currentStaff, requireCan } from "@/lib/admin";
 import { audit } from "@/lib/audit";
 import { confirmPayment, attemptsOf, refreshRefund, refundPayment, setRefund } from "@/lib/billing";
 import { fmtExact } from "@/lib/currency";
+import { declineInvoice, recordInvoice } from "@/lib/invoicing";
 import { eraseCustomer } from "@/lib/customers";
 import { draftOrder } from "@/lib/pipeline";
 import { changeSettings } from "@/lib/settings";
@@ -125,6 +126,27 @@ export async function updateRefund(f: FormData): Promise<Result> {
   });
 }
 
+export async function saveInvoiceNumber(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("billing");
+    const id = text(f, "orderId");
+    const number = z.string().min(1, "Enter the invoice number").max(60).parse(text(f, "number"));
+    await recordInvoice(id, number);
+    await audit(who, `Recorded invoice ${number}`, id);
+    return `Saved invoice ${number}.`;
+  });
+}
+
+export async function declineInvoiceRequest(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("billing");
+    const id = text(f, "orderId");
+    await declineInvoice(id);
+    await audit(who, "Declined an invoice request", id);
+    return "Declined. Email the customer to explain why.";
+  });
+}
+
 // ---- Customers ----
 
 export async function eraseCustomerData(f: FormData): Promise<Result> {
@@ -175,8 +197,8 @@ export async function saveSeller(f: FormData): Promise<Result> {
     };
     const next = { seller: { legalName: get("legalName"), address: get("address"), regNo: get("regNo"), email }, vat: { EUR: vat("EUR"), ZAR: vat("ZAR") } };
     await changeSettings(() => next);
-    await audit(who, "Changed the business details shown on receipts");
-    return "Saved. New receipts use these details; earlier ones keep theirs.";
+    await audit(who, "Changed the business details");
+    return "Saved. New payments use these details; earlier ones keep theirs.";
   });
 }
 

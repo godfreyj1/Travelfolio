@@ -22,7 +22,7 @@ export default async function Orders(props: PageProps<"/admin/orders">) {
   const found = (await listOrders()).filter((o) =>
     (status === "all" || (status ? o.status === status : o.status !== "preview"))
     && (!market || o.check.currency === market)
-    && (!q || [o.id, o.details?.name, o.details?.email, tripTitle(o.check), ...paymentsOf(o).flatMap((p) => [p.ref, p.receiptNo])].some((v) => v?.toLowerCase().includes(q))));
+    && (!q || [o.id, o.bookingRef, o.details?.name, o.details?.email, tripTitle(o.check), ...paymentsOf(o).flatMap((p) => [p.ref, p.receiptNo])].some((v) => v?.toLowerCase().includes(q))));
   const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Math.floor(Number(one(sp.page))) || 1));
   const link = (n: number) => `/admin/orders?${new URLSearchParams({ q, status, market, page: String(n) })}`;
@@ -33,7 +33,7 @@ export default async function Orders(props: PageProps<"/admin/orders">) {
         {can(who, "billing") && <a className="btn-ghost" href="/api/admin/export/orders" download>Download orders (CSV)</a>}
       </div>
       <form className="flex flex-wrap items-end gap-3">
-        <div className="min-w-60 flex-1"><label className="label" htmlFor="q">Search</label><input id="q" name="q" defaultValue={q} className="input" placeholder="Order, name, email, city or receipt" /></div>
+        <div className="min-w-60 flex-1"><label className="label" htmlFor="q">Search</label><input id="q" name="q" defaultValue={q} className="input" placeholder="Reference, name, email, city or payment" /></div>
         <div><label className="label" htmlFor="status">Status</label>
           <select id="status" name="status" defaultValue={status} className="input">
             <option value="">All except previews</option><option value="all">Everything</option>

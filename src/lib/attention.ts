@@ -23,6 +23,7 @@ export function alerts(orders: Order[]): Alert[] {
       const stuck = r.status === "requested" && Date.now() - new Date(r.at).getTime() > 5 * 60_000;
       if (r.status === "check" || stuck) say(`Refund of ${fmtExact(r.amount, r.currency)} needs checking with the payment company`, true);
     }
+    if (o.invoiceRequest?.status === "open" && !o.invoice?.number) say("Customer asked for an invoice", true);
   }
   return out;
 }

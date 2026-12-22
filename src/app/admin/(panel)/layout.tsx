@@ -7,7 +7,7 @@ import { can, ROLES, type Permission } from "@/lib/staff";
 export const metadata = { title: "Admin · Travelfolio", robots: { index: false } };
 
 const LINKS: Array<[Permission, string, string]> = [
-  ["orders", "/admin", "Overview"], ["orders", "/admin/orders", "Orders"], ["billing", "/admin/billing", "Billing"], ["analytics", "/admin/analytics", "Analytics"],
+  ["orders", "/admin", "Overview"], ["orders", "/admin/orders", "Orders"], ["billing", "/admin/billing", "Billing"], ["billing", "/admin/invoices", "Invoices"], ["analytics", "/admin/analytics", "Analytics"],
   ["customers", "/admin/customers", "Customers"], ["manage", "/admin/staff", "Staff"], ["manage", "/admin/settings", "Settings"], ["manage", "/admin/activity", "Activity"],
 ];
 

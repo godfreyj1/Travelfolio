@@ -265,12 +265,34 @@ export interface Order {
   payments?: Payment[]; // every payment confirmed by the processor
   refunds?: Refund[];
   statusBeforeRefund?: OrderStatus;
+  bookingRef?: string; // short reference customers quote; set when paid
+  invoiceRequest?: InvoiceRequest;
+  invoice?: InvoiceRecord;
 }
 
 /** Where the visitor came from, e.g. an ad's utm_source. No personal identifiers. */
 export interface Attribution {
   source: string;
   campaign?: string;
+}
+
+/** What the customer wants on their invoice. */
+export interface InvoiceRequest {
+  requestedAt: string;
+  status: "open" | "declined";
+  name: string; // person or company
+  taxNumber: string;
+  address: string;
+  country: string;
+  note: string;
+}
+
+/** Travelfolio never issues invoices; this tracks what the certified invoicing system did. */
+export interface InvoiceRecord {
+  exportedAt?: string;
+  resend?: boolean; // details changed after a download, so it goes out again
+  number?: string;
+  issuedAt?: string;
 }
 
 export type Processor = "stripe" | "paystack" | "mock";
@@ -285,7 +307,7 @@ export interface PaymentAttempt extends Money {
   startedAt: string;
 }
 
-/** Who issued a receipt, copied at payment time so later settings changes don't alter it. */
+/** Who took a payment, copied at payment time so later settings changes don't alter it. */
 export interface Seller {
   legalName: string;
   address: string;
@@ -301,7 +323,7 @@ export interface Payment extends Money {
   mode: PaymentMode;
   tier: Tier;
   paidAt: string;
-  receiptNo: string;
+  receiptNo: string; // number on the proof of payment
   customerName: string;
   seller?: Seller;
   processorFee?: number; // what the processor kept, when it tells us

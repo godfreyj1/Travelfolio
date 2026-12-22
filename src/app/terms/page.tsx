@@ -16,7 +16,7 @@ export default function Terms() {
       <h2 className="text-lg font-semibold text-ink">Affiliate links</h2>
       <p>Some booking links earn us a commission at no extra cost to you. This never changes the price you pay.</p>
       <h1 className="pt-4 text-3xl font-bold text-ink">Privacy</h1>
-      <p>We collect your trip details, name, email and passport nationality only to build your Blueprint. We do not collect passport numbers. Payment card data is handled by our payment processor and never reaches our servers. You can ask us to delete your data at any time.</p>
+      <p>We collect your trip details, name, email and passport nationality only to build your Blueprint. If you ask for an invoice, we also collect the billing name, address and tax number you give us and pass them to our invoicing system. We do not collect passport numbers. Payment card data is handled by our payment processor and never reaches our servers. You can ask us to delete your data at any time.</p>
     </article>
   );
 }

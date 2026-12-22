@@ -43,7 +43,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
   return (
     <form onSubmit={pay} className="card grid gap-4 sm:grid-cols-2">
       <div><label className="label" htmlFor="name">Full name</label><input id="name" className="input" required value={d.name} onChange={(e) => set("name", e.target.value)} /></div>
-      <div><label className="label" htmlFor="email">Email (for your payment receipt)</label><input id="email" type="email" className="input" required value={d.email} onChange={(e) => set("email", e.target.value)} /></div>
+      <div><label className="label" htmlFor="email">Email (for your proof of payment)</label><input id="email" type="email" className="input" required value={d.email} onChange={(e) => set("email", e.target.value)} /></div>
       <div><label className="label" htmlFor="nat">Passport nationality</label><input id="nat" className="input" required placeholder="e.g. South Africa" value={d.nationality} onChange={(e) => set("nationality", e.target.value)} /></div>
       <div><label className="label" htmlFor="nat2">Second passport (optional)</label><input id="nat2" className="input" value={d.secondNationality ?? ""} onChange={(e) => set("secondNationality", e.target.value)} /></div>
       <div>

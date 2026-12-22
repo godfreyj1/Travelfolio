@@ -57,7 +57,7 @@ export default async function Billing(props: PageProps<"/admin/billing">) {
       })}
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Receipt</th><th>Paid</th><th>Customer</th><th>Order</th><th>Through</th><th className="num">Amount</th><th className="num">Refunded</th><th className="num">Kept</th></tr></thead>
+          <thead><tr><th>Proof of payment</th><th>Paid</th><th>Customer</th><th>Order</th><th>Through</th><th className="num">Amount</th><th className="num">Refunded</th><th className="num">Kept</th></tr></thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={8} className="text-center text-slate-500">{live && all.length > 0 && !month ? "No real payments yet. Test and demo payments are under the other tab." : "No payments here yet."}</td></tr>}
             {shown.map((r) => (

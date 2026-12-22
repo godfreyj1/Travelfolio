@@ -1,10 +1,10 @@
 /**
- * Money records on orders: confirmed payments, receipts and refunds.
+ * Money records on orders: confirmed payments, proofs of payment and refunds.
  * Every change runs inside mutateOrders, so two requests arriving together
  * (the return page and the processor's notification, or two refund clicks)
  * can't record a payment twice or refund more than was paid.
  */
-import { randomBytes } from "crypto";
+import { randomBytes, randomInt } from "crypto";
 import { audit } from "./audit";
 import { fetchRefund, modeOf, ProcessorError, sendRefund, toCents, verifyAttempt, type Confirmed } from "./payments";
 import { getSettings, sellerFor } from "./settings";
@@ -54,13 +54,25 @@ function syncStatus(o: Order) {
   }
 }
 
-/** Next number in the year's sequence. Test and demo payments have their own, so real receipts have no gaps. */
+/** Next number in the year's sequence. Test and demo payments have their own, so real ones have no gaps. */
 function nextReceipt(all: Record<string, Order>, mode: PaymentMode, year: string): string {
   const prefix = `${mode === "live" ? "TF" : mode.toUpperCase()}-${year}-`;
   let max = 0;
   for (const o of Object.values(all)) for (const p of o.payments ?? []) if (p.receiptNo.startsWith(prefix)) max = Math.max(max, Number(p.receiptNo.slice(prefix.length)));
   return prefix + String(max + 1).padStart(5, "0");
 }
+
+const REF_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // nothing that looks alike
+
+/** Short reference customers quote, e.g. TRV-7K4M9Q. The order id isn't used because it opens the Blueprint page. */
+function newBookingRef(all: Record<string, Order>): string {
+  const used = new Set(Object.values(all).map((o) => o.bookingRef));
+  for (;;) {
+    const ref = `TRV-${Array.from({ length: 6 }, () => REF_LETTERS[randomInt(REF_LETTERS.length)]).join("")}`;
+    if (!used.has(ref)) return ref;
+  }
+}
+export const bookingRefOf = (o: Order) => o.bookingRef ?? o.id;
 
 /**
  * Checks a checkout with the processor and records it. Safe to call repeatedly.
@@ -88,6 +100,7 @@ export async function recordPayment(orderId: string, a: PaymentAttempt, c: Confi
       ref: a.ref, processor: a.processor, mode: a.mode, tier: a.tier, amount: a.amount, currency: a.currency,
       paidAt, receiptNo, customerName: o.details?.name ?? "", seller, processorFee: c.processorFee, processorId: c.processorId,
     }];
+    o.bookingRef ??= newBookingRef(all);
     const first = UNPAID.includes(o.status);
     if (first) {
       // The customer may have opened several checkouts: keep what they actually paid for.
@@ -95,7 +108,7 @@ export async function recordPayment(orderId: string, a: PaymentAttempt, c: Confi
     }
     return { paid: true, first, receiptNo };
   });
-  if ("receiptNo" in result) await audit("system", `Payment received, receipt ${result.receiptNo}${result.first ? "" : " (second payment on this order)"}`, orderId);
+  if ("receiptNo" in result) await audit("system", `Payment received, proof of payment ${result.receiptNo}${result.first ? "" : " (second payment on this order)"}`, orderId);
   return { paid: result.paid, first: result.first };
 }
 
@@ -194,6 +207,7 @@ export async function applyRefundNotice(orderId: string, n: { paymentRef: string
 
 export interface LedgerRow extends Payment {
   orderId: string;
+  bookingRef: string;
   email: string;
   refunded: number;
   net: number;
@@ -207,7 +221,7 @@ export function ledger(orders: Order[]): LedgerRow[] {
     const kept = ps.filter((p) => refundable(o, p) > 0).length;
     return ps.map((p, i) => {
       const refunded = refundedOn(o, p.ref);
-      return { ...p, orderId: o.id, email: o.details?.email ?? "", refunded, net: round(p.amount - refunded - (p.processorFee ?? 0)), duplicate: i > 0 && kept > 1 && refundable(o, p) > 0 };
+      return { ...p, orderId: o.id, bookingRef: bookingRefOf(o), email: o.details?.email ?? "", refunded, net: round(p.amount - refunded - (p.processorFee ?? 0)), duplicate: i > 0 && kept > 1 && refundable(o, p) > 0 };
     });
   }).sort((a, b) => b.paidAt.localeCompare(a.paidAt));
 }

@@ -17,8 +17,10 @@ export default function OrderBilling({ order }: { order: Order }) {
     <section className="card space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Billing</h2>
-        {rows.length > 0 && <Link className="text-sm font-semibold text-brand underline" href={`/order/${order.id}/receipt`} target="_blank">Open receipt</Link>}
+        {rows.length > 0 && <Link className="text-sm font-semibold text-brand underline" href={`/order/${order.id}/receipt`} target="_blank">Open proof of payment</Link>}
       </div>
+      {order.invoice?.number && <p className="text-sm">Invoice {order.invoice.number} was issued in the invoicing system.</p>}
+      {order.invoiceRequest?.status === "open" && !order.invoice?.number && <p className="text-sm font-semibold text-brand">The customer asked for an invoice. <Link className="underline" href="/admin/invoices">See invoice requests</Link></p>}
       {rows.length === 0 && <p className="text-sm text-slate-600">No payment recorded.{real.length > 0 ? ` The customer opened the payment page ${real.length} time${real.length > 1 ? "s" : ""}.` : ""}</p>}
       {real.length > 0 && <ActionForm action={checkPayments} hidden={{ orderId: order.id }} submit="Check payments with the payment company" variant="btn-ghost" />}
       {rows.map((p) => {
@@ -27,7 +29,7 @@ export default function OrderBilling({ order }: { order: Order }) {
         return (
           <div key={p.ref} className="space-y-3 border-t border-slate-200 pt-4 text-sm">
             <p><b>{fmtExact(p.amount, p.currency)}</b> via {NAME[p.processor]} on {dateTime(p.paidAt)} <ModeBadge mode={p.mode} /></p>
-            <p className="text-slate-600">Receipt {p.receiptNo} · reference <span className="break-all font-mono text-xs">{p.ref}</span>{p.processorFee !== undefined ? ` · processor fee ${fmtExact(p.processorFee, p.currency)}` : ""}</p>
+            <p className="text-slate-600">Proof of payment {p.receiptNo} · reference <span className="break-all font-mono text-xs">{p.ref}</span>{p.processorFee !== undefined ? ` · processor fee ${fmtExact(p.processorFee, p.currency)}` : ""}</p>
             {p.duplicate && <p className="font-semibold text-rose-700">Second payment on the same order. The customer has probably paid twice.</p>}
             {refunds.map((r) => (
               <div key={r.id} className="rounded-lg bg-slate-50 p-3">
