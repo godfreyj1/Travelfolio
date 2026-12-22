@@ -9,13 +9,14 @@ import path from "path";
 import { dataDir, mutateJson, readJson } from "./jsonfile";
 import { newId } from "./store";
 
-export type Role = "owner" | "researcher" | "finance";
-export type Permission = "orders" | "review" | "customers" | "billing" | "analytics" | "manage";
+export type Role = "owner" | "researcher" | "finance" | "agent";
+export type Permission = "orders" | "review" | "customers" | "billing" | "analytics" | "manage" | "calls";
 
 export const ROLES: Record<Role, { label: string; what: string; can: Permission[] }> = {
-  owner: { label: "Owner", what: "Everything, including staff, settings and erasing customer data", can: ["orders", "review", "customers", "billing", "analytics", "manage"] },
-  researcher: { label: "Researcher", what: "Check, edit and publish Blueprints", can: ["orders", "review"] },
+  owner: { label: "Owner", what: "Everything, including staff, settings and erasing customer data", can: ["orders", "review", "customers", "billing", "analytics", "manage", "calls"] },
+  researcher: { label: "Trip support", what: "Fix and publish Blueprints that need a person", can: ["orders", "review"] },
   finance: { label: "Finance", what: "Payments, refunds, customers and analytics; can view orders but not edit Blueprints", can: ["orders", "customers", "billing", "analytics"] },
+  agent: { label: "Call centre", what: "Assisted bookings only: takes a booking, calls the customer and records the result. Can't see emails, payments or other orders", can: ["calls"] },
 };
 
 export interface StaffRecord {

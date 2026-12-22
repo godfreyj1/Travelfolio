@@ -93,6 +93,8 @@ export interface BlueprintDetails {
   billing?: BillingDetails;
   country: string; // where the customer lives (or the business is), ISO code; decides VAT
   business?: boolean; // buying for a business
+  phone?: string; // Assisted Booking only, for the call centre
+  callTime?: CallTime;
 }
 
 export interface Money {
@@ -270,6 +272,17 @@ export interface Order {
   statusBeforeRefund?: OrderStatus;
   bookingRef?: string; // short reference customers quote; set when paid
   invoiceRequest?: InvoiceRequest;
+  call?: AssistedCall;
+}
+
+export type CallTime = "any" | "morning" | "afternoon" | "evening" | "weekend";
+
+/** Assisted Booking work by the call centre. */
+export interface AssistedCall {
+  agentId?: string; // staff id of whoever has it now
+  agentName?: string;
+  log: Array<{ at: string; by: string; outcome: "no_answer" | "call_again" | "done"; note: string }>;
+  doneAt?: string;
 }
 
 /** Where the visitor came from, e.g. an ad's utm_source. No personal identifiers. */

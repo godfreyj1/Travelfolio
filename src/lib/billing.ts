@@ -6,6 +6,7 @@
  */
 import { randomBytes, randomInt } from "crypto";
 import { audit } from "./audit";
+import { tidyCalls } from "./calls";
 import { fetchRefund, modeOf, ProcessorError, sendRefund, toCents, verifyAttempt, type Confirmed } from "./payments";
 import { getSettings, sellerNow } from "./settings";
 import type { StaffMember } from "./staff";
@@ -105,6 +106,7 @@ export async function recordPayment(orderId: string, a: PaymentAttempt, c: Confi
     }];
     for (const x of o.attempts ?? []) if (x.ref === a.ref) delete x.place; // now on the payment
     tidyPlaces(all, settings.vat.keepYears);
+    tidyCalls(all);
     o.bookingRef ??= newBookingRef(all);
     const first = UNPAID.includes(o.status);
     if (first) {

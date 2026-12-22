@@ -18,4 +18,5 @@ export function allow(key: string, max: number, windowMs: number): boolean {
 export const clearLimit = (key: string) => void hits.delete(key);
 
 /** The address our own proxy (nginx) saw: the last entry it appended. */
-export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
+export const forwardedIp = (h: Pick<Headers, "get">) => h.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
+export const clientIp = (req: Request) => forwardedIp(req.headers);

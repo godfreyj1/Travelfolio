@@ -1,3 +1,4 @@
+import { tidyCalls } from "@/lib/calls";
 import { dailyResponse } from "@/lib/daily-response";
 import { apiAllowed, dateProblem, invoicingToday, recordExport } from "@/lib/invoicing";
 import { allow, clientIp } from "@/lib/ratelimit";
@@ -19,6 +20,7 @@ export async function GET(req: Request) {
   const res = await dailyResponse(date, live, q.get("format") === "xlsx" ? "xlsx" : "json");
   if (live) await recordExport(date, "Invoicing connection");
   const { vat } = await getSettings();
-  await mutateOrders((all) => tidyPlaces(all, vat.keepYears)); // runs nightly, so old location data goes even without new sales
+  // Runs nightly, so old personal data goes even without new sales.
+  await mutateOrders((all) => { tidyPlaces(all, vat.keepYears); tidyCalls(all); });
   return res;
 }

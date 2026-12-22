@@ -3,6 +3,7 @@ import { ledger } from "./billing";
 import { fmtExact } from "./currency";
 import { hoursSince } from "./dates";
 import { vatOf } from "./vat";
+import { needsCall, waitingSince } from "./calls";
 import type { Order } from "./types";
 
 export interface Alert { orderId: string; text: string; money: boolean }
@@ -25,6 +26,7 @@ export function alerts(orders: Order[]): Alert[] {
       const stuck = r.status === "requested" && Date.now() - new Date(r.at).getTime() > 5 * 60_000;
       if (r.status === "check" || stuck) say(`Refund of ${fmtExact(r.amount, r.currency)} needs checking with the payment company`, true);
     }
+    if (needsCall(o) && hoursSince(waitingSince(o)) >= 24) say(`Assisted booking: not finished ${hoursSince(waitingSince(o))} hours after the Blueprint was ready`);
     if (o.invoiceRequest?.status === "open") say("Customer asked for their invoice", true);
   }
   return out;
