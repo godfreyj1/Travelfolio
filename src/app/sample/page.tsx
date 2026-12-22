@@ -1,11 +1,15 @@
 import BlueprintView from "@/components/BlueprintView";
 import MaskedPreview from "@/components/MaskedPreview";
 import { freeInsights, fullInsights } from "@/lib/insights";
+import { pageMeta } from "@/lib/seo";
 import { solve } from "@/lib/solver";
 import { normalizeCheck } from "@/lib/trip";
 import type { BudgetCheckInput } from "@/lib/types";
 
-export const metadata = { title: "Sample Blueprint · Travelfolio" };
+export const metadata = pageMeta("/sample", {
+  title: "Sample trip plan: Lisbon to Japan for €4,200 · Travelfolio",
+  description: "See an example Travelfolio Blueprint: 10 nights in Tokyo and Kyoto in Premium Economy under a €4,200 cap, with flights, stays, trains and sights costed line by line.",
+});
 
 const SAMPLE: BudgetCheckInput = normalizeCheck({
   origin: "LIS", destination: "TYO", tripType: "country", country: "JP", stops: [], flightPattern: "open_jaw",

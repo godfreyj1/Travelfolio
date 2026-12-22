@@ -28,6 +28,7 @@ export default async function SettingsPage() {
     ["Invoicing connection (API)", apiKeyReady() ? "On" : "Off: INVOICING_API_KEY isn't set. Excel downloads still work"],
     ["Cegid Primavera", connectionProblem(true) ?? (s.primavera.on ? "On" : "Ready, but sending is off")],
     ["Public address", publicUrl() ? base : "PUBLIC_BASE_URL isn't set"],
+    ["Google and other search engines", /\.onrender\.com$/.test(publicUrl()) ? "Hidden while the site uses its Render address. Add your domain and set PUBLIC_BASE_URL to appear in search" : publicUrl() ? "Allowed on the public address" : "PUBLIC_BASE_URL isn't set"],
   ];
   return (
     <div className="space-y-6">
