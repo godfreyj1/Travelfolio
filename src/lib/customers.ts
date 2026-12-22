@@ -1,6 +1,7 @@
 /** Customers are grouped from orders by email address; there is no separate customer record. */
 import { createHash } from "crypto";
-import { ledger } from "./billing";
+import { ledger, paymentsOf } from "./billing";
+import { readExports, saleDay } from "./invoicing";
 import { listOrders, mutateOrders } from "./store";
 import type { Order } from "./types";
 
@@ -34,14 +35,16 @@ export async function listCustomers(): Promise<Customer[]> {
  * and amounts, because payment records usually have to be kept for tax.
  */
 export async function eraseCustomer(id: string): Promise<number> {
+  const exported = await readExports();
   return mutateOrders((all) => {
     const mine = Object.values(all).filter((o) => o.details?.email && customerId(o.details.email) === id);
     if (!mine.length) throw new Error("No customer found.");
     if (mine.some((o) => ["paid", "drafted", "in_review"].includes(o.status))) throw new Error("This customer has a Blueprint in progress. Publish or refund it first.");
-    if (mine.some((o) => o.invoiceRequest?.status === "open" && !o.invoice?.number)) throw new Error("This customer is waiting for an invoice. Issue or decline it first.");
+    if (mine.some((o) => o.invoiceRequest?.status === "open")) throw new Error("This customer is waiting for their invoice. Send or decline it first.");
+    if (mine.some((o) => paymentsOf(o).some((p) => p.mode === "live" && !p.invoiceNo && !exported[saleDay(p)]))) throw new Error("This customer has a sale that hasn't been handed over for invoicing yet. Download that day's sales first.");
     for (const o of mine) {
       delete o.invoiceRequest; // the invoicing system holds its own copy
-      o.details = { ...o.details!, name: "Erased", email: "", nationality: "", secondNationality: undefined, notes: undefined };
+      o.details = { ...o.details!, name: "Erased", email: "", nationality: "", secondNationality: undefined, notes: undefined, billing: undefined };
       delete o.emailRequestedAt;
       delete o.reviewerNotes;
       delete o.entry; // written for the traveller's nationality

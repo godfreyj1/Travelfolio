@@ -78,6 +78,8 @@ FX_EUR_ZAR=20
 
 Then: `sudo chmod 600 /opt/travelfolio/app/.env.local`
 
+To hand each day's sales to the invoicing system automatically, follow [INVOICING-API.md](INVOICING-API.md) once the site is running.
+
 ### 6. Build
 
 ```bash

@@ -21,7 +21,7 @@ export default async function Receipt(props: PageProps<"/order/[id]/receipt">) {
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-5 py-10">
       <div className="no-print flex items-center justify-between"><Link href={`/order/${id}`} className="text-sm text-brand underline">Back to your trip</Link><PrintButton /></div>
-      {order.status !== "refunded" && <p className="no-print text-sm text-slate-600">{order.invoice?.number ? `Invoice ${order.invoice.number} has been issued for this booking.` : <>Need an invoice? <Link className="font-semibold text-brand underline" href={`/invoice?ref=${encodeURIComponent(bookingRefOf(order))}`}>Request one</Link></>}</p>}
+      <p className="no-print text-sm text-slate-600">Need your invoice? <Link className="font-semibold text-brand underline" href={`/invoice?ref=${encodeURIComponent(bookingRefOf(order))}`}>Ask us to send it</Link></p>
       {payments.map((p) => {
         const seller = p.seller ?? sellerFor(settings, p.currency);
         const refunds = (order.refunds ?? []).filter((r) => r.paymentRef === p.ref && (r.status === "processed" || r.status === "pending"));

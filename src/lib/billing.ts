@@ -98,7 +98,7 @@ export async function recordPayment(orderId: string, a: PaymentAttempt, c: Confi
     const receiptNo = nextReceipt(all, a.mode, new Date().toISOString().slice(0, 4));
     o.payments = [...before, {
       ref: a.ref, processor: a.processor, mode: a.mode, tier: a.tier, amount: a.amount, currency: a.currency,
-      paidAt, receiptNo, customerName: o.details?.name ?? "", seller, processorFee: c.processorFee, processorId: c.processorId,
+      paidAt, receiptNo, customerName: o.details?.name ?? "", seller, processorFee: c.processorFee, processorId: c.processorId, recordedAt: new Date().toISOString(),
     }];
     o.bookingRef ??= newBookingRef(all);
     const first = UNPAID.includes(o.status);
@@ -127,7 +127,7 @@ export async function refundPayment(orderId: string, paymentRef: string, amount:
     if (toCents(amount) > toCents(refundable(o, p))) throw new Error(`Only ${refundable(o, p)} ${p.currency} is left to refund on this payment.`);
     if (!manual && p.mode !== "demo" && modeOf(p.processor) !== p.mode) throw new Error(`This was a ${p.mode} payment, but the site now uses ${modeOf(p.processor)} keys. Refund it in the ${p.processor} dashboard, then record it here.`);
     const r: Refund = {
-      id, paymentRef, amount: round(amount), currency: p.currency, reason, via: manual ? "manual" : "processor",
+      id, paymentRef, amount: round(amount), currency: p.currency, reason, settledAt: manual ? new Date().toISOString() : undefined, via: manual ? "manual" : "processor",
       status: manual ? "processed" : "requested", by: who.name, at: new Date().toISOString(),
     };
     o.payments = paymentsOf(o);
@@ -159,6 +159,7 @@ export function setRefund(orderId: string, refundId: string, patch: Partial<Pick
     // A late or repeated "pending" never undoes a final answer.
     const status = patch.status && !(isFinal(r.status) && !isFinal(patch.status)) ? patch.status : r.status;
     Object.assign(r, patch, { status });
+    if (status === "processed") r.settledAt ??= new Date().toISOString();
     if (status === "processed") delete r.error;
     syncStatus(o);
     return { ...r };
@@ -186,6 +187,7 @@ export async function applyRefundNotice(orderId: string, n: { paymentRef: string
     if (known) {
       if (known.status === n.status || (isFinal(known.status) && !isFinal(n.status))) return null;
       known.status = n.status;
+      if (n.status === "processed") known.settledAt ??= new Date().toISOString();
       syncStatus(o);
       return `Processor says the refund of ${known.amount} ${known.currency} is: ${n.status}`;
     }
@@ -197,7 +199,7 @@ export async function applyRefundNotice(orderId: string, n: { paymentRef: string
     o.payments = paymentsOf(o);
     o.refunds = [...(o.refunds ?? []), {
       id: n.processorRef ?? n.refundIds[0] ?? `tfr-${randomBytes(9).toString("hex")}`, paymentRef: n.paymentRef, amount, currency: p.currency,
-      reason: `Started in the ${p.processor} dashboard`, via: "dashboard", status: "processed", by: "System", at: new Date().toISOString(), processorRef: n.processorRef,
+      reason: `Started in the ${p.processor} dashboard`, via: "dashboard", status: "processed", by: "System", at: new Date().toISOString(), settledAt: new Date().toISOString(), processorRef: n.processorRef,
     }];
     syncStatus(o);
     return `Refund of ${amount} ${p.currency} started in the ${p.processor} dashboard was recorded`;

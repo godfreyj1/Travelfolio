@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { BlueprintDetails, Currency } from "@/lib/types";
+import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 
 const fmt = (n: number, c: Currency) =>
   new Intl.NumberFormat(c === "EUR" ? "en-IE" : "en-ZA", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
@@ -17,6 +17,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
   const [err, setErr] = useState<string | null>(null);
   const [demoOffer, setDemoOffer] = useState(false);
   const set = <K extends keyof BlueprintDetails>(k: K, v: BlueprintDetails[K]) => setD((p) => ({ ...p, [k]: v }));
+  const setBilling = (k: keyof BillingDetails, v: string) => setD((p) => ({ ...p, billing: { ...p.billing, [k]: v } }));
   // "I'll arrange it myself" excludes the other transport choices.
   const toggleGround = (g: BlueprintDetails["ground"][number]) => {
     if (g === "self") return set("ground", d.ground.includes("self") ? ["public"] : ["self"]);
@@ -93,6 +94,16 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
         </div>
       </fieldset>
       <div className="sm:col-span-2"><label className="label" htmlFor="notes">Anything else? (optional)</label><textarea id="notes" className="input" rows={3} value={d.notes} onChange={(e) => set("notes", e.target.value)} /></div>
+
+      <details className="rounded-lg border border-slate-200 p-4 text-sm sm:col-span-2">
+        <summary className="cursor-pointer font-semibold text-brand">Add a company name or tax number to the invoice (optional)</summary>
+        <p className="mt-2 text-xs text-slate-600">Add these now if you need them: an invoice often can&apos;t be changed once it&apos;s issued.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {([["name", "Name or company on the invoice", 120], ["taxNumber", "Tax or VAT number, such as your NIF", 30], ["address", "Billing address", 300], ["country", "Country", 60]] as const).map(([k, l, max]) => (
+            <div key={k}><label className="label" htmlFor={`billing-${k}`}>{l}</label><input id={`billing-${k}`} className="input" maxLength={max} value={d.billing?.[k] ?? ""} onChange={(e) => setBilling(k, e.target.value)} /></div>
+          ))}
+        </div>
+      </details>
 
       <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
         <legend className="label">Choose your plan</legend>
