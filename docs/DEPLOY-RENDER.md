@@ -28,6 +28,9 @@ Where other guides say `.env.local`, use the **Environment** page.
 - **Customer location.** VAT proof, the call centre address limit and sign-in limits need the visitor's real internet address. On Render the site reads it from `cf-connecting-ip`, as [Render describes](https://render.com/articles/host-pocketbase-on-render). Make a test payment, open the order in `/admin`, and check that the internet address country is the country you're in.
 - **Memory.** 512 MB should do for the start: we measured up to 266 MB on the public pages, without making a Blueprint. If the service restarts for lack of memory, change `plan` in `render.yaml` to `1c-2g` ($25 instead of $7).
 
+## If a payment can't start
+Admin → **Activity** shows the reason, such as a missing or wrong Stripe key. **Settings → Connections** shows whether a Stripe key is set. Fix the value under **Environment**, then choose **Save and deploy**.
+
 ## Daily running
 - **Updates**: a change merged into `main` goes live by itself. The site is away for a few seconds each time, because it has a disk.
 - **Backups**: Render copies the disk once a day and keeps each copy for 7 days ([disks](https://render.com/docs/disks)). Restoring one loses everything after it. For longer, download the spreadsheets from `/admin` regularly.

@@ -16,7 +16,7 @@ export default async function SettingsPage() {
   const set = (k: string) => Boolean(process.env[k]);
   const keyState = (on: boolean, p: "paystack" | "stripe") => (on ? (modeOf(p) === "live" ? "Connected, live: real money" : "Connected, test mode: no real money") : "Not connected");
   const status: Array<[string, string]> = [
-    [paystackOn() ? "Stripe (EUR)" : "Stripe (EUR and ZAR)", keyState(set("STRIPE_SECRET_KEY"), "stripe")],
+    [paystackOn() ? "Stripe (EUR)" : "Stripe (EUR and ZAR)", keyState(Boolean(process.env.STRIPE_SECRET_KEY?.trim()), "stripe")],
     ...(paystackOn() ? [["Paystack (ZAR)", keyState(true, "paystack")] as [string, string]] : []),
     ["Demo checkout", demoAllowed() ? "On: anyone can get a Blueprint without paying. Switch it off before launch" : "Off"],
     ["Live flight prices (Duffel)", set("DUFFEL_ACCESS_TOKEN") ? "Connected" : "Not connected, using estimates"],

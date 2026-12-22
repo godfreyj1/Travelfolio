@@ -15,11 +15,11 @@ export const paystackOn = () => process.env.PAYSTACK_ENABLED === "1" && Boolean(
 export function processorFor(currency: Currency, demo = false): Processor {
   if (demo || process.env.DEMO_PAYMENTS === "1") return "mock";
   if (currency === "ZAR" && paystackOn()) return "paystack";
-  if (process.env.STRIPE_SECRET_KEY) return "stripe";
+  if (keyOf("stripe")) return "stripe";
   return "mock";
 }
 
-const keyOf = (p: Processor) => (p === "paystack" ? process.env.PAYSTACK_SECRET_KEY : process.env.STRIPE_SECRET_KEY) ?? "";
+const keyOf = (p: Processor) => ((p === "paystack" ? process.env.PAYSTACK_SECRET_KEY : process.env.STRIPE_SECRET_KEY) ?? "").trim();
 
 /** Only a key we recognise as live counts as real money. */
 export function modeOf(p: Processor): PaymentMode {
@@ -97,7 +97,7 @@ export async function startCheckout(order: Order, baseUrl: string, demo = false)
     return { url: json.data.authorization_url, attempt: attempt(reference) };
   }
 
-  if (!demoAllowed()) throw new Error("No payment processor configured");
+  if (!demoAllowed()) throw new Error("STRIPE_SECRET_KEY isn't set on the server");
   return { url: `${baseUrl}/order/${order.id}/demo-checkout`, attempt: attempt(`demo_${order.id}`) };
 }
 

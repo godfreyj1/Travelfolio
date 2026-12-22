@@ -25,6 +25,8 @@ it("uses Render's own address until a domain is set", () => {
   expect(publicUrl()).toBe("https://travelfolio.onrender.com");
   vi.stubEnv("PUBLIC_BASE_URL", "https://example.com/");
   expect(publicUrl()).toBe("https://example.com");
+  vi.stubEnv("PUBLIC_BASE_URL", " example.com ");
+  expect(publicUrl()).toBe("https://example.com");
 });
 
 it("deletes old call details without new sales", async () => {
