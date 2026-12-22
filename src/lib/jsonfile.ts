@@ -6,7 +6,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 
-export const dataDir = () => process.env.DATA_DIR ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data");
+export const dataDir = () => process.env.DATA_DIR || path.join(/*turbopackIgnore: true*/ process.cwd(), "data");
 
 // Next.js can load this module more than once (pages and routes are bundled
 // separately), so the queues live on globalThis to be shared by all copies.
