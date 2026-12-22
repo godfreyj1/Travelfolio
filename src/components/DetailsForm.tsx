@@ -6,6 +6,9 @@ import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 const fmt = (n: number, c: Currency) =>
   new Intl.NumberFormat(c === "EUR" ? "en-IE" : "en-ZA", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(n);
 
+/** The chosen plan must stand out at a glance: visible button, blue edge and tint. */
+const planCard = (chosen: boolean) => `card cursor-pointer !p-4 ${chosen ? "!border-brand !bg-brand-soft ring-2 ring-brand/40" : "hover:!border-brand"}`;
+
 export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct, countries, callTimes }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number; direct: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
   const [d, setD] = useState<BlueprintDetails>({
     email: "", name: "", nationality: "", bags: 1, fareFlex: "nonrefundable", maxStops: direct ? 0 : 2, minLayoverHours: 1.5,
@@ -115,13 +118,13 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
 
       <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
         <legend className="label">Choose your plan</legend>
-        <label className={`card cursor-pointer p-4 ${tier === "blueprint" ? "border-brand ring-2 ring-brand/20" : ""}`}>
-          <input type="radio" className="sr-only" checked={tier === "blueprint"} onChange={() => setTier("blueprint")} />
+        <label className={planCard(tier === "blueprint")}>
+          <input type="radio" name="plan" className="mr-2 accent-brand" checked={tier === "blueprint"} onChange={() => setTier("blueprint")} />
           <span className="font-semibold">Trip Blueprint · {fmt(blueprintFee, currency)}</span>
           <span className="mt-1 block text-xs text-slate-600">Full plan with direct booking links, ready in about a minute.</span>
         </label>
-        <label className={`card cursor-pointer p-4 ${tier === "assisted" ? "border-brand ring-2 ring-brand/20" : ""}`}>
-          <input type="radio" className="sr-only" checked={tier === "assisted"} onChange={() => setTier("assisted")} />
+        <label className={planCard(tier === "assisted")}>
+          <input type="radio" name="plan" className="mr-2 accent-brand" checked={tier === "assisted"} onChange={() => setTier("assisted")} />
           <span className="font-semibold">Assisted Booking · {fmt(assistedFee, currency)}</span>
           <span className="mt-1 block text-xs text-slate-600">Blueprint plus a phone call to guide you through booking, on your own card.</span>
         </label>
