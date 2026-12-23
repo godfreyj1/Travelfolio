@@ -5,7 +5,8 @@
  * columns of the Trip Blueprint (Balanced, Option A, Option B).
  */
 import { bufferRate, convert } from "./currency";
-import { dailySpendEur, findPlace, sightTags } from "./places";
+import { dailySpendEur, sightTags } from "./places";
+import { findPlace } from "./world";
 import * as live from "./providers";
 import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from "./providers/mock";
 import type { SearchContext } from "./providers/types";

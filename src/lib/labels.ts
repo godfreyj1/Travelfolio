@@ -1,5 +1,5 @@
 import { plain, type Translate } from "./i18n";
-import type { HolidayType, TravelReason } from "./types";
+import type { CarClass, HolidayType, TravelReason } from "./types";
 
 export const HOLIDAY_TYPES: Array<[HolidayType, string]> = [
   ["cultural", "Cultural & history"], ["beach", "Beach"], ["city", "City break"], ["nature", "Nature & wildlife"],
@@ -11,5 +11,10 @@ export const REASONS: Array<[TravelReason, string]> = [
   ["family", "Family holiday"], ["friends", "Trip with friends"], ["solo", "Solo trip"], ["business_leisure", "Business + leisure"],
   ["event", "Event, festival or sport"], ["other", "Something else"],
 ];
+
+export const CAR_CLASS_LABEL: Record<CarClass, string> = {
+  mini: "Mini (e.g. Fiat 500)", economy: "Economy (e.g. VW Polo)", compact: "Compact (e.g. VW Golf)",
+  intermediate: "Intermediate (e.g. Toyota Corolla)", suv: "SUV (e.g. Nissan Qashqai)", premium: "Premium (e.g. BMW 5 Series)", van: "People carrier (7–9 seats)",
+};
 
 export const label = <T extends string>(list: Array<[T, string]>, v: T, t: Translate = plain) => t(list.find(([k]) => k === v)?.[1] ?? v);

@@ -7,7 +7,7 @@ import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PartCheck, PlanOpt
 import CheckList from "./CheckList";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
 import InsightList from "./InsightList";
-import { findPlace } from "@/lib/places";
+import { findPlace } from "@/lib/world";
 import { legSummary } from "@/lib/timefmt";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

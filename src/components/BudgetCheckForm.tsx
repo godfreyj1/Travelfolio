@@ -1,15 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "./LangProvider";
+import PlacePicker from "./PlacePicker";
 import { attribution } from "@/lib/attribution";
 import { fmt as money } from "@/lib/currency";
-import { href, HTML_LANG } from "@/lib/i18n";
-import { HOLIDAY_TYPES, REASONS } from "@/lib/labels";
-import { COUNTRY_TRIPS, PLACES, countryInfo, findPlace, suggestStops } from "@/lib/places";
-import { CAR_CLASS_LABEL } from "@/lib/providers/cars";
-import { addDays } from "@/lib/trip";
+import { addDays } from "@/lib/dates";
+import { href } from "@/lib/i18n";
+import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "@/lib/labels";
+import { COUNTRY_TRIPS, countryInfo, findPlace, suggestStops, type PlaceChoice } from "@/lib/places";
 import type {
   CarClass, CarHire,
   BudgetCheckInput, BudgetCheckResult, Cabin, Currency, FlightPattern, HolidayType, Stop, TravelReason, TripType,
@@ -46,8 +46,11 @@ export default function BudgetCheckForm() {
   const router = useRouter();
   const { lang, t } = useLang();
   const fmt = (n: number, c: Currency) => money(n, c, lang);
-  const cityName = (code: string) => t(findPlace(code)?.city ?? code);
-  const CITIES = useMemo(() => PLACES.map((p) => ({ ...p, name: t(p.city) })).sort((a, b) => a.name.localeCompare(b.name, HTML_LANG[lang])), [lang]); // eslint-disable-line react-hooks/exhaustive-deps -- t follows lang
+  // Places picked so far. The form starts with cities from places.ts, which it knows by itself.
+  const [picked, setPicked] = useState<Record<string, PlaceChoice>>({});
+  const cityName = (code: string) => picked[code]?.name ?? t(findPlace(code)?.city ?? code);
+  const countryOf = (code?: string) => (code ? picked[code]?.country ?? findPlace(code)?.country : undefined);
+  const choose = (then: (code: string) => void) => (p: PlaceChoice) => { setPicked((all) => ({ ...all, [p.code]: p })); then(p.code); };
   const [f, setF] = useState<BudgetCheckInput>({
     origin: "LIS", destination: "TYO", tripType: "single", stops: [], flightPattern: "open_jaw",
     extras: { insurance: false, dailySpend: false, seats: false },
@@ -77,7 +80,7 @@ export default function BudgetCheckForm() {
   const set = <K extends keyof BudgetCheckInput>(k: K, v: BudgetCheckInput[K]) => { setF((p) => ({ ...p, [k]: v })); setRes(null); };
   const setRoute2 = (r: Stop[]) => { setRoute(r); setRes(null); };
 
-  const suggested = f.tripType === "country" ? suggestStops(country, f.days) : [];
+  const suggested = f.tripType === "country" ? suggestStops(country, f.days, f.origin) : [];
   const stops: Stop[] = f.tripType === "multi" ? route : f.tripType === "country" ? suggested : [{ code: f.destination, nights: Math.max(1, f.days - 1) }];
   const days = f.tripType === "multi" ? route.reduce((a, s) => a + s.nights, 0) + 1 : f.days;
   const several = stops.length > 1;
@@ -182,9 +185,8 @@ export default function BudgetCheckForm() {
         {f.tripType === "single" && (
           <div>
             <label className="label" htmlFor="dest">{t("To")}</label>
-            <select id="dest" className="input" value={f.destination} onChange={(e) => set("destination", e.target.value)}>
-              {CITIES.filter((p) => p.code !== f.origin).map((p) => <option key={p.code} value={p.code}>{p.name} ({t(countryInfo(p.country)?.name ?? p.country)})</option>)}
-            </select>
+            <PlacePicker id="dest" exclude={f.origin} onPick={choose((code) => set("destination", code))}
+              shown={`${cityName(f.destination)} (${picked[f.destination]?.where ?? t(countryInfo(countryOf(f.destination) ?? "")?.name ?? "")})`} />
           </div>
         )}
         {f.tripType === "country" && (
@@ -204,11 +206,13 @@ export default function BudgetCheckForm() {
               {route.map((s, i) => (
                 <li key={i} className="flex items-center gap-2">
                   <span className="w-5 text-sm font-semibold text-slate-500">{i + 1}</span>
-                  <select aria-label={t("City {n}", { n: i + 1 })} className="input" value={s.code} onChange={(e) => setRoute2(route.map((x, j) => (j === i ? { ...x, code: e.target.value } : x)))}>
-                    {CITIES.filter((p) => p.code !== f.origin).map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
-                  </select>
-                  <input aria-label={t("Nights in city {n}", { n: i + 1 })} type="number" min={1} max={30} className="input w-20" value={s.nights}
-                    onChange={(e) => setRoute2(route.map((x, j) => (j === i ? { ...x, nights: Math.max(1, Number(e.target.value)) } : x)))} />
+                  <PlacePicker label={t("City {n}", { n: i + 1 })} shown={cityName(s.code)} exclude={f.origin} autoOpen={!s.code}
+                    near={countryOf(route[i - 1]?.code) ?? countryOf(route[i + 1]?.code)}
+                    onPick={choose((code) => setRoute2(route.map((x, j) => (j === i ? { ...x, code } : x))))} />
+                  <div className="w-14 flex-none">
+                    <input aria-label={t("Nights in city {n}", { n: i + 1 })} type="number" min={1} max={30} className="input text-center" value={s.nights}
+                      onChange={(e) => setRoute2(route.map((x, j) => (j === i ? { ...x, nights: Math.max(1, Number(e.target.value)) } : x)))} />
+                  </div>
                   <span className="text-xs text-slate-500">{t("nights")}</span>
                   <button type="button" className="text-sm text-slate-500 hover:text-rose-700 disabled:opacity-30" disabled={route.length <= 2}
                     onClick={() => setRoute2(route.filter((_, j) => j !== i))} aria-label={t("Remove city {n}", { n: i + 1 })}>✕</button>
@@ -216,7 +220,7 @@ export default function BudgetCheckForm() {
               ))}
             </ol>
             {route.length < 5 && (
-              <button type="button" className="mt-2 text-sm font-semibold text-brand" onClick={() => setRoute2([...route, { code: CITIES.find((p) => !route.some((r) => r.code === p.code) && p.code !== f.origin)!.code, nights: 3 }])}>
+              <button type="button" className="mt-2 text-sm font-semibold text-brand" onClick={() => setRoute2([...route, { code: "", nights: 3 }])}>
                 + {t("Add a city")}
               </button>
             )}
@@ -335,9 +339,7 @@ export default function BudgetCheckForm() {
                 <div key={w} className="space-y-2">
                   <p className="text-sm font-semibold">{where(w)}</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <select aria-label={`${where(w)}: ${t("City")}`} className="input" value={car[`${w}City`]} onChange={(e) => setC(`${w}City`, e.target.value)}>
-                      {CITIES.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
-                    </select>
+                    <PlacePicker label={`${where(w)}: ${t("City")}`} shown={cityName(car[`${w}City`])} near={countryOf(stops[0]?.code)} onPick={choose((code) => setC(`${w}City`, code))} />
                     <select aria-label={`${where(w)}: ${t("Location")}`} className="input" value={car[`${w}At`]} onChange={(e) => setC(`${w}At`, e.target.value as CarHire["pickupAt"])}>
                       <option value="airport">{t("Airport")}</option><option value="city">{t("City centre")}</option>
                     </select>

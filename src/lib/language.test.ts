@@ -11,11 +11,10 @@ import { CALL_TIMES } from "./calls";
 import { fmt } from "./currency";
 import { barePath, href } from "./i18n";
 import { freeInsights, fullInsights } from "./insights";
-import { HOLIDAY_TYPES, REASONS } from "./labels";
+import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "./labels";
 import { preferPortuguese, routeFor } from "./language-choice";
 import { defaultDetails } from "./pipeline";
 import { COUNTRY_TRIPS, countryInfo, PLACES } from "./places";
-import { CAR_CLASS_LABEL } from "./providers/cars";
 import { budgetCheck, CABIN_LABEL, solve } from "./solver";
 import { legSummary } from "./timefmt";
 import { normalizeCheck, patternLabel, routeLine, tripTitle } from "./trip";
@@ -109,6 +108,9 @@ describe("a whole trip in Portuguese", () => {
     ...COUNTRY_TRIPS.map((country, i) => ({ ...base, tripType: "country" as const, country, days: 12, flightPattern: (["return", "open_jaw", "multi_city"] as const)[i % 3], returnCabin: "premium_economy" as const })),
     ...["direct", "flexible"].map((routing) => ({ ...base, destination: "ROM", routing: routing as "direct", carHire: car("ROM", "FLR", routing === "direct"), extras: { insurance: false, dailySpend: false, seats: false } })),
     { ...base, tripType: "multi", stops: [{ code: "MAD", nights: 3 }, { code: "NCE", nights: 3 }], carHire: car("MAD", "NCE", true) },
+    ...["HIJ", "G1855612", "JTR", "XZACLARENS", "PTY"].map((destination) => ({ ...base, destination })),
+    ...(["open_jaw", "multi_city"] as const).map((flightPattern) => ({ ...base, tripType: "multi" as const, flightPattern, stops: ["TYO", "KMQ", "G1855612", "HIJ"].map((code) => ({ code, nights: 2 })), carHire: car("KMQ", "HIJ", false) })),
+    { ...base, tripType: "multi", stops: [{ code: "ATH", nights: 3 }, { code: "JTR", nights: 3 }, { code: "JNX", nights: 3 }] },
     { ...base, origin: "JNB", destination: "LON", currency: "ZAR", budget: 900000 },
     { ...base, budget: 300 }, { ...base, routing: "direct" },
   ];

@@ -1,0 +1,130 @@
+JP|Niseko|42.80|140.69|Niseko Town|Kutchan
+JP|Yufuin|33.27|131.36|Yufu
+JP|Koyasan|34.21|135.59|Koya|Mount Koya
+JP|Shirakawa-go|36.26|136.91|Ogimachi
+JP|Naoshima|34.46|133.99|
+PT|Monsaraz|38.44|-7.38|
+ZA|Franschhoek|-33.91|19.12|
+ZA|Wilderness|-33.99|22.58|
+ZA|Umhlanga|-29.73|31.08|uMhlanga Rocks
+ZA|Hazyview|-25.04|31.13|
+ZA|Graskop|-24.93|30.84|
+ZA|Clarens|-28.52|28.42|
+ZA|Sun City|-25.34|27.09|Pilanesberg
+ZA|Langebaan|-33.09|18.03|
+ZA|Paternoster|-32.81|17.89|
+ZA|Simon's Town|-34.19|18.43|Simonstown
+ZA|St Lucia|-28.37|32.41|iSimangaliso
+ZA|Jeffreys Bay|-34.05|24.92|J-Bay
+ZA|Dullstroom|-25.42|30.10|
+ZA|Kruger National Park (Skukuza)|-24.99|31.59|Skukuza|Kruger
+ES|San Sebastián|43.32|-1.98|Donostia San Sebastian|Donostia
+ES|Menorca (Mahón)|39.89|4.26|Mao|Minorca
+FR|Mont-Saint-Michel|48.64|-1.51|
+GB|St Ives|50.21|-5.48|Cornwall
+IE|Galway|53.27|-9.05|Gaillimh
+IE|Killarney|52.06|-9.51|Cill Airne
+IE|Limerick|52.66|-8.63|Luimneach
+DE|Nuremberg|49.45|11.08|Nürnberg
+AT|Hallstatt|47.56|13.65|
+AT|St Anton am Arlberg|47.13|10.27|
+CH|Geneva|46.20|6.15|Genève
+CH|St Moritz|46.50|9.84|
+GR|Crete (Heraklion)|35.34|25.13|Irákleion|Iraklion
+GR|Meteora (Kalabaka)|39.70|21.63|Kalampaka
+MT|St Julian's|35.92|14.49|Saint Julian|San Ġiljan
+MT|Mdina|35.89|14.40|
+DK|Aarhus|56.16|10.21|Århus
+NO|Flåm|60.86|7.11|
+NO|Geiranger|62.10|7.21|
+NO|Svalbard (Longyearbyen)|78.22|15.65|Longyearbyen
+FI|Levi|67.80|24.81|Sirkka
+IS|Vík|63.42|-19.01|Vik i Myrdal
+GE|Mestia|43.05|42.73|Mest ia
+MA|Chefchaouen|35.17|-5.27|Chefchaouene
+MA|Ouarzazate|30.92|-6.90|Ouarzazat
+MA|Merzouga|31.10|-4.01|Sahara
+TN|Djerba|33.87|10.86|Houmt Souk|Houmt El Souk
+EG|Siwa|29.20|25.52|Siwa Oasis
+KE|Diani Beach|-4.28|39.59|Ukunda
+KE|Watamu|-3.35|40.02|
+KE|Maasai Mara|-1.49|35.14|Masai Mara
+TZ|Karatu|-3.34|35.67|Kiratu|Ngorongoro
+TZ|Serengeti|-2.33|34.83|
+RW|Musanze|-1.50|29.63|Ruhengeri|Volcanoes
+NA|Sossusvlei|-24.49|15.80|Sesriem
+NA|Etosha (Okaukuejo)|-19.18|15.92|
+MZ|Vilankulo|-22.00|35.32|Bazaruto
+MZ|Ponta do Ouro|-26.84|32.89|
+MZ|Tofo|-23.85|35.55|
+SC|La Digue|-4.36|55.84|
+SC|Praslin|-4.32|55.74|
+AE|Ras Al Khaimah|25.79|55.94|Ras Al Khaimah City
+AE|Fujairah|25.12|56.34|Al Fujairah City
+AE|Al Ain|24.19|55.76|Al Ain City
+SA|AlUla|26.61|37.92|Al Ula|Hegra
+IN|Goa|15.50|73.83|Panaji|Panjim
+IN|Kochi|9.94|76.26|Cochin
+IN|Mysuru|12.30|76.64|Mysore
+IN|Darjeeling|27.04|88.26|Darjiling
+IN|Pondicherry|11.93|79.83|Puducherry
+NP|Lukla|27.69|86.73|Everest
+LK|Ella|6.87|81.05|Ella Town
+LK|Mirissa|5.95|80.46|Mirissa city
+UZ|Khiva|41.38|60.36|Khiwa
+KZ|Astana|51.17|71.43|Nur-Sultan
+TW|Hualien|23.98|121.60|Hualien City
+KR|Jeju|33.51|126.52|Jeju City
+MN|Ulaanbaatar|47.91|106.88|Ulan Bator
+TH|Ayutthaya|14.35|100.57|Phra Nakhon Si Ayutthaya
+TH|Koh Tao|10.10|99.84|Ko Tao
+TH|Koh Phi Phi|7.74|98.77|Ko Phi Phi
+TH|Khao Lak|8.68|98.25|Ban Khao Lak
+TH|Koh Lipe|6.49|99.30|Ko Lipe
+TH|Koh Chang|12.08|102.31|Ko Chang Tai|Ko Chang
+VN|Da Lat|11.94|108.44|Ðà Lạt|Dalat
+VN|Phu Quoc|10.22|103.96|Phú Quốc|Duong Dong
+VN|Mui Ne|10.94|108.28|Mũi Né
+LA|Vang Vieng|18.92|102.45|Vangviang
+MM|Bagan|21.17|94.86|Nyaung-U
+MY|Langkawi|6.32|99.85|Kuah
+MY|Cameron Highlands|4.47|101.38|Tanah Rata
+ID|Canggu|-8.65|115.13|
+ID|Seminyak|-8.69|115.17|
+ID|Sanur|-8.69|115.26|
+ID|Uluwatu|-8.82|115.09|
+ID|Nusa Penida|-8.68|115.49|Nusa Lembongan
+PH|Boracay|11.97|121.92|
+PH|Siargao|9.79|126.16|General Luna
+AU|Hamilton Island|-20.35|148.96|Whitsundays
+AU|Uluru (Yulara)|-25.24|130.98|Ayers Rock
+NZ|Kaikoura|-42.40|173.68|
+NZ|Milford Sound|-44.67|167.93|
+PF|Bora Bora|-16.51|-151.74|Vaitape
+PF|Moorea|-17.53|-149.83|
+CA|Lake Louise|51.43|-116.18|
+BZ|Caye Caulker|17.74|-88.02|
+CR|Tamarindo|10.30|-85.84|
+CR|Monteverde|10.31|-84.82|Santa Elena
+CR|Puerto Viejo de Talamanca|9.66|-82.75|
+HN|Roatán|16.32|-86.54|Coxen Hole
+HN|Copán|14.84|-89.16|Copán Ruinas
+BR|Búzios|-22.75|-41.88|Armação dos Búzios|Armação de Búzios
+BR|Fernando de Noronha|-3.84|-32.41|Fernando de Noronha Distrito Estadual
+BR|Jericoacoara|-2.80|-40.51|
+BR|Trancoso|-16.59|-39.10|
+BR|Gramado|-29.38|-50.87|
+BR|Porto de Galinhas|-8.51|-35.00|
+BR|Morro de São Paulo|-13.38|-38.91|
+BR|Praia da Pipa|-6.23|-35.05|
+AR|El Chaltén|-49.33|-72.89|
+PE|Machu Picchu|-13.15|-72.53|Aguas Calientes|Machupicchu
+BO|Copacabana|-16.17|-69.09|Titicaca
+CL|Torres del Paine|-51.00|-73.09|Patagonia
+US|Yosemite Valley|37.75|-119.59|Yosemite
+US|Yellowstone|44.46|-110.83|Old Faithful
+US|Grand Canyon|36.06|-112.14|Grand Canyon Village
+US|Zion (Springdale)|37.19|-113.00|Springdale
+IT|Cinque Terre (Monterosso)|44.15|9.65|Monterosso al Mare
+IT|Amalfi|40.63|14.60|Amalfi Coast
+US|Jackson Hole|43.48|-110.76|Jackson

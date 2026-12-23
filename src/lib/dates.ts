@@ -20,3 +20,10 @@ const NOTICE = { en: notice("en"), pt: notice("pt") };
 export const noticeTime = (iso: string, lang: Lang) => `${NOTICE[lang].format(new Date(iso))} (${lang === "pt" ? "hora de Lisboa" : "Lisbon time"})`;
 export const shortDay = (day: string) => SHORT.format(new Date(`${day}T00:00:00Z`));
 export const hoursSince = (iso: string) => Math.round((Date.now() - new Date(iso).getTime()) / 36e5);
+
+/** YYYY-MM-DD, n days later. */
+export function addDays(date: string, n: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}

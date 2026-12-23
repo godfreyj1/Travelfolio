@@ -5,8 +5,9 @@
  * page can tell estimates from live quotes.
  */
 import { convert } from "../currency";
-import { SEASON_FACTOR, distanceKm, findPlace, seasonOf, sightTags, type Place } from "../places";
+import { SEASON_FACTOR, distanceKm, seasonOf, sightTags, type Place } from "../places";
 import type { ActivityOption, Cabin, FlightLeg, FlightOption, HopOption, HotelOption, LegTimes, TransferOption } from "../types";
+import { bigAirport, findPlace, goodRail, sameLand, searchName } from "../world";
 import { activitySearchLink, flightSearchLink, legSearchLink, hotelSearchLink, railSearchLink, transitLink } from "./links";
 import type { ActivityProvider, FlightProvider, HopProvider, HotelProvider, SearchContext, TransferProvider } from "./types";
 
@@ -79,7 +80,8 @@ export const mockFlights: FlightProvider = {
         const km = distanceKm(a, b);
         // Long-haul legs follow the variant; short regional legs are nonstop.
         const regionalNonstop = !s.longHaul || km < 3000;
-        if (s.longHaul && v.stops === 0 && km >= 9500) ok = false; // no nonstop this far in the estimate
+        // No nonstop this far in the estimate, or to a small airport from far away.
+        if (s.longHaul && v.stops === 0 && (km >= 9500 || (km >= 3000 && !(bigAirport(a) && bigAirport(b))))) ok = false;
         const stops = regionalNonstop && !s.longHaul ? 0 : v.stops;
         const conns = stops === 0 ? [] : v.conns;
         const mult = stops === 0 && !s.longHaul ? 1 : v.mult;
@@ -114,6 +116,7 @@ export const mockFlights: FlightProvider = {
 
 /** The sight a hotel's location is measured against: best match for the holiday type. */
 export function mainAttraction(d: Place, types: string[] = []): string {
+  if (d.general) return `${d.city} centre`;
   // Landmarks only: day trips, tours and cruises aren't somewhere you stay near.
   const landmarks = d.sights.filter((s) => !/tour|trip|cruise|safari|show|dinner|class|day$/i.test(s.title));
   const match = landmarks.find((s) => sightTags(s.title).some((t) => types.includes(t)));
@@ -143,7 +146,7 @@ export const mockHotels: HotelProvider = {
       taxesPerNight: convert(d.touristTaxPerNight, ctx.check.currency),
       nights: stop.nights,
       rooms: ctx.check.rooms,
-      bookingUrl: hotelSearchLink(d.city, stop.checkin, stop.checkout, ctx.check.adults, ctx.check.rooms, stars),
+      bookingUrl: hotelSearchLink(searchName(d), stop.checkin, stop.checkout, ctx.check.adults, ctx.check.rooms, stars),
       source: "estimate",
     }));
   },
@@ -169,15 +172,15 @@ export const mockTransfers: TransferProvider = {
     const first = stops[0].p;
     return [
       { id: "mock-public", label: `Airport rail/bus + local transit cards (${days} days: ${cityNames})`, price: convert(pub + transit, c), minutes: 60,
-        bookingUrl: transitLink(`${first.city} airport`, `${first.city} city centre`), source: "estimate" },
+        bookingUrl: transitLink(`${searchName(first)} airport`, `${searchName(first)} city centre`), source: "estimate" },
       { id: "mock-self", label: `You arrange transport as needed (allowance for airport trips and ${days} days of local travel)`, price: convert(pub + transit, c), minutes: 60, source: "estimate" },
       { id: "mock-private", label: `Private airport transfers + local transit cards (${days} days)`, price: convert(priv + transit, c), minutes: 45,
-        bookingUrl: transitLink(`${first.city} airport`, `${first.city} city centre`), source: "estimate" },
+        bookingUrl: transitLink(`${searchName(first)} airport`, `${searchName(first)} city centre`), source: "estimate" },
     ] satisfies TransferOption[];
   },
 };
 
-/** Between cities: train/coach when close, a short flight when far. */
+/** Between cities: train/coach when close, a short flight when far or a ferry across a short stretch of sea. */
 export const mockHops: HopProvider = {
   name: "estimate",
   async hop(ctx, from, to, date) {
@@ -186,8 +189,19 @@ export const mockHops: HopProvider = {
     const km = distanceKm(a, b);
     const n = people(ctx);
     const c = ctx.check.currency;
-    if (km <= 750) {
-      const rail = ["JP", "IT", "ES", "FR", "NL", "GB", "PT"].includes(a.country) && a.country === b.country;
+    const byLand = sameLand(a, b);
+    const oneAirport = (a.airportCode ?? a.code) === (b.airportCode ?? b.code);
+    if (!byLand && (km <= 160 || oneAirport)) {
+      return {
+        from, to, mode: "ferry", date, source: "estimate",
+        label: `Ferry ${a.city} → ${b.city}`,
+        price: convert((15 + 0.35 * km) * n, c),
+        minutes: Math.round((km / 40) * 60 + 60),
+        bookingUrl: railSearchLink(a.city, b.city),
+      };
+    }
+    if ((byLand && km <= 750) || oneAirport) {
+      const rail = goodRail(a, b);
       const perKm = a.country === "JP" ? 0.22 : rail ? 0.13 : 0.07;
       const mode: HopOption["mode"] = rail ? "rail" : "coach";
       return {
@@ -221,7 +235,7 @@ export const mockActivities: ActivityProvider = {
         price: convert(s.price * n, ctx.check.currency),
         durationHours: s.hours,
         leadTimeWarning: s.leadTime,
-        bookingUrl: activitySearchLink(d.city, s.title),
+        bookingUrl: activitySearchLink(searchName(d), s.title),
         source: "estimate",
       }));
     });
