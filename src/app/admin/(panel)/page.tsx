@@ -4,7 +4,7 @@ import Tile from "@/components/admin/Tile";
 import { requirePage } from "@/lib/admin";
 import { alerts, isLate, isOpen, paidAt } from "@/lib/attention";
 import { ledger, totals } from "@/lib/billing";
-import { fmt, fmtExact } from "@/lib/currency";
+import { CURRENCIES, fmt, fmtExact } from "@/lib/currency";
 import { dayOf, hoursSince, today } from "@/lib/dates";
 import { daysWaiting, readExports } from "@/lib/invoicing";
 import { liveProviders } from "@/lib/providers";
@@ -41,7 +41,7 @@ export default async function AdminHome() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile label="Blueprints needing a person" value={queue.length} note="Paid Blueprints publish automatically" />
         <Tile label="Overdue" value={queue.filter(isLate).length} note="Paid over an hour ago, not published" />
-        {money && (["ZAR", "EUR"] as const).map((c) => {
+        {money && CURRENCIES.map((c) => {
           const t = totals(rows, c);
           return <Tile key={c} label={`Kept this month, ${c}`} value={fmtExact(t.net, c)} note={`${t.count} live payment${t.count === 1 ? "" : "s"}, after refunds and known fees`} />;
         })}

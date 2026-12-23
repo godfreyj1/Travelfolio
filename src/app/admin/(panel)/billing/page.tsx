@@ -5,7 +5,7 @@ import Tile from "@/components/admin/Tile";
 import { requirePage } from "@/lib/admin";
 import { alerts } from "@/lib/attention";
 import { ledger, totals } from "@/lib/billing";
-import { fmtExact } from "@/lib/currency";
+import { CURRENCIES, fmtExact } from "@/lib/currency";
 import { dateTime, dayOf, today } from "@/lib/dates";
 import { listOrders } from "@/lib/store";
 
@@ -44,7 +44,7 @@ export default async function Billing(props: PageProps<"/admin/billing">) {
           {problems.map((a, i) => <li key={i} className="flex flex-wrap justify-between gap-2 px-4 py-3"><span>{a.text}</span><Link className="font-mono text-brand underline" href={`/admin/orders/${a.orderId}`}>{a.orderId}</Link></li>)}
         </ul>
       )}
-      {(["ZAR", "EUR"] as const).map((c) => {
+      {CURRENCIES.map((c) => {
         const t = totals(rows, c);
         return (
           <section key={c} aria-label={c} className="grid grid-cols-2 gap-3 md:grid-cols-4">

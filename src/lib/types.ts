@@ -1,6 +1,6 @@
 import type { Lang } from "./i18n";
 
-export type Currency = "EUR" | "ZAR";
+export type Currency = "EUR" | "ZAR" | "AUD";
 export type Cabin = "economy" | "premium_economy" | "business" | "first";
 export type TradeoffPriority = "cabin" | "hotel" | "sightseeing";
 export type HolidayType = "cultural" | "beach" | "city" | "adventure" | "nature" | "food" | "family" | "relaxation";
@@ -54,7 +54,7 @@ export type GroundMode = "public" | "private_transfer" | "rental_car" | "step_fr
 
 /** Step 1 (free) fields from the business case intake schema. */
 export interface BudgetCheckInput {
-  origin: string; // IATA code, e.g. LIS, OPO, JNB, CPT
+  origin: string; // IATA code, e.g. LIS, JNB, SYD
   destination: string; // first stop's code (kept for older orders)
   tripType: TripType;
   country?: string; // ISO-2, when tripType is "country"

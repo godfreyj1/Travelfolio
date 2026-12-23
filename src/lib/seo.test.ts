@@ -33,10 +33,10 @@ it("never lists private pages", () => {
   expect(sitemap().filter((p) => /order|blueprint|admin|api/.test(p.url))).toEqual([]);
 });
 
-it("gives Google the same prices as the site, in both currencies", () => {
+it("gives Google the same prices as the site, in every currency", () => {
   const p = schemaPrices(DEFAULT_FEES);
   const { offers } = serviceSchema([{ name: "Short", description: "", prices: p.short }], "d");
-  expect(offers.map((o) => [o.price, o.priceCurrency])).toEqual([[29, "EUR"], [490, "ZAR"]]);
+  expect(offers.map((o) => [o.price, o.priceCurrency])).toEqual([[490, "ZAR"], [29, "EUR"], [49, "AUD"]]);
 });
 
 it("has the images the metadata points at", () => {

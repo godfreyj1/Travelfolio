@@ -12,7 +12,7 @@ export interface PrimaveraSettings {
   blueprint: string; // article codes
   assisted: string;
   vatCodes: Partial<Record<VatTreatment, string>>;
-  /** Which way round Primavera writes a rate. Rand sales wait until this is known. */
+  /** Which way round Primavera writes a rate, for every currency other than the euro. Those sales wait until this is known. */
   rand: "wait" | "rand_per_euro" | "euro_per_rand";
 }
 export const DEFAULT_PRIMAVERA: PrimaveraSettings = { on: false, from: "", saleType: "FR", refundType: "NC", series: "", customer: "", payment: "", blueprint: "", assisted: "", vatCodes: {}, rand: "wait" };

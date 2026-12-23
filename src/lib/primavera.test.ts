@@ -116,7 +116,7 @@ it("holds rand sales until the rate's direction is known, then uses the bank's l
   const id = await sale("a", "ZAR");
   nextDay();
   expect(await sendWaiting(true)).toEqual({ sent: 0, problems: 1 });
-  expect((await readSent())[id].note).toMatch("Rand sales wait");
+  expect((await readSent())[id].note).toMatch("Sales in other currencies wait");
   await setup({ rand: "euro_per_rand" });
   expect((await sendWaiting(true)).sent).toBe(1);
   expect(docs[0]).toMatchObject({ Moeda: "ZAR", Cambio: 0.05 });

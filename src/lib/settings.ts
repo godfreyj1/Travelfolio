@@ -1,5 +1,5 @@
 /** Business settings edited on /admin/settings: prices, receipt details and ad spend. */
-import { DEFAULT_FEES, type FeeTable } from "./currency";
+import { CURRENCIES, DEFAULT_FEES, type FeeTable } from "./currency";
 import { mutateJson, readJson } from "./jsonfile";
 import { DEFAULT_PRIMAVERA, type PrimaveraSettings } from "./primavera-settings";
 import type { Currency, Seller } from "./types";
@@ -8,7 +8,7 @@ import { DEFAULT_VAT, type VatSettings } from "./vat";
 export interface AdSpend {
   id: string;
   date: string; // YYYY-MM-DD
-  market: Currency; // EUR = Portugal/EU, ZAR = South Africa
+  market: Currency; // EUR = Portugal/EU, ZAR = South Africa, AUD = Australia
   source: string; // matches the utm_source used on the ad links
   amount: number;
   currency: Currency; // the currency the ads were paid in
@@ -27,7 +27,7 @@ const FILE = "settings.json";
 
 function withDefaults(s: Partial<Settings>): Settings {
   return {
-    fees: { EUR: { ...DEFAULT_FEES.EUR, ...s.fees?.EUR }, ZAR: { ...DEFAULT_FEES.ZAR, ...s.fees?.ZAR } },
+    fees: Object.fromEntries(CURRENCIES.map((c) => [c, { ...DEFAULT_FEES[c], ...s.fees?.[c] }])) as Settings["fees"],
     sellAssisted: s.sellAssisted ?? false,
     seller: { legalName: "", address: "", regNo: "", email: "", ...s.seller },
     vat: { ...DEFAULT_VAT, ...s.vat, automated: { ...DEFAULT_VAT.automated, ...s.vat?.automated }, outsideEu: { ...DEFAULT_VAT.outsideEu, ...s.vat?.outsideEu } },
@@ -48,4 +48,4 @@ export function changeSettings(fn: (s: Settings) => Partial<Settings>): Promise<
 
 export const sellerNow = (s: Settings): Seller => ({ ...s.seller, vatNumber: s.vat.number, vatRate: s.vat.number ? s.vat.rate : 0 });
 
-export const MARKET_LABEL: Record<Currency, string> = { EUR: "Portugal / EU", ZAR: "South Africa" };
+export const MARKET_LABEL: Record<Currency, string> = { EUR: "Portugal / EU", ZAR: "South Africa", AUD: "Australia" };

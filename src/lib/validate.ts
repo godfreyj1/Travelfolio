@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isCountry } from "./countries";
+import { CURRENCIES } from "./currency";
 import { normalizeCheck } from "./trip";
 import type { BudgetCheckInput } from "./types";
 
@@ -40,7 +41,7 @@ export const BudgetCheckSchema = z.object({
   childAges: z.array(z.coerce.number().int().min(0).max(17)).max(8).default([]),
   rooms: z.coerce.number().int().min(1).max(5),
   budget: z.coerce.number().positive().max(10_000_000),
-  currency: z.enum(["EUR", "ZAR"]),
+  currency: z.enum(CURRENCIES),
   hotelStars: z.coerce.number().int().min(2).max(5).default(3),
   routing: z.enum(["direct", "flexible"]).default("flexible"),
   holidayTypes: z.array(z.enum(["cultural", "beach", "city", "adventure", "nature", "food", "family", "relaxation"])).max(8).default([]),
@@ -66,7 +67,7 @@ export const DetailsSchema = z.object({
   billing: BillingSchema.optional(),
   country: z.string("Choose the country you live in").refine(isCountry, "Choose the country you live in"),
   business: z.boolean().optional(),
-  phone: z.string().trim().regex(/^\+[1-9][\d ()-]{6,20}$/, "Enter your phone number with the country code, such as +351 or +27").optional(),
+  phone: z.string().trim().regex(/^\+[1-9][\d ()-]{6,20}$/, "Enter your phone number with the country code, such as +351, +27 or +61").optional(),
   callTime: z.enum(["any", "morning", "afternoon", "evening", "weekend"]).optional(),
 }).refine((d) => !d.business || d.billing?.taxNumber, "Enter your company's VAT or tax number, or untick the business box");
 

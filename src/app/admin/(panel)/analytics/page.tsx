@@ -7,7 +7,7 @@ import Tile from "@/components/admin/Tile";
 import { requirePage } from "@/lib/admin";
 import { analyse, firstDay, rangeFor, share } from "@/lib/analytics";
 import { ledger } from "@/lib/billing";
-import { fmt, fmtExact } from "@/lib/currency";
+import { CURRENCIES, fmt, fmtExact } from "@/lib/currency";
 import { shortDay, today } from "@/lib/dates";
 import { findPlace } from "@/lib/world";
 import { getSettings, MARKET_LABEL } from "@/lib/settings";
@@ -65,7 +65,7 @@ export default async function Analytics(props: PageProps<"/admin/analytics">) {
             ))}</tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-slate-500">Refunds count against the day of the original payment. Kept is after refunds but before Stripe&apos;s fees. Ad spend in another currency is converted at the site&apos;s FX_EUR_ZAR rate.</p>
+        <p className="mt-2 text-xs text-slate-500">Refunds count against the day of the original payment. Kept is after refunds but before Stripe&apos;s fees. Ad spend in another currency is converted at the site&apos;s FX_EUR_ZAR and FX_EUR_AUD rates.</p>
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -96,10 +96,10 @@ export default async function Analytics(props: PageProps<"/admin/analytics">) {
         <p className="mb-4 text-sm text-slate-600">Enter what you spent on ads to see the cost of each sale.</p>
         <ActionForm action={addAdSpend} submit="Add" clear className="grid grid-cols-2 items-end gap-3 md:grid-cols-6">
           <div><label className="label" htmlFor="date">Date</label><input id="date" name="date" type="date" defaultValue={today()} className="input" required /></div>
-          <div><label className="label" htmlFor="ad-market">Market</label><select id="ad-market" name="market" className="input"><option value="ZAR">{MARKET_LABEL.ZAR}</option><option value="EUR">{MARKET_LABEL.EUR}</option></select></div>
+          <div><label className="label" htmlFor="ad-market">Market</label><select id="ad-market" name="market" className="input">{CURRENCIES.map((c) => <option key={c} value={c}>{MARKET_LABEL[c]}</option>)}</select></div>
           <div><label className="label" htmlFor="source">Source</label><input id="source" name="source" className="input" placeholder="meta" required /></div>
           <div><label className="label" htmlFor="ad-amount">Amount</label><input id="ad-amount" name="amount" inputMode="decimal" className="input" required /></div>
-          <div><label className="label" htmlFor="ad-currency">Paid in</label><select id="ad-currency" name="currency" className="input"><option>EUR</option><option>ZAR</option></select></div>
+          <div><label className="label" htmlFor="ad-currency">Paid in</label><select id="ad-currency" name="currency" className="input"><option>EUR</option><option>ZAR</option><option>AUD</option></select></div>
         </ActionForm>
         <ul className="mt-4 divide-y divide-slate-100 text-sm">
           {[...settings.adSpend].sort((x, y) => y.date.localeCompare(x.date)).map((s) => (

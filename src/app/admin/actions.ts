@@ -5,7 +5,7 @@ import { z } from "zod";
 import { currentStaff, requireCan } from "@/lib/admin";
 import { audit } from "@/lib/audit";
 import { confirmPayment, attemptsOf, refreshRefund, refundPayment, setRefund } from "@/lib/billing";
-import { fmtExact } from "@/lib/currency";
+import { CURRENCIES, fmtExact } from "@/lib/currency";
 import { changeVat, closeRequest, saveNumbers } from "@/lib/invoicing";
 import { giveBack, logCall, OUTCOMES, takeCall } from "@/lib/calls";
 import { eraseCustomer } from "@/lib/customers";
@@ -35,7 +35,7 @@ const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const role = z.enum(Object.keys(ROLES) as [Role, ...Role[]], "Choose a role");
 const password = z.string().min(MIN_PASSWORD, `Use at least ${MIN_PASSWORD} characters for the password`).max(200);
 const money = (what: string) => z.string().regex(/^\d{1,8}([.,]\d{1,2})?$/, `${what}: enter an amount such as 490 or 29.50`).transform((s) => Number(s.replace(",", ".")));
-const market = z.enum(["EUR", "ZAR"], "Choose a market");
+const market = z.enum(CURRENCIES, "Choose a market");
 
 // ---- Orders ----
 
@@ -250,12 +250,12 @@ export async function saveFees(f: FormData): Promise<Result> {
       };
       return { short: get("short"), long: get("long"), assisted: get("assisted") };
     };
-    const fees = { EUR: read("EUR"), ZAR: read("ZAR") };
+    const fees = { EUR: read("EUR"), ZAR: read("ZAR"), AUD: read("AUD") };
     const sellAssisted = f.get("sellAssisted") === "on";
     const before = (await getSettings()).sellAssisted;
     await changeSettings(() => ({ fees, sellAssisted }));
     if (sellAssisted !== before) await audit(who, `${sellAssisted ? "Started" : "Stopped"} selling Assisted Booking`);
-    await audit(who, `Changed prices to EUR ${Object.values(fees.EUR).join("/")}, ZAR ${Object.values(fees.ZAR).join("/")}`);
+    await audit(who, `Changed prices to ${CURRENCIES.map((c) => `${c} ${Object.values(fees[c]).join("/")}`).join(", ")}`);
     return "Prices saved. New checkouts use them straight away.";
   });
 }
@@ -310,14 +310,14 @@ export async function savePrimavera(f: FormData): Promise<Result> {
     const primavera = {
       on, from, saleType: get("saleType"), refundType: get("refundType"), series: get("series"), customer: get("customer"), payment: get("payment"),
       blueprint: get("blueprint"), assisted: get("assisted"), vatCodes: { portugal: get("vat.portugal"), outside_eu: get("vat.outside_eu"), eu_business: get("vat.eu_business") },
-      rand: z.enum(["wait", "rand_per_euro", "euro_per_rand"], "Choose how rand sales are sent").parse(text(f, "rand")),
+      rand: z.enum(["wait", "rand_per_euro", "euro_per_rand"], "Choose how sales in other currencies are sent").parse(text(f, "rand")),
     };
     if (on) {
       const problem = !from ? "Choose the first day to send." : setupProblem(primavera) ?? connectionProblem(true);
       if (problem) throw new Error(`Not switched on. ${problem}`);
     }
     await changeSettings(() => ({ primavera }));
-    await audit(who, `Changed the Primavera connection: sending ${on ? `on, from ${from}` : "off"}, rand ${primavera.rand.replaceAll("_", " ")}`);
+    await audit(who, `Changed the Primavera connection: sending ${on ? `on, from ${from}` : "off"}, other currencies ${{ wait: "wait", rand_per_euro: "as units for 1 euro", euro_per_rand: "as euro for 1 unit" }[primavera.rand]}`);
     return on ? "Saved. Finished days are sent automatically." : "Saved. Nothing is sent automatically.";
   });
 }

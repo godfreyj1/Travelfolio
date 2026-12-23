@@ -30,6 +30,13 @@ Demo payments pretend the address and card match. Paystack payments, if switched
 5. **Is the small business exemption relevant?** It covers yearly turnover up to €15,000 in Portugal, with conditions such as no exports ([CIVA art. 53](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx)).
 6. **Which wording and code** goes on invoices without VAT? The invoicing system adds it, using "VAT treatment" from the daily export.
 
+## Australia (GST)
+Read on 23 December 2026 from the [Australian Taxation Office](https://www.ato.gov.au/businesses-and-organisations/international-tax-for-business/gst-for-non-resident-businesses/how-australian-gst-works). Confirm it with an accountant who knows Australian tax.
+- A business outside Australia must register for GST once its yearly turnover from sales connected with Australia reaches A$75,000. Digital products and services sold to Australian consumers count.
+- GST is 10%, so one eleventh of the price. Prices shown to consumers must include it ([ACCC](https://www.accc.gov.au/business/pricing/price-displays)), so the A$ prices stay the same and we keep less.
+- There is a simplified registration for sellers abroad who don't need to claim GST back.
+- Before the limit is reached, register, then add `AU 10` and the number under **Admin → Settings → VAT → Countries whose own VAT you charge**. Nothing in Travelfolio warns you when the limit is near: check the Australia figures in Analytics each month. Invoices for these sales have to be made by hand, as with any other country's own VAT ([PRIMAVERA.md](PRIMAVERA.md)).
+
 ## Proof
 The list of proofs and the "two that agree" rule come from arts. 24b and 24f of Regulation 282/2011. They are written for electronic services; we use them for every sale. For businesses outside the EU, art. 18 asks for a certificate from their tax authority or their business number plus reasonable checks. Travelfolio stores the number but can't check it.
 

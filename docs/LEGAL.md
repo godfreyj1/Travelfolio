@@ -1,6 +1,6 @@
 # Legal pages
 
-`/privacy`, `/terms` and `/cookies`, and the same under `/pt`. This isn't legal advice: a lawyer in Portugal and one in South Africa have to approve the text before launch.
+`/privacy`, `/terms` and `/cookies`, and the same under `/pt`. This isn't legal advice: lawyers for Portugal, South Africa and Australia have to approve the text before launch.
 
 ## Changing the text
 - The text is in `src/content/legal/en.ts` and `pt.ts`. Change both; a test checks that they have the same sections.
@@ -34,3 +34,4 @@
 6. Xneelo handles our email in South Africa, which has no EU adequacy decision. Its [data processing agreement](https://xneelo.co.za/legal/client-data-processing-agreement/) applies by itself and names the GDPR and the EU's standard contractual clauses, but we couldn't see that the clauses cover data going from us to Xneelo. Are they enough, or is an EU email provider better?
 7. The company's registered purpose and main activity code (CAE 70200) are business consulting. Do they cover selling trip planning to consumers online, or must they be changed first?
 8. Is the Lisbon arbitration centre the right one to name?
+9. **Australia.** Does the Privacy Act 1988 apply to the Portuguese company, given its exemption for small businesses? A bill to change that Act was out for consultation in September 2026. Is the wording on the Australian Consumer Law in the terms enough, and does the refund section fit with it?

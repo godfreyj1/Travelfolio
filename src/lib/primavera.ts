@@ -44,7 +44,7 @@ export function toDocument(l: Line, p: PrimaveraSettings, sent: Record<string, S
   const notes = [`Travelfolio ${line.id}, ${line.bookingReference}`];
   let currency = {};
   if (line.currency !== "EUR") {
-    if (p.rand === "wait") throw new Error("Rand sales wait until Settings says how Primavera writes exchange rates.");
+    if (p.rand === "wait") throw new Error("Sales in other currencies wait until Settings says how Primavera writes exchange rates.");
     if (!rate) throw new Error("There is no exchange rate for this sale.");
     currency = { Moeda: line.currency, Cambio: p.rand === "rand_per_euro" ? rate.perEuro : Number((1 / rate.perEuro).toFixed(8)) };
     const eur = (n: number) => cents(n / rate.perEuro).toFixed(2);
