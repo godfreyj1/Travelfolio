@@ -155,8 +155,19 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
             <ul className="mt-2 space-y-2">
               {recommended.hotels.map((h) => (
                 <li key={h.city + h.checkin} className="text-sm text-slate-600">
-                  <b>{t(h.city)}</b>, {t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: h.checkin })}: {say(h.name)}, {say(h.area)}. {cap(say(h.proximity))}.{" "}
-                  <a href={h.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t("Find hotels")}</a>
+                  <b>{t(h.city)}</b>, {t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: h.checkin })}:{" "}
+                  {h.address ? (
+                    <>
+                      <b>{h.name}</b> ({h.stars}★), {h.address}.{h.board ? ` ${h.board}.` : ""}{" "}
+                      {t(h.refundable ? "Free cancellation" : "Non-refundable")}.{" "}
+                      <a href={h.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t("Book this hotel")}</a>
+                    </>
+                  ) : (
+                    <>
+                      {say(h.name)}, {say(h.area)}. {cap(say(h.proximity))}.{" "}
+                      <a href={h.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t("Find hotels")}</a>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>

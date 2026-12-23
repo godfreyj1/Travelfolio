@@ -13,7 +13,7 @@ import type { BlueprintDetails, BudgetCheckInput, PartCheck, PlanOption } from "
 /** The approved API each part needs before it can be shown as a live price. */
 export const NEEDS: Record<string, string> = {
   Flights: "Duffel (set DUFFEL_ACCESS_TOKEN)",
-  Hotels: "a hotel supplier API, e.g. Booking.com Demand API, Expedia Rapid or Hotelbeds",
+  Hotels: "Nuitée (set NUITEE_API_KEY; NUITEE_WHITELABEL_URL for direct booking links)",
   "Between cities": "a rail and coach API, e.g. Trainline Partner Solutions or Rail Europe",
   "Car hire": "a car-hire broker API, e.g. DiscoverCars or Rentalcars partner feed",
   "Airport & local transport": "transit fares (Google Routes gives journey times only)",
