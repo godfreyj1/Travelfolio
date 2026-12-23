@@ -167,6 +167,9 @@ export interface HotelOption {
   rooms: number;
   bookingUrl: string;
   source: string;
+  address?: string; // a named hotel's street address, from a live supplier
+  board?: string; // e.g. "Breakfast included"
+  refundable?: boolean;
 }
 
 /** Train, coach, ferry or flight between two cities of a multi-city trip. */

@@ -1,5 +1,6 @@
 import { duffelFlights } from "./duffel";
 import { googleTransfers } from "./google-routes";
+import { nuiteeHotels } from "./nuitee";
 import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from "./mock";
 import type { ActivityProvider, FlightProvider, HopProvider, HotelProvider, TransferProvider } from "./types";
 
@@ -29,9 +30,9 @@ function withFallback<T extends { name: string }, A extends unknown[], R>(
 }
 
 export const flights: FlightProvider = withFallback(duffelFlights, mockFlights, Boolean(process.env.DUFFEL_ACCESS_TOKEN));
-// Hotels: no self-serve live pricing API is wired yet (see README). Booking
-// links carry the affiliate ID when BOOKING_AFFILIATE_ID is set.
-export const hotels: HotelProvider = mockHotels;
+// Hotels: Nuitée names real hotels with live prices when NUITEE_API_KEY is set;
+// otherwise star level + area estimates with a Booking.com search link.
+export const hotels: HotelProvider = withFallback(nuiteeHotels, mockHotels, Boolean(process.env.NUITEE_API_KEY));
 export const transfers: TransferProvider = withFallback(googleTransfers, mockTransfers, Boolean(process.env.GOOGLE_MAPS_API_KEY));
 // Activities: GetYourGuide/Viator partner APIs need partner approval first.
 // Links carry GETYOURGUIDE_PARTNER_ID when set.
