@@ -1,0 +1,140 @@
+JP:Kyoto,Osaka,Tokyo,Hiroshima,Nara,Sapporo,Fukuoka,Kanazawa,Nagoya,Hakone,Nikko,Takayama,Kamakura,Naha,Nagasaki,Kobe,Yokohama,Miyajima,Himeji,Matsumoto,Nagano,Beppu,Kumamoto,Kagoshima,Sendai,Hakodate,Otaru,Furano,Ishigaki,Okayama,Kurashiki,Matsuyama,Takamatsu,Atami,Fujiyoshida,Niseko,Yufuin,Koyasan,Shirakawa-go,Fujikawaguchiko,Naoshima,Hakuba,Kusatsu
+PT:Sintra,Cascais,Évora,Coimbra,Braga,Guimarães,Aveiro,Óbidos,Lagos,Albufeira,Tavira,Nazaré,Funchal,Ponta Delgada,Portimão,Vilamoura,Tomar,Fátima,Ericeira,Setúbal,Viana do Castelo,Peso da Régua,Sagres,Monsaraz,Comporta,Vila Nova de Milfontes,Angra do Heroísmo,Horta
+ZA:Stellenbosch,Kruger National Park (Skukuza),Franschhoek,Hermanus,Knysna,Plettenberg Bay,George,Port Elizabeth,Pretoria,Bloemfontein,East London,Mossel Bay,Oudtshoorn,Wilderness,Paarl,Umhlanga,Ballito,Hazyview,Hoedspruit,Nelspruit,Phalaborwa,Graskop,Clarens,Sun City,Kimberley,Upington,Langebaan,Paternoster,Simon's Town,St Lucia,Jeffreys Bay,Dullstroom
+ES:Sevilla,Granada,Córdoba,Málaga,Valencia,Bilbao,San Sebastián,Toledo,Palma,Ibiza,Ronda,Marbella,Cadiz,Alicante,Benidorm,Salamanca,Segovia,Santiago de Compostela,Tarragona,Girona,Sitges,Nerja,Cadaqués,Santa Cruz de Tenerife,Las Palmas de Gran Canaria,Arrecife,Puerto del Rosario,Menorca (Mahón)
+FR:Lyon,Marseille,Bordeaux,Strasbourg,Avignon,Cannes,Colmar,Annecy,Chamonix-Mont-Blanc,Carcassonne,Aix-en-Provence,Arles,Biarritz,Saint-Malo,Mont-Saint-Michel,Honfleur,Bayeux,Reims,Toulouse,Montpellier,Saint-Tropez,Antibes,Dijon,Tours,Amboise,Ajaccio,Bonifacio,Calvi,Bastia,Gordes,Versailles,Lourdes,Val-d’Isère,Courchevel
+IT:Milan,Naples,Turin,Bologna,Verona,Siena,Pisa,Lucca,San Gimignano,Sorrento,Positano,Amalfi,Ravello,Capri,Como,Bellagio,Bergamo,Genoa,Portofino,Riomaggiore,Monterosso al Mare,Vernazza,Matera,Alberobello,Bari,Lecce,Polignano a Mare,Palermo,Catania,Taormina,Siracusa,Cefalù,Cagliari,Olbia,Alghero,Perugia,Assisi,Orvieto,Ravenna,Rimini,Trieste,Padova,Cortina d'Ampezzo,Sirmione,Pompei,Ostuni,Montepulciano,Stresa
+GB:Edinburgh,Glasgow,Manchester,Liverpool,Oxford,Cambridge,Bath,York,Bristol,Brighton,Belfast,Inverness,Cardiff,Stratford-upon-Avon,Windsor,Windermere,Keswick,St Ives,Portree,Fort William,Canterbury,Birmingham,Newcastle upon Tyne,Leeds,Aberdeen,Saint Andrews,Penzance,Whitby
+IE:Dublin,Galway,Cork,Killarney,Limerick,Kilkenny,Dingle,Westport
+DE:Berlin,Munich,Hamburg,Frankfurt am Main,Köln,Dresden,Heidelberg,Stuttgart,Nuremberg,Rothenburg ob der Tauber,Füssen,Bremen,Leipzig,Freiburg,Garmisch-Partenkirchen,Baden-Baden,Trier,Lübeck,Bamberg,Potsdam,Berchtesgaden
+AT:Vienna,Salzburg,Innsbruck,Hallstatt,Graz,Kitzbühel,Zell am See,St Anton am Arlberg,Bad Ischl
+CH:Zürich,Geneva,Luzern,Interlaken,Zermatt,Bern,Basel,Lausanne,Montreux,Lugano,St Moritz,Grindelwald,Lauterbrunnen,Davos,Verbier,Locarno
+NL:Rotterdam,Utrecht,The Hague,Delft,Haarlem,Maastricht,Giethoorn,Leiden,Volendam
+BE:Brussels,Brugge,Gent,Antwerpen,Leuven
+LU:Luxembourg
+CZ:Prague,Český Krumlov,Karlovy Vary,Brno,Olomouc
+PL:Warsaw,Kraków,Gdańsk,Wrocław,Zakopane,Poznań,Sopot,Toruń
+HU:Budapest,Eger,Szentendre,Pécs
+SK:Bratislava,Košice
+SI:Ljubljana,Bled,Piran,Bohinjska Bistrica
+HR:Dubrovnik,Split,Zagreb,Zadar,Pula,Rovinj,Hvar,Korčula,Trogir,Šibenik
+ME:Kotor,Budva,Podgorica,Tivat
+BA:Sarajevo,Mostar
+RS:Belgrade,Novi Sad
+AL:Tirana,Sarandë,Berat,Vlorë,Ksamil
+MK:Skopje,Ohrid
+GR:Athens,Thessaloníki,Firá,Oía,Mykonos,Ródos,Crete (Heraklion),Chaniá,Corfu,Zakynthos,Náfplio,Delphi,Meteora (Kalabaka),Náxos,Páros,Kos,Réthymno,Mílos,Skíathos,Argostólion
+CY:Nicosia,Larnaca,Limassol,Paphos,Ayia Napa
+MT:Valletta,Sliema,St Julian's,Mdina,Victoria
+TR:Antalya,Göreme,Bodrum,İzmir,Fethiye,Marmaris,Ankara,Selçuk,Trabzon,Kuşadası,Denizli,Nevşehir,Kaş,Alanya
+BG:Sofia,Plovdiv,Varna,Burgas,Bansko,Nesebar
+RO:Bucharest,Braşov,Sibiu,Cluj-Napoca,Sighişoara,Sinaia,Bran
+DK:Copenhagen,Aarhus,Odense,Billund
+SE:Stockholm,Göteborg,Malmö,Kiruna,Visby,Uppsala
+NO:Oslo,Bergen,Tromsø,Stavanger,Ålesund,Trondheim,Bodø,Flåm,Geiranger,Svolvær,Longyearbyen,Reine
+FI:Helsinki,Rovaniemi,Turku,Tampere,Kittilä,Ivalo,Levi
+IS:Reykjavík,Akureyri,Vík,Höfn,Húsavík,Selfoss
+EE:Tallinn,Tartu,Pärnu
+LV:Riga,Jūrmala
+LT:Vilnius,Kaunas,Klaipėda
+MC:Monaco
+AD:Andorra la Vella
+GE:Tbilisi,Batumi,Mestia,Kutaisi
+AM:Yerevan
+AZ:Baku
+MA:Marrakesh,Fès,Casablanca,Rabat,Tangier,Chefchaouen,Essaouira,Agadir,Ouarzazate,Merzouga,Meknès
+TN:Tunis,Sousse,Djerba,Hammamet,Sidi Bou Saïd
+EG:Cairo,Luxor,Aswan,Hurghada,Sharm el-Sheikh,Alexandria,Dahab,Marsa Alam,Giza,Siwa
+KE:Nairobi,Mombasa,Diani Beach,Malindi,Lamu,Watamu,Nakuru,Kisumu,Nanyuki,Narok
+TZ:Arusha,Dar es Salaam,Moshi,Karatu,Nungwi,Mwanza
+UG:Kampala,Entebbe,Jinja,Kabale
+RW:Kigali,Ruhengeri,Gisenyi
+ET:Addis Ababa,Lalibela,Gondar,Axum,Bahir Dar
+NA:Windhoek,Swakopmund,Walvis Bay,Lüderitz,Sossusvlei,Okahandja
+BW:Maun,Kasane,Gaborone,Francistown
+ZW:Victoria Falls,Harare,Bulawayo,Hwange,Kariba,Mutare
+ZM:Livingstone,Lusaka
+MZ:Maputo,Vilankulo,Inhambane,Pemba,Beira,Nampula,Ponta do Ouro,Tofo
+MG:Antananarivo,Hell-Ville,Antsiranana,Toamasina,Toliara,Morondava
+SC:Victoria,La Digue,Praslin
+RE:Saint-Denis,Saint-Paul,Cilaos
+CV:Praia,Mindelo,Santa Maria,Sal Rei
+ST:São Tomé,Santo António
+AO:Luanda,Lubango,Benguela
+LS:Maseru
+SZ:Mbabane,Manzini
+MW:Lilongwe,Blantyre,Mangochi
+GH:Accra,Kumasi,Cape Coast
+SN:Dakar,Saint-Louis
+NG:Lagos,Abuja
+AE:Abu Dhabi,Sharjah,Ras Al Khaimah,Fujairah,Al Ain
+QA:Doha
+OM:Muscat,Salalah,Nizwa,Khasab
+SA:Riyadh,Jeddah,AlUla,Medina,Mecca
+JO:Amman,Petra,Aqaba,Madaba
+IL:Jerusalem,Tel Aviv,Haifa,Eilat
+LB:Beirut
+IN:Delhi,Mumbai,Jaipur,Agra,Udaipur,Jodhpur,Varanasi,Goa,Kochi,Bengaluru,Chennai,Kolkata,Hyderabad,Rishikesh,Amritsar,Leh,Jaisalmer,Pushkar,Munnar,Alappuzha,Mysuru,Shimla,Darjeeling,Hampi,Pondicherry,Manali,Dharamsala,Srinagar,Panaji
+NP:Kathmandu,Pokhara,Lukla,Bhaktapur
+BT:Thimphu,Paro
+LK:Colombo,Kandy,Galle,Ella,Sigiriya,Mirissa,Nuwara Eliya,Negombo,Trincomalee,Anuradhapura,Unawatuna,Dambulla
+MV:Male,Maafushi,Hulhumale
+UZ:Tashkent,Samarkand,Bukhara,Khiva
+KZ:Almaty,Astana
+CN:Beijing,Shanghai,Xi’an,Guilin,Yangshuo,Chengdu,Hangzhou,Suzhou,Guangzhou,Shenzhen,Lijiang,Zhangjiajie,Kunming,Sanya,Chongqing,Harbin,Lhasa,Dali,Nanjing,Qingdao,Huangshan
+HK:Hong Kong
+MO:Macau
+TW:Taipei,Taichung,Tainan,Kaohsiung,Hualien,Jiufen
+KR:Seoul,Busan,Jeju,Gyeongju,Jeonju,Incheon,Sokcho,Gangneung
+MN:Ulaanbaatar
+TH:Krabi,Ayutthaya,Pai,Chiang Rai,Pattaya,Hua Hin,Ko Samui,Kanchanaburi,Ko Pha Ngan,Ko Tao,Ko Phi Phi,Ko Lanta,Sukhothai,Khao Lak,Ko Lipe,Ko Chang
+VN:Hanoi,Ho Chi Minh City,Hoi An,Da Nang,Huế,Hạ Long,Sa Pa,Nha Trang,Da Lat,Phú Quốc,Ninh Bình,Mũi Né,Cần Thơ
+KH:Siem Reap,Phnom Penh,Sihanoukville,Battambang,Kampot
+LA:Luang Prabang,Vientiane,Vang Vieng,Pakse
+MM:Yangon,Mandalay,Bagan
+MY:Kuala Lumpur,George Town,Malacca,Langkawi,Kota Kinabalu,Kuching,Ipoh,Johor Bahru,Cameron Highlands
+ID:Denpasar,Ubud,Jakarta,Yogyakarta,Labuan Bajo,Mataram,Surabaya,Medan,Canggu,Seminyak,Sanur,Uluwatu,Gili Trawangan,Bandung,Kuta,Nusa Penida
+PH:Manila,Cebu City,El Nido,Coron,Puerto Princesa,Boracay,Tagbilaran City,Davao,Siargao
+AU:Sydney,Melbourne,Brisbane,Perth,Adelaide,Cairns,Gold Coast,Hobart,Darwin,Canberra,Byron Bay,Port Douglas,Broome,Airlie Beach,Alice Springs,Yulara,Noosa Heads,Launceston,Hamilton Island,Margaret River
+NZ:Auckland,Queenstown,Wellington,Christchurch,Rotorua,Taupo,Wanaka,Dunedin,Napier,Nelson,Te Anau,Tauranga,Kaikoura,Milford Sound
+FJ:Nadi,Suva
+PF:Papeete,Bora Bora,Moorea
+NC:Nouméa
+WS:Apia
+CK:Avarua
+VU:Port-Vila
+US:Los Angeles,San Francisco,Las Vegas,Miami,Orlando,Chicago,Boston,Washington,New Orleans,San Diego,Seattle,Honolulu,Philadelphia,Nashville,Austin,Denver,Savannah,Charleston,Key West,Santa Fe,Phoenix,Atlanta,Portland,Salt Lake City,Kahului,Lihue,Kailua-Kona,Anchorage,Napa,Santa Barbara,Monterey,Moab,Zion (Springdale),Jackson Hole,Sedona,Aspen,Flagstaff,Palm Springs,Dallas,Houston,San Antonio,Memphis,Tampa,Fort Lauderdale,Grand Canyon,Park City,Vail,Page,West Yellowstone,Niagara Falls,Lahaina
+CA:Toronto,Vancouver,Montréal,Québec,Banff,Calgary,Ottawa,Victoria,Jasper,Whistler,Halifax,Niagara Falls,Lake Louise,Tofino,Edmonton
+MX:Cancún,Mexico City,Playa del Carmen,Tulum,Oaxaca,Puerto Vallarta,San José del Cabo,Cabo San Lucas,Mérida,Guadalajara,San Miguel de Allende,Guanajuato,San Cristóbal de las Casas,Cozumel,Puebla,Valladolid,Sayulita,Puerto Escondido
+GT:Antigua Guatemala,Guatemala City,Flores,Panajachel
+BZ:San Pedro,Belize City,San Ignacio,Caye Caulker
+CR:San José,La Fortuna,Tamarindo,Quepos,Monteverde,Liberia,Puerto Viejo de Talamanca,Jacó
+PA:Panamá,Bocas del Toro,Boquete
+NI:Granada,León,Managua
+HN:Roatán,Copán Ruinas,Tegucigalpa
+SV:San Salvador,Santa Ana
+CU:Havana,Varadero,Trinidad,Viñales,Santiago de Cuba,Cienfuegos
+DO:Punta Cana,Santo Domingo,Puerto Plata,Samaná,La Romana
+JM:Montego Bay,Negril,Ocho Rios,Kingston
+BS:Nassau,George Town
+BB:Bridgetown
+LC:Castries,Soufrière
+AG:Saint John’s
+GD:Saint George's
+AW:Oranjestad
+CW:Willemstad
+PR:San Juan
+MQ:Fort-de-France
+GP:Pointe-à-Pitre
+TT:Port of Spain
+BR:Salvador,Florianópolis,Foz do Iguaçu,Recife,Fortaleza,Natal,Brasília,Belo Horizonte,Manaus,Paraty,Búzios,Porto Seguro,Curitiba,Porto Alegre,Fernando de Noronha,Jericoacoara,Trancoso,Ouro Preto,Gramado,Maceió,Belém,São Luís,Porto de Galinhas,Bonito,Morro de São Paulo,Itacaré,Ilhabela,Praia da Pipa,Angra dos Reis,João Pessoa
+AR:Buenos Aires,Mendoza,San Carlos de Bariloche,El Calafate,Ushuaia,Salta,Puerto Iguazú,Córdoba,El Chaltén,Puerto Madryn,Rosario
+CL:Santiago,Valparaíso,San Pedro de Atacama,Puerto Natales,Punta Arenas,Hanga Roa,Puerto Varas,Viña del Mar
+PE:Lima,Cusco,Arequipa,Machu Picchu,Puno,Iquitos,Huaraz,Paracas,Nazca,Ollantaytambo,Puerto Maldonado,Máncora
+CO:Cartagena,Bogotá,Medellín,Santa Marta,Cali,Salento,San Andrés,Leticia,Guatapé
+EC:Quito,Guayaquil,Cuenca,Baños,Puerto Ayora,Puerto Baquerizo Moreno
+BO:La Paz,Uyuni,Sucre,Santa Cruz de la Sierra,Copacabana
+UY:Montevideo,Punta del Este,Colonia del Sacramento
+PY:Asunción,Ciudad del Este
+GL:Nuuk,Ilulissat
+FO:Tórshavn

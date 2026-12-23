@@ -3,16 +3,21 @@
  * preview) plus money, watch-out and disruption notes (full Blueprint).
  * All figures are estimates and say so.
  */
+import { inEu } from "./countries";
 import { fmt } from "./currency";
-import { countryInfo, findPlace, lowMonths, seasonOf } from "./places";
+import { countryInfo, lowMonths, seasonOf } from "./places";
+import { AUTO_NORM } from "./providers/cars";
 import { addDays } from "./trip";
+import { findPlace } from "./world";
 import type { BudgetCheckInput, Insight, PlanOption } from "./types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Typical relative fare by departure weekday (Sun..Sat). A common pattern, not a guarantee. */
 const WEEKDAY_FACTOR = [1.07, 1.0, 0.93, 0.94, 1.0, 1.08, 1.02];
 const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const EU = ["PT", "ES", "FR", "IT", "NL", "DE", "BE", "IE", "AT", "GR"];
+/** Where EU261 applies: the EU, Iceland, Norway and Switzerland. */
+const eu261 = (country = "") => inEu(country) || ["IS", "NO", "CH"].includes(country);
+const DRIVES_LEFT = "GB IE MT CY IM JE GG JP TH MY SG ID BN TL HK MO IN LK NP BT BD PK MV ZA BW NA ZW ZM MZ MW LS SZ KE TZ UG MU SC AU NZ FJ PG SB TO WS KI TV NR CK NU JM BB BS TT GY SR AG LC VC GD DM KN AI BM KY MS TC VG VI FK SH".split(" ");
 
 const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay();
 const countriesOf = (check: BudgetCheckInput) => [...new Set(check.stops.map((s) => findPlace(s.code)?.country).filter(Boolean) as string[])];
@@ -61,9 +66,9 @@ export function fullInsights(check: BudgetCheckInput, plan?: PlanOption): Insigh
   }
   if (check.carHire) {
     const country = findPlace(check.carHire.pickupCity)?.country ?? "";
-    const left = ["GB", "JP", "ZA", "TH", "MU", "SG", "TZ"].includes(country);
+    const left = DRIVES_LEFT.includes(country);
     out.push({ kind: "watch", title: "Before you collect the hire car",
-      text: `${left ? "Traffic drives on the left here. " : ""}Bring your licence and check whether you need an International Driving Permit. The main driver needs a credit card (not debit) in their own name for the deposit, which can be large. Photograph the car at pick-up and return it with the agreed fuel level.${check.carHire.transmission === "automatic" && !["US", "JP", "AE", "SG"].includes(country) ? " Automatics are scarcer here, so book early." : ""}${check.carHire.pickupCity !== check.carHire.dropoffCity ? " Confirm the one-way fee before you pay." : ""}` });
+      text: `${left ? "Traffic drives on the left here. " : ""}Bring your licence and check whether you need an International Driving Permit. The main driver needs a credit card (not debit) in their own name for the deposit, which can be large. Photograph the car at pick-up and return it with the agreed fuel level.${check.carHire.transmission === "automatic" && !AUTO_NORM.includes(country) ? " Automatics are scarcer here, so book early." : ""}${check.carHire.pickupCity !== check.carHire.dropoffCity ? " Confirm the one-way fee before you pay." : ""}` });
   }
   out.push({ kind: "watch", title: "Costs that catch travellers out",
     text: "Checked-bag and seat fees, resort or city taxes paid at the hotel, card conversion fees, airport transport at night when trains stop, and visa or travel-authorisation fees. Your Blueprint already counts bags and hotel taxes; check the rest before you book." });
@@ -75,7 +80,7 @@ export function fullInsights(check: BudgetCheckInput, plan?: PlanOption): Insigh
     out.push({ kind: "disruption", title: "Separate tickets need longer gaps",
       text: "If your flights are on separate tickets, an airline won't rebook you when an earlier flight is late. Leave at least 3 hours (or a night) between them, and buy insurance that covers missed connections." });
   }
-  if (EU.includes(findPlace(check.origin)?.country ?? "") || check.stops.some((s) => EU.includes(findPlace(s.code)?.country ?? ""))) {
+  if (eu261(findPlace(check.origin)?.country) || check.stops.some((s) => eu261(findPlace(s.code)?.country))) {
     out.push({ kind: "disruption", title: "Know your rights if a flight is delayed or cancelled",
       text: "Flights departing the EU (and EU airlines flying into it) fall under EU261: you can be owed care, rebooking and, for long delays, compensation. Keep receipts and ask the airline in writing." });
   }

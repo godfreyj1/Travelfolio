@@ -169,11 +169,11 @@ export interface HotelOption {
   source: string;
 }
 
-/** Train, coach or flight between two cities of a multi-city trip. */
+/** Train, coach, ferry or flight between two cities of a multi-city trip. */
 export interface HopOption {
   from: string;
   to: string;
-  mode: "rail" | "flight" | "coach";
+  mode: "rail" | "flight" | "coach" | "ferry";
   label: string;
   price: number;
   minutes: number;

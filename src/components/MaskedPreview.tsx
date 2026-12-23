@@ -2,7 +2,7 @@ import { translator } from "@/i18n";
 import { sayer } from "@/i18n/stored";
 import { fmt } from "@/lib/currency";
 import type { Lang } from "@/lib/i18n";
-import { findPlace } from "@/lib/places";
+import { findPlace } from "@/lib/world";
 import { CABIN_LABEL } from "@/lib/solver";
 import { legSummary } from "@/lib/timefmt";
 import type { BudgetCheckInput, Insight, PlanOption } from "@/lib/types";
@@ -57,7 +57,7 @@ export default function MaskedPreview({ check, options, insights = [], lang = "e
                   <div>
                     <dt className="flex justify-between font-semibold"><span>{t("Between cities")}</span><span className="font-mono">{money(amt("intercity"))}</span></dt>
                     {o.hops.map((h, i) => (
-                      <dd key={i} className="text-xs text-slate-600">{t(h.mode === "rail" ? "Train" : h.mode === "coach" ? "Coach" : "Short flight")} {city(h.from)} → {city(h.to)}, {t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}</dd>
+                      <dd key={i} className="text-xs text-slate-600">{t(h.mode === "rail" ? "Train" : h.mode === "coach" ? "Coach" : h.mode === "ferry" ? "Ferry" : "Short flight")} {city(h.from)} → {city(h.to)}, {t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}</dd>
                     ))}
                   </div>
                 )}

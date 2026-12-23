@@ -3,18 +3,16 @@
  * (e.g. a Rentalcars or DiscoverCars partner feed) is connected.
  */
 import { convert } from "../currency";
-import { findPlace, SEASON_FACTOR, seasonOf } from "../places";
+import { CAR_CLASS_LABEL } from "../labels";
+import { SEASON_FACTOR, seasonOf } from "../places";
+import { findPlace, searchName } from "../world";
 import type { CarClass, CarHire, CarOption, Currency } from "../types";
 import { carSearchLink } from "./links";
 
-export const CAR_CLASS_LABEL: Record<CarClass, string> = {
-  mini: "Mini (e.g. Fiat 500)", economy: "Economy (e.g. VW Polo)", compact: "Compact (e.g. VW Golf)",
-  intermediate: "Intermediate (e.g. Toyota Corolla)", suv: "SUV (e.g. Nissan Qashqai)", premium: "Premium (e.g. BMW 5 Series)", van: "People carrier (7–9 seats)",
-};
 const DAILY_EUR: Record<CarClass, number> = { mini: 25, economy: 30, compact: 38, intermediate: 48, suv: 65, premium: 95, van: 90 };
 const COUNTRY_FACTOR: Record<string, number> = { ZA: 0.75, TH: 0.8, BR: 0.8, PT: 0.9, ES: 0.9, TR: 0.85, MU: 0.9, JP: 1.2, US: 1.1, GB: 1.1, FR: 1.05, IT: 1.0, NL: 1.1, AE: 0.95 };
 /** Countries where automatic is the norm (no surcharge). */
-const AUTO_NORM = ["US", "JP", "AE", "SG"];
+export const AUTO_NORM = ["US", "JP", "AE", "SG", "CA", "AU", "NZ", "KR", "TW", "QA", "SA", "OM", "KW", "BH", "IL", "PR"];
 
 export function carDays(c: CarHire): number {
   const a = Date.parse(`${c.pickupDate}T${c.pickupTime}:00Z`);
@@ -46,7 +44,7 @@ export function estimateCar(c: CarHire, currency: Currency): CarOption {
     days,
     price: priced.reduce((s, [, v]) => s + v, 0),
     breakdown: priced.map(([l, v]) => `${l} ${v}`).join(" · "),
-    bookingUrl: carSearchLink(from?.city ?? c.pickupCity, to?.city ?? c.dropoffCity),
+    bookingUrl: carSearchLink(from ? searchName(from) : c.pickupCity, to ? searchName(to) : c.dropoffCity),
     source: "estimate",
   };
 }

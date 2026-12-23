@@ -6,7 +6,8 @@
  */
 import { fmt } from "@/lib/currency";
 import { plain, type Lang, type Messages } from "@/lib/i18n";
-import { PLACES } from "@/lib/places";
+import { isCityName } from "@/lib/world";
+import { PT_CITIES } from "./pt-cities";
 import { PT_FORMS } from "./pt-forms";
 import { PT_PAGES } from "./pt-pages";
 import { PT_SIGHTS } from "./pt-sights";
@@ -38,7 +39,7 @@ export const PT_STORED: Messages = {
   "Airport rail/bus + local transit cards ({n} days: {cities})": "Comboio ou autocarro do aeroporto + passes de transportes locais ({n} dias: {cities})",
   "You arrange transport as needed (allowance for airport trips and {n} days of local travel)": "Trata dos transportes conforme precisar (estimativa para as viagens do aeroporto e {n} dias de deslocações locais)",
   "Private airport transfers + local transit cards ({n} days)": "Transfers privados do aeroporto + passes de transportes locais ({n} dias)",
-  "Train {a} → {b}": "Comboio {a} → {b}", "Coach/transfer {a} → {b}": "Autocarro ou transfer {a} → {b}", "Short flight {a} → {b}": "Voo curto {a} → {b}",
+  "Train {a} → {b}": "Comboio {a} → {b}", "Coach/transfer {a} → {b}": "Autocarro ou transfer {a} → {b}", "Short flight {a} → {b}": "Voo curto {a} → {b}", "Ferry {a} → {b}": "Ferry {a} → {b}",
   "{car}, {gearbox}: {a} → {b}": "{car}, {gearbox}: {a} → {b}", "manual": "manual", "automatic": "automático",
   "{city} airport {when}": "aeroporto {city|de} {when}", "{city} city centre {when}": "centro {city|de} {when}",
   "{n} days × {car}, {gearbox} {price}": "{n} dias × {car|car}, {gearbox} {price}", "{n} day × {car}, {gearbox} {price}": "{n} dia × {car|car}, {gearbox} {price}",
@@ -126,6 +127,7 @@ export const PT_STORED: Messages = {
   // Problems with a form
   "Choose a destination": "Escolha um destino", "Trips need to be at least 2 days": "A viagem tem de ter pelo menos 2 dias", "Trips can be up to 60 days": "A viagem pode ter até 60 dias", "Add at least two cities": "Acrescente pelo menos duas cidades",
   "Car drop-off must be after pick-up": "A devolução do carro tem de ser depois do levantamento", "Car pick-up can't be before your trip starts": "O levantamento do carro não pode ser antes do início da viagem", "Car drop-off is after your trip ends": "A devolução do carro é depois do fim da viagem",
+  "There is no flight to {city} from where you start, because both use the same airport.": "Não há voo entre o local de partida e {city}, porque usam o mesmo aeroporto.", "Choose another first and last city.": "Escolha outra primeira e última cidade.",
   "Unknown destination": "Destino desconhecido", "Invalid input": "Dados inválidos", "Invalid details": "Dados inválidos", "Check the form.": "Verifique o formulário.",
   "We couldn't build a preview for this trip.": "Não conseguimos criar uma pré-visualização para esta viagem.", "Order not found": "Pedido não encontrado", "Order already paid": "Este pedido já foi pago", "Enter your full name": "Introduza o seu nome completo", "Assisted Booking isn't on sale at the moment. Refresh the page to buy the Trip Blueprint.": "A Reserva Assistida não está à venda neste momento. Atualize a página para comprar o Blueprint de viagem.", "Tick both boxes above the pay button to continue.": "Assinale as duas caixas acima do botão de pagamento para continuar.",
   "Enter your phone number so we can call you.": "Indique o seu número de telefone para lhe podermos ligar.", "Demo payments are switched off on this site.": "Os pagamentos de demonstração estão desligados neste site.", "Payment could not be started.": "Não foi possível iniciar o pagamento.",
@@ -140,7 +142,9 @@ const CARS: Messages = { Mini: "Mini", Economy: "Económico", Compact: "Compacto
 /** Places that take an article in Portuguese; the rest have none (em Lisboa). */
 const ARTICLE: Messages = {
   "Porto": "o", "Rio de Janeiro": "o", "Dubai": "o", "Algarve (Faro)": "o", "Reino Unido": "o", "Japão": "o", "Brasil": "o",
-  "Cidade do Cabo": "a", "Maurícia": "a", "África do Sul": "a", "Turquia": "a", "Tailândia": "a", "Tanzânia (Zanzibar)": "a",
+  "Cairo": "o", "Recife": "o", "Luxemburgo": "o", "Mónaco": "o",
+  "Cidade do México": "a", "Cidade do Panamá": "a", "Cidade da Guatemala": "a", "Cidade do Kuwait": "a", "Cidade de Ho Chi Minh": "a", "Cidade do Quebeque": "a", "Haia": "a", "Corunha": "a", "Baía de Ha Long": "a", "Madeira (Funchal)": "a",
+  "Cidade do Cabo": "a", "Maurícia": "a", "África do Sul": "a", "Turquia": "a", "Tailândia": "a", "Tanzânia": "a",
   "Países Baixos": "os", "Emirados Árabes Unidos": "os", "Estados Unidos": "os",
 };
 const article = (place: string, bare: string, joined: string) => (ARTICLE[place] ? `${joined}${ARTICLE[place]} ${place}` : `${bare} ${place}`);
@@ -152,11 +156,11 @@ const HOW: Record<string, (pt: string, english: string) => string> = {
   car: (_, en) => CARS[en] ?? en,
 };
 
-const KNOWN: Messages = { ...PT_FORMS, ...PT_PAGES, ...PT_SIGHTS, ...PT_STORED };
+const KNOWN: Messages = { ...PT_CITIES, ...PT_FORMS, ...PT_PAGES, ...PT_SIGHTS, ...PT_STORED };
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Pieces with a fixed set of values, so that "{city} airport" can't swallow the car named in front of it. */
-const PIECE: Messages = { "{gearbox}": "(manual|automatic)", "{city}": `(${PLACES.map((p) => escape(p.city)).join("|")})` };
+const PIECE: Messages = { "{gearbox}": "(manual|automatic)", "{city}": "([^:→()]+(?: \\([^():→]*\\))?)" };
 /** Templates with the most fixed text come first, so a loose one like "{a} → {b}" can't win over an exact one. */
 const PATTERNS = Object.entries(PT_STORED).filter(([en]) => en.includes("{")).map(([en, pt]) => ({
   names: [...en.matchAll(/\{(\w+)\}/g)].map((m) => m[1]),
@@ -172,6 +176,7 @@ const money = (s: string) => (/^€[\d,]+$/.test(s) ? fmt(Number(s.slice(1).repl
 /** The Portuguese for a stored text, or undefined when it isn't one we know. */
 function known(text: string): string | undefined {
   if (Object.hasOwn(KNOWN, text)) return KNOWN[text];
+  if (isCityName(text)) return text;
   const amount = money(text);
   if (amount) return amount;
   const list = text.split(", ");
@@ -187,6 +192,7 @@ function known(text: string): string | undefined {
   for (const p of PATTERNS) {
     const m = p.re.exec(text);
     if (!m || p.numeric.some((num, i) => num && !/^[\d.,–]+$/.test(m[i + 1]))) continue;
+    if (p.names.some((name, i) => name === "city" && !isCityName(m[i + 1]))) continue;
     // Short templates fit many texts: only accept them where the pieces make sense.
     if (p.fixed <= 4 && !m.slice(1).some((v) => known(v) !== undefined)) continue;
     const values = Object.fromEntries(p.names.map((n, i) => [n, m[i + 1]]));

@@ -11,7 +11,7 @@ export const PT_FORMS: Messages = {
   "Rio de Janeiro": "Rio de Janeiro", "New York": "Nova Iorque", "Singapore": "Singapura", "Zanzibar": "Zanzibar", "Kyoto": "Quioto", "Osaka": "Osaka", "Florence": "Florença", "Venice": "Veneza",
   "Madrid": "Madrid", "Nice": "Nice", "Chiang Mai": "Chiang Mai", "Durban": "Durban", "Algarve (Faro)": "Algarve (Faro)",
   "Portugal": "Portugal", "South Africa": "África do Sul", "United Kingdom": "Reino Unido", "France": "França", "Spain": "Espanha", "Italy": "Itália", "Netherlands": "Países Baixos", "Türkiye": "Turquia",
-  "United Arab Emirates": "Emirados Árabes Unidos", "Japan": "Japão", "Thailand": "Tailândia", "Brazil": "Brasil", "United States": "Estados Unidos", "Tanzania (Zanzibar)": "Tanzânia (Zanzibar)",
+  "United Arab Emirates": "Emirados Árabes Unidos", "Japan": "Japão", "Thailand": "Tailândia", "Brazil": "Brasil", "United States": "Estados Unidos", "Tanzania": "Tanzânia",
 
   // Choices
   "Economy": "Económica", "Premium Economy": "Económica Premium", "Business": "Executiva", "First": "Primeira classe",
@@ -57,6 +57,8 @@ export const PT_FORMS: Messages = {
   "Reason for travelling": "Motivo da viagem", "Flight routing": "Tipo de voo", "Direct flights only": "Apenas voos diretos",
   "Flexible (connections of 90 minutes or more)": "Flexível (escalas de 90 minutos ou mais)",
   "Do you need a hire car?": "Precisa de alugar carro?", "No": "Não", "Yes, include car hire in my budget": "Sim, incluir o aluguer no meu orçamento",
+  "Type a city or country": "Escreva uma cidade ou um país", "Searching…": "A procurar…", "No place found. Try the nearest larger town, or the country.": "Não encontrámos esse local. Experimente a cidade maior mais próxima ou o país.",
+  "We couldn't load the cities. Check your connection and try again.": "Não foi possível carregar as cidades. Verifique a ligação à internet e tente novamente.",
   "Pick up": "Levantamento", "Drop off": "Devolução", "City": "Cidade", "Location": "Local", "Airport": "Aeroporto", "City centre": "Centro da cidade", "Date": "Data", "Time": "Hora",
   "Car class": "Categoria do carro", "Gearbox": "Caixa de velocidades", "Manual": "Manual", "Automatic": "Automática", "Driver age": "Idade do condutor", "Child seats": "Cadeiras de criança",
   "We add a fuel and tolls allowance, airport and one-way fees, and a young-driver fee if the driver is under 25.": "Acrescentamos uma estimativa para combustível e portagens, taxas de aeroporto e de devolução noutro local e, se o condutor tiver menos de 25 anos, a taxa de jovem condutor.",

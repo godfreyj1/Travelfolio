@@ -8,7 +8,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { fmt } from "./currency";
 import { asLang, type Lang } from "./i18n";
-import { findPlace } from "./places";
+import { findPlace } from "./world";
 import { addDays } from "./trip";
 import type { BlueprintDetails, BudgetCheckInput, DayPlan, EntryNotes, PlanOption } from "./types";
 
@@ -35,6 +35,7 @@ export interface Draft { days: DayPlan[]; entry: EntryNotes }
 const SYSTEM = `You are the itinerary planner for Travelfolio, a travel planning service that builds trips under a hard budget.
 Write a realistic day-by-day plan for the trip you are given. The trip may visit several cities in order; set each day's city, and on travel days between cities plan around the train or flight given in the brief. Group each day's morning, afternoon and evening by neighbourhood to avoid cross-city transit. Day 1 is arrival and the last day is departure, so keep them light and account for the airport transfer time.
 Use only the paid activities listed in the plan; everything else you suggest must be free (walks, parks, markets, viewpoints). List under advanceBooking the activities that day that need tickets bought ahead.
+Activities called "Guided walking tour", "Main museum or landmark", "Local food tour" or "Guided day trip nearby" are budget allowances: name a well-known real one in or near that city that fits, and say it is a suggestion to confirm. If you are not sure one exists, keep the general name.
 For entry notes, give the traveller's likely passport-validity, visa and airside-transit-visa situation for the destination and any layover hubs, and the local tourist tax. Say plainly when you are not certain; the traveller is told to confirm these notes with official sources.
 Shape the free time around the traveller's holiday types and reason for travel (for example quieter romantic evenings for a honeymoon, child-friendly pacing for a family trip). If they arrange their own transport, say which local option suits each day. If they have a hire car, plan the pick-up and drop-off days around it and suggest drives that suit it.
 Keep each field to one or two sentences.`;
@@ -95,7 +96,7 @@ function mockDraft(check: BudgetCheckInput, details: BlueprintDetails, plan: Pla
     const prev = cityOn(day - 1).city;
     if (prev !== city) {
       const hop = plan.hops.find((x) => findPlace(x.to)?.city === city);
-      const leg = plan.flight.legs.find((l) => findPlace(l.to)?.city === city || l.to === findPlace(h.city)?.airportCode);
+      const leg = plan.flight.legs.find((l) => findPlace(l.to)?.city === city || l.to === findPlace(check.stops.find((s) => findPlace(s.code)?.city === city)?.code ?? "")?.airportCode);
       return { day, city, title: `${prev} → ${city}`, morning: `Check out and travel to ${city}${hop ? ` (${hop.label}, about ${Math.round(hop.minutes / 60)}h)` : leg ? ` (${leg.summary})` : ""}.`, afternoon: `Check in and walk the area around your ${city} hotel.`, evening: "Dinner near the hotel.", advanceBooking: hop ? [hop.label] : [] };
     }
     const ai = acts.findIndex((x) => x.city === city);

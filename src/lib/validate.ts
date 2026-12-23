@@ -8,18 +8,21 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 10:00");
 const iata = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "Use a 3-letter airport or city code");
 
+/** A place from the worldwide list (src/lib/world.ts). */
+const place = z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,60}$/, "Choose a city from the list");
+
 export const BudgetCheckSchema = z.object({
   origin: iata,
-  destination: iata.optional(),
+  destination: place.optional(),
   tripType: z.enum(["single", "multi", "country"]).default("single"),
   country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).optional(),
-  stops: z.array(z.object({ code: iata, nights: z.coerce.number().int().min(1).max(30) })).max(5).default([]),
+  stops: z.array(z.object({ code: place, nights: z.coerce.number().int().min(1).max(30) })).max(5).default([]),
   flightPattern: z.enum(["return", "open_jaw", "multi_city"]).default("open_jaw"),
   extras: z.object({ insurance: z.boolean().default(false), dailySpend: z.boolean().default(false), seats: z.boolean().default(false) })
     .default({ insurance: false, dailySpend: false, seats: false }),
   carHire: z.object({
-    pickupCity: iata, pickupAt: z.enum(["airport", "city"]), pickupDate: isoDate, pickupTime: hhmm,
-    dropoffCity: iata, dropoffAt: z.enum(["airport", "city"]), dropoffDate: isoDate, dropoffTime: hhmm,
+    pickupCity: place, pickupAt: z.enum(["airport", "city"]), pickupDate: isoDate, pickupTime: hhmm,
+    dropoffCity: place, dropoffAt: z.enum(["airport", "city"]), dropoffDate: isoDate, dropoffTime: hhmm,
     carClass: z.enum(["mini", "economy", "compact", "intermediate", "suv", "premium", "van"]),
     transmission: z.enum(["automatic", "manual"]),
     driverAge: z.coerce.number().int().min(18).max(99),

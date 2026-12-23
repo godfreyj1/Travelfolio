@@ -9,7 +9,7 @@ import { analyse, firstDay, rangeFor, share } from "@/lib/analytics";
 import { ledger } from "@/lib/billing";
 import { fmt, fmtExact } from "@/lib/currency";
 import { shortDay, today } from "@/lib/dates";
-import { findPlace } from "@/lib/places";
+import { findPlace } from "@/lib/world";
 import { getSettings, MARKET_LABEL } from "@/lib/settings";
 import { listOrders } from "@/lib/store";
 import { readTraffic } from "@/lib/traffic";

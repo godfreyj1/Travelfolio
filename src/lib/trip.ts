@@ -1,22 +1,23 @@
 /** Turns the traveller's search into concrete stops, dates and flight slices. */
+import { addDays } from "./dates";
 import { plain, type Translate } from "./i18n";
-import { findPlace, suggestStops } from "./places";
+import { distanceKm, suggestStops } from "./places";
+import { findPlace, sameLand } from "./world";
 import type { SearchContext, Slice, StopPlan } from "./providers/types";
 import type { BlueprintDetails, BudgetCheckInput, Cabin } from "./types";
 
-export function addDays(date: string, n: number): string {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
+export { addDays };
 
 /** Fills stops, days and destination consistently for all three trip types. */
 export function normalizeCheck(input: BudgetCheckInput): BudgetCheckInput {
   const c = { ...input, extras: input.extras ?? { insurance: false, dailySpend: false, seats: false } };
-  if (c.tripType === "country" && c.country && !c.stops?.length) c.stops = suggestStops(c.country, c.days);
+  if (c.tripType === "country" && c.country && !c.stops?.length) c.stops = suggestStops(c.country, c.days, c.origin);
   if (c.tripType === "single" || !c.stops?.length) c.stops = [{ code: c.destination, nights: Math.max(1, c.days - 1) }];
   c.stops = c.stops.filter((s) => findPlace(s.code)).map((s) => ({ code: s.code, nights: Math.max(1, Math.round(s.nights)) }));
   if (!c.stops.length) throw new Error("Unknown destination");
+  for (const s of [c.stops[0], c.stops[c.stops.length - 1]]) {
+    if (airportOf(s.code) === airportOf(c.origin)) throw new Error(`There is no flight to ${findPlace(s.code)!.city} from where you start, because both use the same airport. Choose another first and last city.`);
+  }
   c.days = c.stops.reduce((a, s) => a + s.nights, 0) + 1;
   c.destination = c.stops[0].code;
   if (c.carHire && c.carHire.dropoffDate > addDays(c.departDate, c.days - 1)) throw new Error("Car drop-off is after your trip ends");
@@ -35,6 +36,12 @@ export function itineraryFor(check: BudgetCheckInput): StopPlan[] {
 }
 
 export const airportOf = (code: string) => findPlace(code)?.airportCode ?? code;
+
+/** Neighbouring cities, such as Kyoto and Nara, have no flight between them: they share an airport or are a short ride apart. */
+function goByLand(from: string, to: string): boolean {
+  const [a, b] = [findPlace(from), findPlace(to)];
+  return airportOf(from) === airportOf(to) || Boolean(a && b && distanceKm(a, b) < 150 && sameLand(a, b));
+}
 
 /** Flights for the chosen pattern. Long-haul legs use the requested cabins; flights between cities are economy. */
 export function slicesFor(check: BudgetCheckInput, it: StopPlan[], cabinOut: Cabin, cabinBack: Cabin): Slice[] {
@@ -55,6 +62,7 @@ export function slicesFor(check: BudgetCheckInput, it: StopPlan[], cabinOut: Cab
   }
   const slices: Slice[] = [{ from: home, to: airportOf(first.code), date: first.checkin, cabin: cabinOut, longHaul: true }];
   for (let i = 1; i < it.length; i++) {
+    if (goByLand(it[i - 1].code, it[i].code)) continue; // hopsFor covers it
     slices.push({ from: airportOf(it[i - 1].code), to: airportOf(it[i].code), date: it[i].checkin, cabin: "economy", longHaul: false });
   }
   slices.push({ from: airportOf(last.code), to: home, date: last.checkout, cabin: cabinBack, longHaul: true });
@@ -63,10 +71,10 @@ export function slicesFor(check: BudgetCheckInput, it: StopPlan[], cabinOut: Cab
 
 /** Ground or short-flight moves between cities that the main tickets don't cover. */
 export function hopsFor(check: BudgetCheckInput, it: StopPlan[]): Array<{ from: string; to: string; date: string }> {
-  if (it.length < 2 || check.flightPattern === "multi_city") return [];
   const hops = it.slice(1).map((s, i) => ({ from: it[i].code, to: s.code, date: s.checkin }));
+  if (check.flightPattern === "multi_city") return hops.filter((h) => goByLand(h.from, h.to));
   // Return pattern: get back to the first city to fly home (same day as the flight).
-  if (check.flightPattern === "return") hops.push({ from: it[it.length - 1].code, to: it[0].code, date: it[it.length - 1].checkout });
+  if (check.flightPattern === "return" && it.length > 1) hops.push({ from: it[it.length - 1].code, to: it[0].code, date: it[it.length - 1].checkout });
   // A city without its own airport needs a hop to/from the gateway too; covered by airport transfers.
   return hops;
 }

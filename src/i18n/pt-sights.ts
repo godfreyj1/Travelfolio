@@ -4,6 +4,7 @@ import type { Messages } from "@/lib/i18n";
 export const PT_SIGHTS: Messages = {
   "Jerónimos Monastery": "Mosteiro dos Jerónimos", "Belém Tower": "Torre de Belém", "Sintra day trip (Pena Palace)": "Excursão a Sintra (Palácio da Pena)", "Fado dinner show": "Jantar com fado",
   "Livraria Lello": "Livraria Lello", "Port cellar tour (Gaia)": "Visita às caves do vinho do Porto (Gaia)", "Douro Valley day tour": "Excursão de um dia ao Douro",
+  "Guided walking tour": "Visita guiada a pé", "Main museum or landmark": "Principal museu ou monumento", "Local food tour": "Percurso gastronómico", "Guided day trip nearby": "Excursão guiada de um dia nos arredores",
   "Apartheid Museum": "Museu do Apartheid", "Soweto guided tour": "Visita guiada ao Soweto", "Pilanesberg safari day trip": "Safari de um dia em Pilanesberg",
   "Table Mountain cableway": "Teleférico da Montanha da Mesa", "Robben Island tour": "Visita à Ilha Robben", "Cape Peninsula day tour": "Excursão de um dia à Península do Cabo",
   "Tower of London": "Torre de Londres", "Westminster Abbey": "Abadia de Westminster", "West End show": "Espetáculo no West End",

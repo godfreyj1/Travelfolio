@@ -95,7 +95,7 @@ export const PT_PAGES: Messages = {
   "{amount} under your cap": "{amount} abaixo do seu limite", "{amount} over your cap": "{amount} acima do seu limite",
   "{n} flights": "{n} voos", "{n} checked bag included": "{n} mala de porão incluída", "Checked bag added to the price": "Mala de porão somada ao preço",
   "Stay · {stars}-star, {nights} nights": "Alojamento · {stars} estrelas, {nights} noites", "about {n}h": "cerca de {n} h",
-  "Train": "Comboio", "Coach": "Autocarro", "Short flight": "Voo curto", "{n} day": "{n} dia",
+  "Train": "Comboio", "Ferry": "Ferry", "Coach": "Autocarro", "Short flight": "Voo curto", "{n} day": "{n} dia",
   "{n} pre-booked experiences matched to your trip": "{n} experiências com reserva prévia, escolhidas para a sua viagem", "{n} pre-booked experience matched to your trip": "{n} experiência com reserva prévia, escolhida para a sua viagem",
   "Free walks, parks and markets": "Passeios, parques e mercados gratuitos", "Extras you included": "Extras que incluiu", "FX & price buffer": "Margem para câmbio e preços", "Tips for your dates": "Dicas para as suas datas",
   "Airlines, flight numbers and exact times, hotel names, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Times shown are approximate. Your final Blueprint is refined with the details you give below and checked automatically.": "Ao comprar o Blueprint, desbloqueia as companhias aéreas, os números e horários exatos dos voos, os nomes dos hotéis, o plano dia a dia, as notas sobre dinheiro e segurança e todas as ligações para reservar. Os horários apresentados são aproximados. O Blueprint final é ajustado com os dados que indicar abaixo e verificado automaticamente.",

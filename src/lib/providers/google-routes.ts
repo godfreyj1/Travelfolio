@@ -4,7 +4,7 @@
  * because Routes does not return fares for most cities.
  * NOT YET TESTED against a live key.
  */
-import { findPlace } from "../places";
+import { findPlace, searchName } from "../world";
 import { mockTransfers } from "./mock";
 import type { TransferProvider } from "./types";
 
@@ -29,7 +29,8 @@ export const googleTransfers: TransferProvider = {
   name: "google-routes",
   async search(ctx) {
     const base = await mockTransfers.search(ctx);
-    const city = findPlace(ctx.check.destination)?.city ?? ctx.check.destination;
+    const place = findPlace(ctx.check.destination);
+    const city = place ? searchName(place) : ctx.check.destination;
     const mins = await transitMinutes(`${city} airport`, `${city} city centre`);
     return base.map((t) => (t.id === "mock-public" && mins ? { ...t, minutes: mins, source: "google-routes+estimate" } : t));
   },

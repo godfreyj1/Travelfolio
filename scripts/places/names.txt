@@ -1,0 +1,299 @@
+DE:Köln=Cologne=Colónia
+DE:Munich==Munique=München
+DE:Frankfurt am Main=Frankfurt=Frankfurt
+DE:Hamburg==Hamburgo
+DE:Berlin==Berlim
+DE:Bremen==Brema
+DE:Hannover=Hanover=Hanôver
+DE:Dresden==Dresden
+DE:Stuttgart==Estugarda
+DE:Leipzig==Lípsia
+DE:Nuremberg==Nuremberga
+DE:Heidelberg==Heidelberga
+DE:Freiburg==Friburgo
+DE:Mainz==Mogúncia
+DE:Aachen==Aachen
+AT:Vienna==Viena=Wien
+AT:Salzburg==Salzburgo
+CH:Zürich=Zurich=Zurique
+CH:Geneva==Genebra
+CH:Basel==Basileia
+CH:Bern==Berna
+CH:Luzern=Lucerne=Lucerna
+BE:Brussels==Bruxelas=Brussel
+BE:Antwerpen=Antwerp=Antuérpia=Anvers
+BE:Brugge=Bruges=Bruges
+BE:Gent=Ghent=Gante
+BE:Leuven==Lovaina
+BE:Liège==Liège
+NL:The Hague==Haia=Den Haag
+NL:Rotterdam==Roterdão
+NL:Utrecht==Utreque
+NL:Maastricht==Maastricht
+LU:Luxembourg==Luxemburgo
+FR:Marseille==Marselha=Marseilles
+FR:Bordeaux==Bordéus
+FR:Lyon==Lyon=Lyons
+FR:Strasbourg==Estrasburgo
+FR:Avignon==Avinhão
+FR:Toulouse==Toulouse
+FR:Chamonix-Mont-Blanc=Chamonix
+FR:Dunkerque=Dunkirk=Dunquerque
+ES:Sevilla=Seville=Sevilha
+ES:Zaragoza==Saragoça
+ES:Palma=Mallorca (Palma)=Maiorca (Palma)=Majorca
+ES:Cadiz==Cádis
+ES:Córdoba==Córdova
+ES:A Coruña==Corunha=La Coruña
+ES:Badajoz==Badajoz
+ES:Santa Cruz de Tenerife=Tenerife (Santa Cruz)
+ES:Las Palmas de Gran Canaria=Gran Canaria (Las Palmas)=Grã-Canária (Las Palmas)
+ES:Arrecife=Lanzarote (Arrecife)
+ES:Puerto del Rosario=Fuerteventura (Puerto del Rosario)
+ES:Menorca (Mahón)==Menorca (Mahón)
+ES:Málaga==Málaga=Costa del Sol
+IT:Milan==Milão=Milano
+IT:Naples==Nápoles=Napoli
+IT:Turin==Turim=Torino
+IT:Bologna==Bolonha
+IT:Genoa==Génova=Genova
+IT:Padova=Padua=Pádua
+IT:Siena==Siena
+IT:Siracusa=Syracuse=Siracusa
+IT:Bergamo==Bérgamo
+IT:Trento==Trento
+IT:Perugia==Perúgia
+IT:Assisi==Assis
+IT:Pompei=Pompeii=Pompeia
+IT:Mantova=Mantua=Mântua
+IT:Ravenna==Ravena
+IT:Palermo==Palermo=Sicily
+IT:Catania==Catânia=Sicily
+IT:Cagliari==Cagliari=Sardinia
+GB:Edinburgh==Edimburgo
+GB:Glasgow==Glasgow
+GB:Oxford==Oxford
+GB:Cambridge==Cambridge
+GB:Belfast==Belfast
+GB:Portree=Isle of Skye (Portree)=Ilha de Skye (Portree)
+GB:Windermere=Windermere=Windermere=Lake District
+IE:Dublin==Dublin
+DK:Copenhagen==Copenhaga=København
+SE:Stockholm==Estocolmo
+SE:Göteborg=Gothenburg=Gotemburgo
+NO:Svolvær=Lofoten (Svolvær)=Lofoten (Svolvær)
+FI:Helsinki==Helsínquia
+IS:Reykjavík==Reiquiavique
+EE:Tallinn==Talin
+LT:Vilnius==Vílnius
+PL:Warsaw==Varsóvia=Warszawa
+PL:Kraków==Cracóvia=Cracow
+PL:Gdańsk==Gdansk=Danzig
+PL:Wrocław==Breslávia
+CZ:Prague==Praga=Praha
+HU:Budapest==Budapeste
+SK:Bratislava==Bratislava
+SI:Ljubljana==Liubliana
+HR:Dubrovnik==Dubrovnik
+RO:Bucharest==Bucareste=București
+BG:Sofia==Sófia
+RS:Belgrade==Belgrado=Beograd
+BA:Sarajevo==Sarajevo
+AL:Tirana==Tirana
+MD:Chisinau==Chisinau
+UA:Kyiv==Kiev
+UA:Odessa=Odesa=Odessa
+UA:Lviv==Lviv
+RU:Moscow==Moscovo=Moskva
+RU:Saint Petersburg=St Petersburg=São Petersburgo
+GR:Athens==Atenas=Athina
+GR:Thessaloníki=Thessaloniki=Salónica
+GR:Crete (Heraklion)==Creta (Heraclião)
+GR:Firá=Santorini (Fira)=Santorini (Fira)=Thira
+GR:Mykonos==Míconos=Mikonos
+GR:Ródos=Rhodes=Rodes=Rodos
+GR:Corfu==Corfu=Kerkyra
+GR:Zakynthos==Zaquintos=Zante
+GR:Chaniá=Chania (Crete)=Chania (Creta)
+GR:Argostólion=Kefalonia (Argostoli)=Cefalónia (Argostoli)
+GR:Náxos=Naxos
+GR:Páros=Paros
+GR:Mílos=Milos
+GR:Delphi==Delfos
+CY:Nicosia==Nicósia
+CY:Limassol==Limassol
+CY:Larnaca==Lárnaca
+CY:Paphos==Pafos
+MT:Valletta==Valeta
+MT:Victoria=Gozo (Victoria)
+MC:Monaco==Mónaco
+AD:Andorra la Vella==Andorra-a-Velha
+TR:Ankara==Ancara
+TR:İzmir=Izmir=Esmirna
+TR:Göreme=Göreme (Cappadocia)=Göreme (Capadócia)=Cappadocia
+TR:Denizli=Denizli=Denizli=Pamukkale
+TR:Antalya==Antália
+GE:Tbilisi==Tbilíssi
+AM:Yerevan==Erevan
+AZ:Baku==Baku
+IL:Jerusalem==Jerusalém
+IL:Tel Aviv==Telavive
+IL:Haifa==Haifa
+JO:Amman==Amã
+JO:Aqaba==Aqaba=Wadi Rum
+LB:Beirut==Beirute
+SY:Damascus==Damasco
+IQ:Baghdad==Bagdade
+IR:Tehran==Teerão
+QA:Doha==Doha
+OM:Muscat==Mascate
+SA:Riyadh==Riade
+SA:Jeddah==Jidá
+SA:Mecca==Meca
+SA:Medina==Medina
+KW:Kuwait City==Cidade do Kuwait
+BH:Manama==Manama=Bahrain
+AE:Abu Dhabi==Abu Dhabi
+EG:Cairo==Cairo
+EG:Alexandria==Alexandria
+EG:Luxor==Luxor
+EG:Aswan==Assuão
+MA:Marrakesh==Marraquexe=Marrakech
+MA:Fès=Fez=Fez
+MA:Tangier==Tânger
+MA:Casablanca==Casablanca
+MA:Rabat==Rabat
+MA:Meknès=Meknes=Mequinez
+MA:Essaouira==Essaouira
+TN:Tunis==Tunes
+DZ:Algiers==Argel
+DZ:Oran==Orão
+LY:Tripoli==Trípoli
+SN:Dakar==Dacar
+GH:Accra==Acra
+CI:Abidjan==Abidjan
+ET:Addis Ababa==Adis Abeba
+KE:Nairobi==Nairobi
+KE:Mombasa==Mombaça
+UG:Kampala==Campala
+ZM:Lusaka==Lusaca
+ZM:Livingstone=Livingstone (Victoria Falls)=Livingstone (Cataratas Vitória)
+ZW:Victoria Falls==Cataratas Vitória
+ZA:Port Elizabeth=Gqeberha (Port Elizabeth)=Gqeberha (Port Elizabeth)
+ZA:Nelspruit=Mbombela (Nelspruit)=Mbombela (Nelspruit)=Kruger
+ZA:Pretoria==Pretória=Tshwane
+ZA:Hoedspruit==Hoedspruit=Kruger
+ZA:Phalaborwa==Phalaborwa=Kruger
+MZ:Vilankulo==Vilanculos
+MG:Hell-Ville=Nosy Be (Hell-Ville)
+MG:Antananarivo==Antananarivo
+SC:Victoria=Mahé (Victoria)=Mahé (Victoria)=Seychelles
+CV:Santa Maria=Sal (Santa Maria)=Sal (Santa Maria)
+CV:Sal Rei=Boa Vista (Sal Rei)=Boa Vista (Sal Rei)
+CV:Mindelo=São Vicente (Mindelo)=São Vicente (Mindelo)
+CV:Praia=Santiago (Praia)=Santiago (Praia)
+RE:Saint-Denis==Saint-Denis=Reunion
+PT:Funchal=Madeira (Funchal)=Madeira (Funchal)
+PT:Ponta Delgada=Ponta Delgada (Azores)=Ponta Delgada (Açores)=São Miguel
+PT:Angra do Heroísmo=Angra do Heroísmo (Azores)=Angra do Heroísmo (Açores)=Terceira
+PT:Horta=Horta (Azores)=Horta (Açores)=Faial
+IN:Delhi==Deli=New Delhi
+IN:Mumbai==Bombaim=Bombay
+IN:Kolkata==Calcutá=Calcutta
+IN:Bengaluru=Bengaluru=Bangalore=Bangalore
+IN:Chennai==Chennai=Madras
+IN:Alappuzha=Alleppey (Alappuzha)
+IN:Kochi==Cochim
+IN:Leh=Leh (Ladakh)
+IN:Varanasi==Varanasi=Benares
+NP:Kathmandu==Catmandu
+LK:Colombo==Colombo
+MV:Male=Malé (Maldives)=Malé (Maldivas)
+BD:Dhaka==Daca
+PK:Karachi==Carachi
+UZ:Samarkand==Samarcanda
+UZ:Bukhara==Bucara
+CN:Beijing==Pequim=Peking
+CN:Shanghai==Xangai
+CN:Guangzhou==Cantão=Canton
+CN:Nanjing==Nanquim
+CN:Lhasa==Lassa
+HK:Hong Kong==Hong Kong
+MO:Macau==Macau=Macao
+TW:Taipei==Taipé
+KR:Seoul==Seul
+KR:Busan==Busan=Pusan
+MN:Ulaanbaatar==Ulan Bator
+JP:Hiroshima==Hiroxima
+JP:Nagoya==Nagoia
+JP:Nagasaki==Nagasáqui
+JP:Naha=Okinawa (Naha)=Okinawa (Naha)
+JP:Fujikawaguchiko=Mount Fuji (Fujikawaguchiko)=Monte Fuji (Fujikawaguchiko)
+JP:Miyajima=Miyajima=Miyajima=Itsukushima
+JP:Sapporo=Sapporo=Sapporo=Hokkaido
+TH:Ko Samui=Koh Samui=Koh Samui=Ko Samui
+TH:Ko Pha Ngan=Koh Phangan=Koh Phangan
+TH:Ko Lanta=Koh Lanta=Koh Lanta
+TH:Hua Hin==Hua Hin
+VN:Hanoi==Hanói
+VN:Ho Chi Minh City==Cidade de Ho Chi Minh=Saigon
+VN:Huế=Hue=Hue
+VN:Hạ Long=Ha Long Bay=Baía de Ha Long=Halong
+VN:Sa Pa=Sapa=Sapa
+VN:Ninh Bình=Ninh Binh=Ninh Binh
+VN:Cần Thơ=Can Tho=Can Tho
+KH:Siem Reap=Siem Reap (Angkor Wat)=Siem Reap (Angkor Wat)=Angkor
+MY:Kuala Lumpur==Kuala Lumpur
+MY:George Town=Penang (George Town)=Penang (George Town)
+MY:Malacca==Malaca=Melaka
+ID:Denpasar=Bali (Denpasar)=Bali (Denpasar)
+ID:Ubud=Ubud (Bali)=Ubud (Bali)
+ID:Kuta=Kuta (Bali)=Kuta (Bali)
+ID:Canggu=Canggu (Bali)=Canggu (Bali)
+ID:Seminyak=Seminyak (Bali)=Seminyak (Bali)
+ID:Sanur=Sanur (Bali)=Sanur (Bali)
+ID:Uluwatu=Uluwatu (Bali)=Uluwatu (Bali)
+ID:Mataram=Lombok (Mataram)=Lombok (Mataram)
+ID:Labuan Bajo=Labuan Bajo (Komodo)=Labuan Bajo (Komodo)
+ID:Jakarta==Jacarta
+PH:Manila==Manila
+PH:El Nido=El Nido (Palawan)=El Nido (Palawan)
+AU:Sydney==Sydney
+FJ:Nadi=Nadi (Fiji)=Nadi (Fiji)
+PF:Papeete=Tahiti (Papeete)=Taiti (Papeete)
+CK:Avarua=Rarotonga (Avarua)=Rarotonga (Avarua)
+US:Washington=Washington DC=Washington DC=DC
+US:San Francisco==São Francisco
+US:Philadelphia==Filadélfia
+US:New Orleans==Nova Orleães
+US:Honolulu=Honolulu (Oahu)=Honolulu (Oahu)=Hawaii
+US:Kahului=Maui (Kahului)=Maui (Kahului)=Hawaii
+US:Lihue=Kauai (Lihue)=Kauai (Lihue)=Hawaii
+US:Kailua-Kona=Big Island (Kailua-Kona)=Big Island (Kailua-Kona)=Hawaii
+US:West Yellowstone==West Yellowstone
+CA:Montréal=Montreal=Montreal
+CA:Québec=Quebec City=Cidade do Quebeque
+MX:Mexico City==Cidade do México
+MX:Cabo San Lucas=Los Cabos (Cabo San Lucas)=Los Cabos (Cabo San Lucas)
+GT:Guatemala City==Cidade da Guatemala
+PA:Panamá=Panama City=Cidade do Panamá
+CU:Havana==Havana=La Habana
+CU:Santiago de Cuba==Santiago de Cuba
+DO:Santo Domingo==São Domingos
+TT:Port of Spain==Porto de Espanha
+CW:Willemstad=Willemstad=Willemstad=Curacao
+AW:Oranjestad=Oranjestad=Oranjestad=Aruba
+PR:San Juan==San Juan=Puerto Rico
+AR:San Carlos de Bariloche=Bariloche=Bariloche
+CL:Santiago==Santiago do Chile
+CL:Hanga Roa=Easter Island (Hanga Roa)=Ilha da Páscoa (Hanga Roa)=Rapa Nui
+CL:Valparaíso==Valparaíso
+CO:Bogotá==Bogotá
+CO:Cartagena==Cartagena das Índias
+PE:Cusco==Cusco=Cuzco
+EC:Puerto Ayora=Galápagos (Puerto Ayora)=Galápagos (Puerto Ayora)
+EC:Puerto Baquerizo Moreno=Galápagos (Puerto Baquerizo Moreno)=Galápagos (Puerto Baquerizo Moreno)
+EC:Guayaquil==Guaiaquil
+UY:Montevideo==Montevideu
+PY:Asunción==Assunção
+GL:Nuuk==Nuuk

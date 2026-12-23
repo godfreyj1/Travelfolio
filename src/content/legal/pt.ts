@@ -170,6 +170,7 @@ export const pt: LegalTexts = {
         ] },
         { id: "use", title: "Utilização do site e do seu Blueprint", body: [
           "O seu Blueprint destina-se a si e às pessoas que viajam consigo. Pode imprimi-lo e partilhá-lo com elas, mas não revendê-lo nem publicá-lo. O site, o seu design e os seus textos pertencem-nos ou a quem nos concedeu licença.",
+          "A lista de cidades usa dados do [GeoNames](https://www.geonames.org), com a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), que adaptámos.",
           "Não utilize o site de forma abusiva, por exemplo tentando contornar a segurança, copiando-o com ferramentas automáticas ou fazendo encomendas falsas. Nesses casos, podemos bloquear o acesso ou recusar uma encomenda.",
         ] },
         { id: "liability", title: "A nossa responsabilidade", body: [

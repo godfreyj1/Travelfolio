@@ -18,6 +18,15 @@ export interface Place {
   sights: Array<{ title: string; price: number; hours: number; leadTime?: string }>;
   beaches?: string; // nearest beach area, for beach holidays
   airportCode?: string; // when the city has no airport of its own (e.g. Kyoto -> OSA)
+  general?: boolean; // prices and sights estimated from the country, not looked up for this city (see world.ts)
+}
+
+/** A place in the city picker. */
+export interface PlaceChoice {
+  code: string;
+  name: string; // in the visitor's language
+  country: string; // ISO-2
+  where: string; // the country, and the region where a country has several towns of that name
 }
 
 export const PLACES: Place[] = [
@@ -126,7 +135,7 @@ export const COUNTRIES: CountryInfo[] = [
   { code: "BR", name: "Brazil", currency: "Real (BRL)", plugs: "Types C and N", tipping: "10% service usually added to the bill" },
   { code: "US", name: "United States", currency: "Dollar (USD)", plugs: "Types A and B (120V)", tipping: "18–20% in restaurants is expected", note: "Prices are shown before sales tax." },
   { code: "SG", name: "Singapore", currency: "Dollar (SGD)", plugs: "Type G", tipping: "Not expected; service charge usually added" },
-  { code: "TZ", name: "Tanzania (Zanzibar)", currency: "Shilling (TZS); USD widely used", plugs: "Types D and G", tipping: "About 10%; tip guides and drivers" },
+  { code: "TZ", name: "Tanzania", currency: "Shilling (TZS); USD widely used", plugs: "Types D and G", tipping: "About 10%; tip guides and drivers" },
 ];
 
 export function countryInfo(code: string) {
@@ -181,10 +190,10 @@ export function citiesIn(country: string): Place[] {
   return codes.map((c) => PLACES.find((p) => p.code === c)!).filter(Boolean);
 }
 
-/** Splits the nights across a country's main cities, longest stay first. */
-export function suggestStops(country: string, days: number): Array<{ code: string; nights: number }> {
+/** Splits the nights across a country's main cities, longest stay first. Leaves out the city the trip starts from. */
+export function suggestStops(country: string, days: number, origin?: string): Array<{ code: string; nights: number }> {
   const nights = Math.max(1, days - 1);
-  const cities = citiesIn(country).slice(0, nights >= 9 ? 3 : nights >= 5 ? 2 : 1);
+  const cities = citiesIn(country).filter((p) => p.code !== origin).slice(0, nights >= 9 ? 3 : nights >= 5 ? 2 : 1);
   if (!cities.length) return [];
   const weights = cities.map((_, i) => (i === 0 ? 1.4 : 1));
   const total = weights.reduce((a, b) => a + b, 0);
@@ -197,13 +206,14 @@ export function suggestStops(country: string, days: number): Array<{ code: strin
   return cities.map((c, i) => ({ code: c.code, nights: split[i] }));
 }
 
+/** Only the cities in this file, for browser code. Server code uses the one in world.ts, which knows them all. */
 export function findPlace(code: string): Place | undefined {
   const c = code.trim().toUpperCase();
   const alias: Record<string, string> = { LHR: "LON", LGW: "LON", CDG: "PAR", ORY: "PAR", FCO: "ROM", HND: "TYO", NRT: "TYO", GRU: "SAO", GIG: "RIO", JFK: "NYC", EWR: "NYC", SAW: "IST" };
   return PLACES.find((p) => p.code === (alias[c] ?? c));
 }
 
-export function distanceKm(a: Place, b: Place): number {
+export function distanceKm(a: Pick<Place, "lat" | "lon">, b: Pick<Place, "lat" | "lon">): number {
   const R = 6371;
   const toRad = (d: number) => (d * Math.PI) / 180;
   const dLat = toRad(b.lat - a.lat);
