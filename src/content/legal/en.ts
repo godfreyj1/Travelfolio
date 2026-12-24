@@ -10,7 +10,7 @@ const mail = `[${C.email}](mailto:${C.email})`;
 export const en: LegalTexts = {
   updatedLabel: "Last updated",
   contents: "On this page",
-  draft: "**Draft.** Lawyers for Portugal and South Africa still have to review this text before launch.",
+  draft: "**Draft.** Lawyers for Portugal, South Africa and Australia still have to review this text before launch.",
   pages: {
     privacy: {
       title: "Privacy Policy",
@@ -100,6 +100,11 @@ export const en: LegalTexts = {
           "Your information is stored in Germany and handled in the countries listed above, under law or contracts that protect it.",
           "You can complain to the [Information Regulator](https://inforegulator.org.za), Woodmead North Office Park, 54 Maxwell Drive, Woodmead, Johannesburg, 2191, POPIAComplaints@inforegulator.org.za.",
         ] },
+        { id: "australia", title: "If you are in Australia", body: [
+          `Where Australia's Privacy Act 1988 applies, you have the rights it gives you, including to see and correct your information. Write to ${mail} if you want to use them or to complain.`,
+          "Your information is stored in Germany and handled in the countries listed above, under law or contracts that protect it.",
+          "If you aren't happy with our answer, you can complain to the [Office of the Australian Information Commissioner](https://www.oaic.gov.au).",
+        ] },
         { id: "security", title: "Keeping your data safe", body: [
           "The site uses encrypted connections, staff see only what their role needs, and we log when staff open a customer's details for a call.",
           "**Your trip page opens for anyone who has its link.** It has no password, and it shows your trip and proof of payment, including your name. Share the link only with people you trust.",
@@ -135,7 +140,7 @@ export const en: LegalTexts = {
         ] },
         { id: "buying", title: "Buying from us", body: [
           "You must be at least 18 and give correct details. You can go back and change your order until you pay. The contract starts when your payment is confirmed. You can buy in English or Portuguese.",
-          "The price is shown before you pay, in euro or rand, and includes any VAT. Stripe handles the payment. Your proof of payment is on your trip page, and you can [ask for your invoice](/invoice).",
+          "The price is shown before you pay, in euro, rand or Australian dollars, and includes any VAT. Stripe handles the payment. Your proof of payment is on your trip page, and you can [ask for your invoice](/invoice).",
           "A Blueprint is usually ready within minutes of payment, on your trip page. If we can't complete it automatically, we'll contact you to change the trip or refund you. Assisted Booking calls start once the Blueprint is ready.",
         ] },
         { id: "prices", title: "Prices and information in your Blueprint", body: [
@@ -187,7 +192,8 @@ export const en: LegalTexts = {
           "Consumers can take a dispute to an alternative dispute resolution body. For our address in Cascais, that is the [Lisbon Consumer Dispute Arbitration Centre](https://www.centroarbitragemlisboa.pt), Rua dos Douradores 116, 2.º, 1100-207 Lisbon. You can find others at [consumidor.gov.pt](https://www.consumidor.gov.pt).",
         ] },
         { id: "law", title: "Law and courts", body: [
-          "Portuguese law applies. If you're a consumer, you also keep the protection of the mandatory laws of the country you live in, such as South Africa's consumer laws, and you can go to the courts there.",
+          "Portuguese law applies. If you're a consumer, you also keep the protection of the mandatory laws of the country you live in, such as South Africa's or Australia's consumer laws, and you can go to the courts there.",
+          "**In Australia**, the Australian Consumer Law gives consumers guarantees that nothing in these terms excludes or limits. Among other things, we must provide our service with due care and skill, and you may be entitled to a refund if there is a major problem with it.",
         ] },
         { id: "changes", title: "Privacy and changes", body: [
           "Our [Privacy Policy](/privacy) and [Cookie Policy](/cookies) explain how we handle your data.",

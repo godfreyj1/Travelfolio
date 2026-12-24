@@ -1,13 +1,12 @@
 /** Turns orders, visitor counts and ad spend into the figures on /admin/analytics. No storage of its own. */
 import { attemptsOf, ledger, type LedgerRow } from "./billing";
-import { eurTo } from "./currency";
+import { CURRENCIES, eurTo } from "./currency";
 import { dayOf, today } from "./dates";
 import type { AdSpend } from "./settings";
 import type { Traffic } from "./traffic";
 import { addDays } from "./trip";
 import type { Currency, Order, Verdict } from "./types";
 
-export const MARKETS: Currency[] = ["ZAR", "EUR"];
 export interface Range { from: string; to: string }
 
 /** Last `days` days including today, or everything since the first record. */
@@ -60,7 +59,7 @@ export function analyse(orders: Order[], traffic: Traffic, adSpend: AdSpend[], r
   const hours = published.map((o) => (new Date(o.publishedAt!).getTime() - new Date(firstPaid(rows, o.id)).getTime()) / 36e5).filter((h) => h >= 0);
   const ads = adSpend.filter((a) => inside(a.date));
 
-  const markets = MARKETS.map((m) => {
+  const markets = CURRENCIES.map((m) => {
     const mine = rows.filter((r) => r.currency === m);
     const sold = sales.filter((r) => r.currency === m).length;
     const spend = sum(ads.filter((a) => a.market === m).map((a) => toCurrency(a.amount, a.currency, m)));
@@ -93,7 +92,7 @@ export function analyse(orders: Order[], traffic: Traffic, adSpend: AdSpend[], r
     verdicts: (["feasible", "tight", "unrealistic"] as Verdict[]).map((v) => [v, verdicts[v] ?? 0] as [Verdict, number]),
     destinations: top(destinations, 8),
     tiers: (["blueprint", "assisted"] as const).map((t) => [t, sales.filter((s) => s.tier === t).length] as const),
-    revenue: MARKETS.map((m) => ({ market: m, points: series(rows.filter((r) => r.currency === m), range) })),
+    revenue: CURRENCIES.map((m) => ({ market: m, points: series(rows.filter((r) => r.currency === m), range) })),
   };
 }
 

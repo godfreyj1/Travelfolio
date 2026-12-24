@@ -34,6 +34,8 @@ it.each(([
   ["South Africa, one proof", from("ZA", "ZA", "PT", "PT"), S, "portugal", 23, true],
   ["South Africa, no proof", from("ZA"), S, "portugal", 23, true],
   ["South Africa, product taxed in Portugal", from("ZA", "ZA", "ZA", "ZA"), { ...S, outsideEu: { blueprint: false, assisted: true } }, "portugal", 23, false],
+  ["Australia, two proofs", from("AU", "AU", "AU"), S, "outside_eu", 0, false],
+  ["Australia once registered for GST", from("AU", "AU", "AU"), { ...S, countries: [{ country: "AU", rate: 10 }] }, "country", 10, false],
   ["South Africa once registered there", from("ZA", "ZA", "ZA", "ZA"), { ...S, countries: [{ country: "ZA", rate: 15 }] }, "country", 15, false],
   ["German consumer", from("DE", "DE", "DE", "DE"), S, "portugal", 23, false],
   ["German consumer, One Stop Shop, automated product", from("DE", "DE", "DE"), { ...AUTO, countries: [{ country: "DE", rate: 19 }] }, "country", 19, false],

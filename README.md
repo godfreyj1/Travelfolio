@@ -2,7 +2,7 @@
 
 Budget-first trip planning: the traveller sets destination, cabin class, days and a hard budget; Travelfolio assembles flights, lodging, ground transport and sightseeing under that cap, checks it automatically, and the traveller books each part directly.
 
-Built from the MVP business case (Portugal EUR / South Africa ZAR launch).
+Built from the MVP business case (Portugal EUR / South Africa ZAR launch), with Australia (AUD) added as a third launch market.
 
 The public site is in English (UK) and European Portuguese (same addresses under `/pt`). Visitors from Portugal start in Portuguese, everyone else in English, and anyone can switch: [docs/LANGUAGES.md](docs/LANGUAGES.md).
 
@@ -48,7 +48,7 @@ Every provider has a built-in estimate so the whole flow runs with no keys. A li
 | Hotels | Estimates + Booking.com search links with affiliate ID | No live price API yet |
 | Activities | Estimates + GetYourGuide search links with partner ID | Live API needs partner approval |
 | AI itinerary | Anthropic Claude | Written, not yet tested with a real key |
-| Payments | Stripe Checkout (EUR and ZAR). Paystack code is kept but off unless `PAYSTACK_ENABLED=1` | Written, **not yet tested with real keys** |
+| Payments | Stripe Checkout (EUR, ZAR and AUD). Paystack code is kept but off unless `PAYSTACK_ENABLED=1` | Written, **not yet tested with real keys** |
 
 Estimates come from `src/lib/places.ts` (20 cities, rough placeholder prices). Replace with a real corridor dataset before marketing.
 

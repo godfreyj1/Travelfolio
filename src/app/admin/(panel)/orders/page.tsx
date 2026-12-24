@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ModeBadge, STATUS, StatusBadge } from "@/components/admin/Badges";
 import { requirePage } from "@/lib/admin";
 import { paymentsOf } from "@/lib/billing";
-import { fmt, fmtExact } from "@/lib/currency";
+import { CURRENCIES, fmt, fmtExact } from "@/lib/currency";
 import { dateTime } from "@/lib/dates";
 import { MARKET_LABEL } from "@/lib/settings";
 import { can } from "@/lib/staff";
@@ -40,7 +40,7 @@ export default async function Orders(props: PageProps<"/admin/orders">) {
             {(Object.keys(STATUS) as OrderStatus[]).filter((s) => s !== "drafted").map((s) => <option key={s} value={s}>{STATUS[s][0]}</option>)}
           </select></div>
         <div><label className="label" htmlFor="market">Market</label>
-          <select id="market" name="market" defaultValue={market} className="input"><option value="">Both</option><option value="ZAR">{MARKET_LABEL.ZAR}</option><option value="EUR">{MARKET_LABEL.EUR}</option></select></div>
+          <select id="market" name="market" defaultValue={market} className="input"><option value="">All</option>{CURRENCIES.map((c) => <option key={c} value={c}>{MARKET_LABEL[c]}</option>)}</select></div>
         <button className="btn">Search</button>
       </form>
       <div className="table-wrap">

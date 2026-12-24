@@ -7,7 +7,7 @@ const mail = `[${C.email}](mailto:${C.email})`;
 export const pt: LegalTexts = {
   updatedLabel: "Última atualização",
   contents: "Nesta página",
-  draft: "**Versão provisória.** Este texto ainda tem de ser revisto por advogados em Portugal e na África do Sul antes do lançamento.",
+  draft: "**Versão provisória.** Este texto ainda tem de ser revisto por advogados em Portugal, na África do Sul e na Austrália antes do lançamento.",
   pages: {
     privacy: {
       title: "Política de Privacidade",
@@ -97,6 +97,11 @@ export const pt: LegalTexts = {
           "Os seus dados estão guardados na Alemanha e são tratados nos países indicados acima, ao abrigo de leis ou contratos que os protegem.",
           "Pode apresentar queixa ao [Information Regulator](https://inforegulator.org.za), Woodmead North Office Park, 54 Maxwell Drive, Woodmead, Johannesburg, 2191, POPIAComplaints@inforegulator.org.za.",
         ] },
+        { id: "australia", title: "Se estiver na Austrália", body: [
+          `Quando se aplica a lei de privacidade australiana (Privacy Act 1988), tem os direitos que ela lhe dá, incluindo o de consultar e corrigir as suas informações. Escreva para ${mail} para os exercer ou para apresentar queixa.`,
+          "As suas informações são guardadas na Alemanha e tratadas nos países indicados acima, ao abrigo de leis ou contratos que as protegem.",
+          "Se não ficar satisfeito com a nossa resposta, pode apresentar queixa ao [Office of the Australian Information Commissioner](https://www.oaic.gov.au).",
+        ] },
         { id: "security", title: "Como protegemos os seus dados", body: [
           "O site utiliza ligações encriptadas, cada pessoa da equipa vê apenas o que a sua função exige, e fica registado quando alguém abre os dados de um cliente para fazer uma chamada.",
           "**A página da sua viagem abre a qualquer pessoa que tenha a ligação.** Não tem palavra-passe e mostra a sua viagem e o comprovativo de pagamento, incluindo o seu nome. Partilhe a ligação apenas com pessoas de confiança.",
@@ -132,7 +137,7 @@ export const pt: LegalTexts = {
         ] },
         { id: "buying", title: "Comprar os nossos serviços", body: [
           "Tem de ter pelo menos 18 anos e indicar dados corretos. Pode voltar atrás e alterar a encomenda até pagar. O contrato começa quando o seu pagamento é confirmado. Pode comprar em português ou em inglês.",
-          "O preço é apresentado antes de pagar, em euros ou em rands, e inclui o IVA aplicável. O pagamento é processado pela Stripe. O comprovativo de pagamento fica na página da sua viagem, e pode [pedir a sua fatura](/invoice).",
+          "O preço é apresentado antes de pagar, em euros, em rands ou em dólares australianos, e inclui o IVA aplicável. O pagamento é processado pela Stripe. O comprovativo de pagamento fica na página da sua viagem, e pode [pedir a sua fatura](/invoice).",
           "Normalmente, o Blueprint fica pronto poucos minutos depois do pagamento, na página da sua viagem. Se não o conseguirmos concluir automaticamente, entraremos em contacto para alterar a viagem ou fazer o reembolso. As chamadas da Reserva Assistida começam quando o Blueprint estiver pronto.",
         ] },
         { id: "prices", title: "Preços e informações no seu Blueprint", body: [
@@ -184,7 +189,8 @@ export const pt: LegalTexts = {
           "Os consumidores podem recorrer a uma entidade de resolução alternativa de litígios. Para a nossa morada em Cascais, é o [Centro de Arbitragem de Conflitos de Consumo de Lisboa](https://www.centroarbitragemlisboa.pt), Rua dos Douradores, 116, 2.º, 1100-207 Lisboa. Encontra outras em [consumidor.gov.pt](https://www.consumidor.gov.pt).",
         ] },
         { id: "law", title: "Lei e tribunais", body: [
-          "Aplica-se a lei portuguesa. Se for consumidor, mantém também a proteção das leis imperativas do país onde vive, como as leis de defesa do consumidor da África do Sul, e pode recorrer aos tribunais desse país.",
+          "Aplica-se a lei portuguesa. Se for consumidor, mantém também a proteção das leis imperativas do país onde vive, como as leis de defesa do consumidor da África do Sul ou da Austrália, e pode recorrer aos tribunais desse país.",
+          "**Na Austrália**, a lei do consumidor (Australian Consumer Law) dá aos consumidores garantias que nada nestes termos exclui ou limita. Entre outras coisas, temos de prestar o serviço com o devido cuidado e competência, e pode ter direito a um reembolso se houver um problema grave.",
         ] },
         { id: "changes", title: "Privacidade e alterações", body: [
           "A nossa [Política de Privacidade](/privacy) e a nossa [Política de Cookies](/cookies) explicam como tratamos os seus dados.",

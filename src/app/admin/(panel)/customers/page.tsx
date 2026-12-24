@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requirePage } from "@/lib/admin";
-import { fmtExact } from "@/lib/currency";
+import { CURRENCIES, fmtExact } from "@/lib/currency";
 import { listCustomers } from "@/lib/customers";
 import { dateTime } from "@/lib/dates";
 
@@ -24,7 +24,7 @@ export default async function Customers(props: PageProps<"/admin/customers">) {
             {all.slice(0, MAX).map((c) => (
               <tr key={c.id}>
                 <td><Link className="text-brand underline" href={`/admin/customers/${c.id}`}>{c.name}</Link></td><td>{c.email}</td><td className="num">{c.orders.length}</td>
-                <td className="num">{(["ZAR", "EUR"] as const).filter((k) => c.paid[k]).map((k) => fmtExact(c.paid[k], k)).join(" + ") || "-"}</td>
+                <td className="num">{CURRENCIES.filter((k) => c.paid[k]).map((k) => fmtExact(c.paid[k], k)).join(" + ") || "-"}</td>
                 <td className="whitespace-nowrap">{dateTime(c.orders[0].createdAt)}</td>
               </tr>
             ))}

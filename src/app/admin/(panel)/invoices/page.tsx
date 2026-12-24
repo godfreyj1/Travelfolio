@@ -5,7 +5,7 @@ import { ModeBadge } from "@/components/admin/Badges";
 import Tabs from "@/components/admin/Tabs";
 import { requirePage } from "@/lib/admin";
 import { bookingRefOf, paymentsOf } from "@/lib/billing";
-import { fmtExact } from "@/lib/currency";
+import { CURRENCIES, fmtExact } from "@/lib/currency";
 import { dateTime, invoicingDay } from "@/lib/dates";
 import { apiKeyReady, invoicingToday, readExports, saleDay, salesDays, type DailySales } from "@/lib/invoicing";
 import { readSent, waitingNow } from "@/lib/primavera";
@@ -16,7 +16,7 @@ type View = "days" | "requests" | "numbers" | "primavera";
 const MAX = 200;
 
 const sums = (lines: Array<DailySales["sales"][number] | DailySales["refunds"][number]>) =>
-  (["EUR", "ZAR"] as const).map((c) => [c, lines.filter((l) => l.currency === c).reduce((s, l) => s + l.total, 0)] as const).filter(([, n]) => n > 0).map(([c, n]) => fmtExact(Math.round(n * 100) / 100, c)).join(" + ") || "-";
+  CURRENCIES.map((c) => [c, lines.filter((l) => l.currency === c).reduce((s, l) => s + l.total, 0)] as const).filter(([, n]) => n > 0).map(([c, n]) => fmtExact(Math.round(n * 100) / 100, c)).join(" + ") || "-";
 
 const NumberForm = ({ id, value }: { id: string; value?: string }) => (
   <ActionForm action={saveInvoiceNumber} hidden={{ id }} submit={value ? "Change" : "Save"} variant="link" className="flex flex-wrap items-center gap-2">

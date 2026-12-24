@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "./LangProvider";
 import PlacePicker from "./PlacePicker";
 import { attribution } from "@/lib/attribution";
-import { fmt as money } from "@/lib/currency";
+import { fmt as money, planningFee, ROUGH_RATE } from "@/lib/currency";
 import { addDays } from "@/lib/dates";
 import { href } from "@/lib/i18n";
 import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "@/lib/labels";
@@ -18,7 +18,19 @@ import type {
 const CABINS: Array<[Cabin, string]> = [
   ["economy", "Economy"], ["premium_economy", "Premium Economy"], ["business", "Business"], ["first", "First"],
 ];
-const ORIGINS = [["LIS", "Lisbon"], ["OPO", "Porto"], ["JNB", "Johannesburg"], ["CPT", "Cape Town"]];
+const ORIGINS: Array<[string, string, Currency]> = [
+  ["LIS", "Lisbon", "EUR"], ["OPO", "Porto", "EUR"], ["JNB", "Johannesburg", "ZAR"], ["CPT", "Cape Town", "ZAR"],
+  ["SYD", "Sydney", "AUD"], ["MEL", "Melbourne", "AUD"], ["BNE", "Brisbane", "AUD"], ["PER", "Perth", "AUD"], ["ADL", "Adelaide", "AUD"],
+];
+/** Where to start for visitors outside Portugal, from the time zone set in their browser. It never leaves the browser. */
+function nearestOrigin(): string | undefined {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  const known: Record<string, string> = {
+    "Africa/Johannesburg": "JNB", "Australia/Melbourne": "MEL", "Australia/Hobart": "MEL", "Australia/Brisbane": "BNE", "Australia/Perth": "PER", "Australia/Adelaide": "ADL",
+  };
+  return known[zone] ?? (zone.startsWith("Australia/") ? "SYD" : undefined);
+}
+
 const TRIP_TABS: Array<[TripType, string, string]> = [
   ["single", "One place", "A city or resort"],
   ["multi", "Several cities", "Your own route, up to 5 stops"],
@@ -100,10 +112,17 @@ export default function BudgetCheckForm() {
   }
 
   function onOrigin(code: string) {
-    const zar = code === "JNB" || code === "CPT";
+    const currency = ORIGINS.find(([c]) => c === code)?.[2] ?? "EUR";
     setRes(null);
-    setF((p) => ({ ...p, origin: code, currency: zar ? "ZAR" : "EUR", budget: zar && p.currency === "EUR" ? p.budget * 20 : !zar && p.currency === "ZAR" ? Math.round(p.budget / 20) : p.budget }));
+    setF((p) => ({ ...p, origin: code, currency, budget: currency === p.currency ? p.budget : Math.round((p.budget / ROUGH_RATE[p.currency]) * ROUGH_RATE[currency]) }));
   }
+
+  // The page is the same for everyone when it loads, so the visitor's own city is filled in afterwards.
+  useEffect(() => {
+    const near = nearestOrigin();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- only known in the browser
+    if (near) onOrigin(near);
+  }, []);
 
   function payload(): BudgetCheckInput {
     return {
@@ -142,7 +161,7 @@ export default function BudgetCheckForm() {
   }
 
   const total = res ? Object.values(res.split).reduce((a, b) => a + b, 0) : 0;
-  const fee = res?.blueprintFee ?? (f.currency === "EUR" ? (days <= 7 ? 29 : 49) : (days <= 7 ? 490 : 850));
+  const fee = res?.blueprintFee ?? planningFee("blueprint", days, f.currency);
   const splitRows = res ? ([
     ["Flights", res.split.flights], ["Lodging", res.split.lodging], ["Between cities", res.split.intercity], ["Car hire", res.split.car],
     ["Local transport", res.split.transport], ["Sightseeing", res.split.sightseeing], ["Extras", res.split.extras], ["FX & fee buffer", res.split.buffer],
@@ -157,7 +176,7 @@ export default function BudgetCheckForm() {
           <label className="label text-brand-dark" htmlFor="budget">{t("1. Your hard budget for the whole trip")}</label>
           <div className="flex gap-2">
             <select aria-label={t("Currency")} className="input max-w-32 flex-none" value={f.currency} onChange={(e) => set("currency", e.target.value as Currency)}>
-              <option value="EUR">EUR €</option><option value="ZAR">ZAR R</option>
+              <option value="EUR">EUR €</option><option value="ZAR">ZAR R</option><option value="AUD">AUD $</option>
             </select>
             <input id="budget" type="number" min={1} className="input text-lg font-semibold" value={f.budget} onChange={(e) => set("budget", Number(e.target.value))} required />
           </div>

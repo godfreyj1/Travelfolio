@@ -52,7 +52,7 @@ Each sale gets its VAT from the customer's country, with the proof kept on the o
 - Real money, test-key payments and demo payments are never added together. Real proofs of payment are numbered `TF-YEAR-00001` onwards; test and demo ones have their own series.
 - Refunds count against the date of the original payment.
 - "Kept" is after refunds but before Stripe's fees, which are in the Stripe dashboard.
-- Rand and euro are shown separately. Only ad spend is converted, using `FX_EUR_ZAR`.
+- Rand, euro and Australian dollars are shown separately. Only ad spend is converted, using `FX_EUR_ZAR` and `FX_EUR_AUD`.
 - Visits are page loads, stored as daily totals without cookies or personal data.
 - Tag ad links with `?utm_source=meta&utm_campaign=name`, and enter ad spend with the same source name, to see the cost per sale.
 

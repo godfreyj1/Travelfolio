@@ -5,7 +5,7 @@ import { refundDue } from "./cancel";
 import { needsCall } from "./calls";
 import { readExports, saleDay } from "./invoicing";
 import { listOrders, mutateOrders } from "./store";
-import type { Order } from "./types";
+import type { Currency, Order } from "./types";
 
 /** Used in page addresses so email addresses don't end up in server logs. */
 export const customerId = (email: string) => createHash("sha256").update(email.trim().toLowerCase()).digest("hex").slice(0, 16);
@@ -16,7 +16,7 @@ export interface Customer {
   email: string;
   nationality: string;
   orders: Order[]; // newest first
-  paid: { EUR: number; ZAR: number }; // real money, after refunds
+  paid: Record<Currency, number>; // real money, after refunds
 }
 
 export async function listCustomers(): Promise<Customer[]> {
@@ -24,7 +24,7 @@ export async function listCustomers(): Promise<Customer[]> {
   for (const o of await listOrders()) {
     if (!o.details?.email) continue;
     const id = customerId(o.details.email);
-    const c = out.get(id) ?? { id, name: o.details.name, email: o.details.email, nationality: o.details.nationality, orders: [], paid: { EUR: 0, ZAR: 0 } };
+    const c = out.get(id) ?? { id, name: o.details.name, email: o.details.email, nationality: o.details.nationality, orders: [], paid: { EUR: 0, ZAR: 0, AUD: 0 } };
     c.orders.push(o);
     for (const p of ledger([o])) if (p.mode === "live") c.paid[p.currency] += p.amount - p.refunded;
     out.set(id, c);

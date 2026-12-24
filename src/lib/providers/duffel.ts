@@ -19,7 +19,7 @@ import type { FlightProvider, SearchContext, Slice } from "./types";
 const API = "https://api.duffel.com";
 
 // Rough EUR rates for non-EUR quotes; replace with a live FX feed.
-const TO_EUR: Record<string, number> = { EUR: 1, USD: 0.92, GBP: 1.17, ZAR: 0.05 };
+const TO_EUR: Record<string, number> = { EUR: 1, USD: 0.92, GBP: 1.17, ZAR: 0.05, AUD: 0.61 };
 
 interface DuffelCarrier { name: string; iata_code?: string }
 interface DuffelSegment {

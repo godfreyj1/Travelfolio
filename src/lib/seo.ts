@@ -1,13 +1,13 @@
 /** What search engines are told about the public pages: titles, addresses, languages and the sitemap. */
 import type { Metadata } from "next";
 import { COMPANY } from "./company";
-import type { FeeTable } from "./currency";
+import { CURRENCIES, type FeeTable } from "./currency";
 import { publicUrl } from "./http";
 import type { Currency } from "./types";
 
 export type Locale = "en" | "pt";
 
-/** English has no prefix. "en" rather than "en-GB" so it also matches searchers in South Africa. */
+/** English has no prefix. "en" rather than "en-GB" so it also matches searchers in South Africa and Australia. */
 const LOCALES: Record<Locale, { prefix: string; hreflang: string; og: string }> = {
   en: { prefix: "", hreflang: "en", og: "en_GB" },
   pt: { prefix: "/pt", hreflang: "pt-PT", og: "pt_PT" },
@@ -88,6 +88,7 @@ export const serviceSchema = (tiers: SchemaTier[], description: string, locale: 
 
 /** The paid tiers and the free check, priced from the current settings. */
 export const schemaPrices = (fees: Record<Currency, FeeTable>) => {
-  const at = (k: keyof FeeTable): Record<Currency, number> => ({ EUR: fees.EUR[k], ZAR: fees.ZAR[k] });
-  return { free: { EUR: 0, ZAR: 0 } as Record<Currency, number>, short: at("short"), long: at("long"), assisted: at("assisted") };
+  const each = (price: (c: Currency) => number) => Object.fromEntries(CURRENCIES.map((c) => [c, price(c)])) as Record<Currency, number>;
+  const at = (k: keyof FeeTable) => each((c) => fees[c][k]);
+  return { free: each(() => 0), short: at("short"), long: at("long"), assisted: at("assisted") };
 };

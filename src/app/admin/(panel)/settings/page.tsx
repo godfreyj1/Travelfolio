@@ -1,3 +1,4 @@
+import { CURRENCIES } from "@/lib/currency";
 import { saveFees, sendTestMail, savePrimavera, saveSeller, saveVat } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { requirePage } from "@/lib/admin";
@@ -20,7 +21,7 @@ export default async function SettingsPage() {
   const lost = await storageProblem();
   const status: Array<[string, string]> = [
     ["Order storage", lost ?? "OK, kept when the site is updated"],
-    [paystackOn() ? "Stripe (EUR)" : "Stripe (EUR and ZAR)", keyState(Boolean(process.env.STRIPE_SECRET_KEY?.trim()), "stripe")],
+    [paystackOn() ? "Stripe (EUR and AUD)" : "Stripe (EUR, ZAR and AUD)", keyState(Boolean(process.env.STRIPE_SECRET_KEY?.trim()), "stripe")],
     ...(paystackOn() ? [["Paystack (ZAR)", keyState(true, "paystack")] as [string, string]] : []),
     ["Demo checkout", demoAllowed() ? "On: anyone can get a Blueprint without paying. Switch it off before launch" : "Off"],
     ["Live flight prices (Duffel)", set("DUFFEL_ACCESS_TOKEN") ? "Connected" : "Not connected, using estimates"],
@@ -40,8 +41,8 @@ export default async function SettingsPage() {
         <h2 className="mb-1 font-semibold">Prices</h2>
         <p className="mb-4 text-sm text-slate-600">What customers pay, including any VAT. Changes show on the site straight away; checkouts already open keep the old price.</p>
         <ActionForm action={saveFees} submit="Save prices">
-          <div className="grid gap-4 md:grid-cols-2">
-            {(["ZAR", "EUR"] as const).map((c) => (
+          <div className="grid gap-4 md:grid-cols-3">
+            {CURRENCIES.map((c) => (
               <fieldset key={c} className="space-y-3"><legend className="mb-2 text-sm font-semibold">{MARKET_LABEL[c]} ({c})</legend>
                 {FEES.map(([k, name]) => <div key={k}><label className="label" htmlFor={`${c}.${k}`}>{name}</label><input id={`${c}.${k}`} name={`${c}.${k}`} inputMode="decimal" defaultValue={s.fees[c][k]} className="input" required /></div>)}
               </fieldset>
@@ -78,7 +79,7 @@ export default async function SettingsPage() {
               </fieldset>
             ))}
             <div><label className="label" htmlFor="countries">Countries whose own VAT you charge</label><textarea id="countries" name="countries" rows={4} className="input font-mono" placeholder={"ZA 15 your-VAT-number\nES 21"} defaultValue={s.vat.countries.map((c) => [c.country, c.rate, c.number].filter((x) => x !== undefined).join(" ")).join("\n")} />
-              <p className="mt-1 text-xs text-slate-500">One per line: country code, rate, and your VAT number there if you have one. Leave empty until you&apos;re registered in South Africa or use the EU&apos;s One Stop Shop. EU countries here only apply to electronic services.</p></div>
+              <p className="mt-1 text-xs text-slate-500">One per line: country code, rate, and your VAT number there if you have one. Leave empty until you&apos;re registered in South Africa or Australia (AU 10), or use the EU&apos;s One Stop Shop. EU countries here only apply to electronic services.</p></div>
             <div><label className="label" htmlFor="keepYears">Years to keep proof of the customer&apos;s country</label><input id="keepYears" name="keepYears" inputMode="numeric" defaultValue={s.vat.keepYears} className="input" required /><p className="mt-1 text-xs text-slate-500">Full calendar years after the sale. Then it&apos;s deleted automatically.</p></div>
           </div>
         </ActionForm>
@@ -95,8 +96,8 @@ export default async function SettingsPage() {
             {([["portugal", "VAT code: Portuguese VAT"], ["outside_eu", "VAT code: customer outside the EU"], ["eu_business", "VAT code: EU business"]] as const).map(([k, name]) => (
               <div key={k}><label className="label" htmlFor={`p.vat.${k}`}>{name}</label><input id={`p.vat.${k}`} name={`vat.${k}`} defaultValue={s.primavera.vatCodes[k]} className="input" /></div>
             ))}
-            <div><label className="label" htmlFor="p.rand">Rand sales</label>
-              <select id="p.rand" name="rand" defaultValue={s.primavera.rand} className="input"><option value="wait">Don&apos;t send yet</option><option value="rand_per_euro">Send, rate as rand for 1 euro</option><option value="euro_per_rand">Send, rate as euro for 1 rand</option></select>
+            <div><label className="label" htmlFor="p.rand">Sales in rand and Australian dollars</label>
+              <select id="p.rand" name="rand" defaultValue={s.primavera.rand} className="input"><option value="wait">Don&apos;t send yet</option><option value="rand_per_euro">Send, rate as rand or dollars for 1 euro</option><option value="euro_per_rand">Send, rate as euro for 1 rand or dollar</option></select>
               <p className="mt-1 text-xs text-slate-500">Check in Primavera&apos;s currency table which way round it writes rates.</p></div>
             <div><label className="label" htmlFor="p.from">First day to send</label><input id="p.from" name="from" type="date" defaultValue={s.primavera.from} className="input" /><p className="mt-1 text-xs text-slate-500">Invoice earlier sales by hand.</p></div>
           </div>
