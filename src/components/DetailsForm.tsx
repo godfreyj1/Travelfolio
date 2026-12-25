@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { startNowWords } from "@/lib/agreement";
 import { fmt as money } from "@/lib/currency";
 import { href } from "@/lib/i18n";
 import { useLang } from "./LangProvider";
@@ -22,6 +23,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [demoOffer, setDemoOffer] = useState(false);
+  const [start, right, ends] = startNowWords(tier, t);
   const set = <K extends keyof BlueprintDetails>(k: K, v: BlueprintDetails[K]) => setD((p) => ({ ...p, [k]: v }));
   const setBilling = (k: keyof BillingDetails, v: string) => setD((p) => ({ ...p, billing: { ...p.billing, [k]: v } }));
   // "I'll arrange it myself" excludes the other transport choices.
@@ -146,7 +148,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
       </label>
       <label className="flex items-start gap-2 text-xs text-slate-600 sm:col-span-2">
         <input type="checkbox" required checked={startNow} onChange={(e) => setStartNow(e.target.checked)} className="mt-0.5" />
-        <span>{t("Please start straight away. I understand that I lose my")} <a href={href(lang, "/terms#cancel")} target="_blank" className="underline">{t("14-day right to cancel")}</a> {tier === "assisted" ? t("once my guided booking is finished.") : t("once my Blueprint has been delivered.")}</span>
+        <span>{start} <a href={href(lang, "/terms#cancel")} target="_blank" className="underline">{right}</a> {ends}</span>
       </label>
       <div className="sm:col-span-2">
         <button className="btn w-full" disabled={busy}>{busy ? t("Redirecting to payment…") : t("Pay {amount} securely", { amount: fmt(tier === "assisted" && assistedFee !== null ? assistedFee : blueprintFee, currency) })}</button>

@@ -15,7 +15,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
  * with airline, flight numbers, hotel names and booking links held back
  * until purchase.
  */
-export default function MaskedPreview({ check, options, insights = [], lang = "en" }: { check: BudgetCheckInput; options: PlanOption[]; insights?: Insight[]; lang?: Lang }) {
+export default function MaskedPreview({ check, options, insights = [], note, lang = "en" }: { check: BudgetCheckInput; options: PlanOption[]; insights?: Insight[]; note?: string; lang?: Lang }) {
   const t = translator(lang);
   const say = sayer(lang);
   const c = check.currency;
@@ -90,7 +90,7 @@ export default function MaskedPreview({ check, options, insights = [], lang = "e
       </div>
       <InsightList lang={lang} insights={insights} title={t("Tips for your dates")} />
       <p className="rounded-xl bg-brand-mist px-4 py-3 text-xs text-slate-700">
-        {t("Airlines, flight numbers and exact times, hotel names, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Times shown are approximate. Your final Blueprint is refined with the details you give below and checked automatically.")}
+        {note ?? t("Airlines, flight numbers and exact times, hotel names, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Times shown are approximate. Your final Blueprint is refined with the details you give below and checked automatically.")}
       </p>
     </div>
   );

@@ -9,6 +9,8 @@ import { CURRENCIES, fmtExact } from "@/lib/currency";
 import { changeVat, closeRequest, saveNumbers } from "@/lib/invoicing";
 import { giveBack, logCall, OUTCOMES, takeCall } from "@/lib/calls";
 import { eraseCustomer } from "@/lib/customers";
+import { releaseAt } from "@/lib/deliver";
+import { isHeld, needsConfirmation } from "@/lib/order-mail";
 import { draftOrder } from "@/lib/pipeline";
 import { sendMail } from "@/lib/mail";
 import { isCountry } from "@/lib/countries";
@@ -59,6 +61,21 @@ export async function markEmailSent(f: FormData): Promise<Result> {
     await updateOrder(id, { emailSentAt: new Date().toISOString() });
     await audit(who, "Marked the customer's email copy as sent", id);
     return "Marked as sent.";
+  });
+}
+
+/** For when our mail server can't reach the customer: staff send the confirmation themselves, and the held Blueprint opens. */
+export async function markConfirmationSent(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("review");
+    const id = text(f, "orderId");
+    if (f.get("sure") !== "on") throw new Error("Tick the box to confirm.");
+    const at = new Date().toISOString();
+    let marked = false;
+    await updateOrder(id, (o) => { marked = isHeld(o) && needsConfirmation(o); return marked ? { confirmationSentAt: at, ...releaseAt(o, at) } : {}; });
+    if (!marked) throw new Error("This order isn't waiting for its confirmation.");
+    await audit(who, "Sent the purchase confirmation by hand, which delivered the Blueprint", id);
+    return "Marked as sent. The customer can open the Blueprint.";
   });
 }
 

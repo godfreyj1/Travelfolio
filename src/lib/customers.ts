@@ -41,7 +41,7 @@ export async function eraseCustomer(id: string): Promise<number> {
   return mutateOrders((all) => {
     const mine = Object.values(all).filter((o) => o.details?.email && customerId(o.details.email) === id);
     if (!mine.length) throw new Error("No customer found.");
-    if (mine.some((o) => ["paid", "drafted", "in_review"].includes(o.status))) throw new Error("This customer has a Blueprint in progress. Publish or refund it first.");
+    if (mine.some((o) => ["paid", "needs_choice", "drafted", "in_review"].includes(o.status))) throw new Error("This customer has a Blueprint in progress. Publish or refund it first.");
     if (mine.some(needsCall)) throw new Error("This customer is waiting for their assisted booking. Finish or refund it first.");
     if (mine.some((o) => o.invoiceRequest?.status === "open")) throw new Error("This customer is waiting for their invoice. Send or decline it first.");
     if (mine.some((o) => paymentsOf(o).some((p) => p.mode === "live" && !p.invoiceNo && !exported[saleDay(p)]))) throw new Error("This customer has a sale that hasn't been handed over for invoicing yet. Download that day's sales first.");

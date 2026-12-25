@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { isDelivered } from "@/lib/deliver";
 import { sendCopy } from "@/lib/order-mail";
 import { allow } from "@/lib/ratelimit";
 import { getOrder, updateOrder } from "@/lib/store";
@@ -10,7 +11,7 @@ import { getOrder, updateOrder } from "@/lib/store";
 export async function POST(_req: Request, ctx: RouteContext<"/api/orders/[id]/email">) {
   const { id } = await ctx.params;
   const order = await getOrder(id);
-  if (!order || !["in_review", "published"].includes(order.status)) return Response.json({ error: "Not found" }, { status: 404 });
+  if (!order || !isDelivered(order)) return Response.json({ error: "Not found" }, { status: 404 });
   // Anyone with the link can ask, so the customer's inbox is protected from repeats.
   if (allow(`copy:${id}`, 3, 24 * 60 * 60_000)) {
     await updateOrder(id, { emailRequestedAt: new Date().toISOString(), emailSentAt: undefined });

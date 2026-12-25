@@ -16,6 +16,7 @@
  */
 import { convert } from "../currency";
 import type { HotelOption } from "../types";
+import { addDays } from "../trip";
 import { findPlace } from "../world";
 import { hotelSearchLink } from "./links";
 import type { HotelProvider, SearchContext, StopPlan } from "./types";
@@ -87,7 +88,17 @@ const km = (a: { latitude?: number; longitude?: number }, lat: number, lon: numb
   const y = (a.latitude - lat) * r;
   return Math.sqrt(x * x + y * y) * 6371;
 };
+const nightly = (eur: number, nights: number, ctx: SearchContext) => convert(eur / nights / ctx.check.rooms, ctx.check.currency);
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+
+function cheapestRoom(r: NuiteeRateHotel) {
+  const offers = r.roomTypes.map((rt) => {
+    const total = rt.offerRetailRate ?? rt.rates[0]?.retailRate?.total?.[0];
+    const fees = rt.rates.flatMap((x) => x.retailRate?.taxesAndFees ?? x.taxesAndFees ?? []).filter((f) => !f.included && f.currency === "EUR");
+    return total && total.currency === "EUR" ? { total: total.amount, atHotel: fees.reduce((s, f) => s + f.amount, 0), rate: rt.rates[0] } : null;
+  }).filter((x): x is NonNullable<typeof x> => x !== null);
+  return offers.length ? offers.reduce((a, b) => (b.total < a.total ? b : a)) : null;
+}
 
 /**
  * Turn hotels and their live prices into our two tiers: the cheapest hotel in
@@ -101,14 +112,8 @@ export function toOptions(
   const priced = rates.flatMap((r) => {
     const h = byId.get(r.hotelId);
     if (!h) return [];
-    const offers = r.roomTypes.map((rt) => {
-      const total = rt.offerRetailRate ?? rt.rates[0]?.retailRate?.total?.[0];
-      const fees = rt.rates.flatMap((x) => x.retailRate?.taxesAndFees ?? x.taxesAndFees ?? []).filter((f) => !f.included && f.currency === "EUR");
-      return total && total.currency === "EUR" ? { total: total.amount, atHotel: fees.reduce((s, f) => s + f.amount, 0), rate: rt.rates[0] } : null;
-    }).filter((x): x is NonNullable<typeof x> => x !== null);
-    if (!offers.length) return [];
-    const best = offers.reduce((a, b) => (b.total < a.total ? b : a));
-    return [{ h, ...best }];
+    const best = cheapestRoom(r);
+    return best ? [{ h, ...best }] : [];
   });
   if (!priced.length) return [];
   const withPos = priced.filter((p) => Number.isFinite(km(p.h, 0, 0)));
@@ -118,7 +123,7 @@ export function toOptions(
   const byDist = [...priced].sort((a, b) => dist(a) - dist(b));
   const central = byDist.slice(0, Math.max(1, Math.ceil(byDist.length / 3))).reduce((a, b) => (b.total < a.total ? b : a));
   const cheapest = priced.reduce((a, b) => (b.total < a.total ? b : a));
-  const perNight = (eur: number) => convert(eur / stop.nights / ctx.check.rooms, ctx.check.currency);
+  const perNight = (eur: number) => nightly(eur, stop.nights, ctx);
 
   const make = (p: (typeof priced)[number], key: string): HotelOption => {
     const d = dist(p);
@@ -146,6 +151,27 @@ export function toOptions(
   return [make(central, "central"), make(cheapest, "rail")];
 }
 
+async function ratesFor(ctx: SearchContext, hotelIds: string[], checkin: string, checkout: string): Promise<NuiteeRateHotel[]> {
+  const rates = await call<{ data?: NuiteeRateHotel[] }>("/hotels/rates", {
+    method: "POST",
+    body: JSON.stringify({
+      hotelIds, checkin, checkout,
+      currency: "EUR",
+      guestNationality: findPlace(ctx.check.origin)?.country ?? "PT",
+      occupancies: occupancies(ctx.check.adults, ctx.check.childAges, ctx.check.rooms),
+    }),
+  });
+  return rates.data ?? [];
+}
+
+/** Today's lowest price for the whole stay in this same hotel, taxes included, or null when it has no rooms left. */
+export async function repriceHotel(ctx: SearchContext, h: HotelOption): Promise<number | null> {
+  const id = h.id.replace(/^nuitee-/, "");
+  const found = (await ratesFor(ctx, [id], h.checkin, addDays(h.checkin, h.nights))).find((r) => r.hotelId === id);
+  const room = found && cheapestRoom(found);
+  return room ? (nightly(room.total, h.nights, ctx) + nightly(room.atHotel, h.nights, ctx)) * h.nights * h.rooms : null;
+}
+
 export const nuiteeHotels: HotelProvider = {
   name: "nuitee",
   async search(ctx, stop, stars) {
@@ -156,17 +182,6 @@ export const nuiteeHotels: HotelProvider = {
     const list = await call<{ data?: NuiteeHotel[] }>(`/data/hotels?${q.toString()}`);
     const hotels = (list.data ?? []).filter((h) => !h.stars || Math.round(h.stars) === stars);
     if (!hotels.length) return [];
-    const rates = await call<{ data?: NuiteeRateHotel[] }>("/hotels/rates", {
-      method: "POST",
-      body: JSON.stringify({
-        hotelIds: hotels.map((h) => h.id),
-        checkin: stop.checkin,
-        checkout: stop.checkout,
-        currency: "EUR",
-        guestNationality: findPlace(ctx.check.origin)?.country ?? "PT",
-        occupancies: occupancies(ctx.check.adults, ctx.check.childAges, ctx.check.rooms),
-      }),
-    });
-    return toOptions(hotels, rates.data ?? [], stop, stars, ctx, place.city);
+    return toOptions(hotels, await ratesFor(ctx, hotels.map((h) => h.id), stop.checkin, stop.checkout), stop, stars, ctx, place.city);
   },
 };

@@ -63,18 +63,24 @@ export function copyMail(lang: Lang, p: { name: string; trip: string; bookingRef
     : { subject: `Your Blueprint ${p.bookingRef} · Travelfolio`, blocks: [`Hello ${p.name},`, `[Open your Blueprint](${p.orderPath}): ${p.trip}.`, "You can print the page or save it as a PDF from your browser. Share the link only with people you trust, because it opens without a password.", `Need help? Write to ${mail}.`] };
 }
 
-export function cancelledMail(lang: Lang, p: { name: string; bookingRef: string; product: string; orderedAt: string; cancelledAt: string; refund: string }): Mail {
+export function choiceMail(lang: Lang, p: { name: string; trip: string; bookingRef: string; orderPath: string }): Mail {
+  return lang === "pt"
+    ? { subject: `Precisamos da sua decisão sobre o Blueprint ${p.bookingRef} · Travelfolio`, blocks: [`Olá, ${p.name}.`, `O plano mais próximo que encontrámos para ${p.trip} não cumpre tudo o que pediu.`, `[Veja o que muda e decida](${p.orderPath}): aceite o plano para abrir o Blueprint completo, ou recuse-o e receba o reembolso total da taxa de planeamento.`, `Precisa de ajuda? Escreva para ${mail}.`] }
+    : { subject: `We need your decision on Blueprint ${p.bookingRef} · Travelfolio`, blocks: [`Hello ${p.name},`, `The closest plan we found for ${p.trip} doesn't meet everything you asked for.`, `[See what's different and choose](${p.orderPath}): accept the plan to open the full Blueprint, or decline it and get your planning fee back in full.`, `Need help? Write to ${mail}.`] };
+}
+
+export function cancelledMail(lang: Lang, p: { name: string; bookingRef: string; product: string; orderedAt: string; cancelledAt: string; refund: string; declined?: boolean }): Mail {
   return lang === "pt"
     ? { subject: `Recebemos o cancelamento da compra ${p.bookingRef} · Travelfolio`, blocks: [
       `Olá, ${p.name}.`,
-      "Confirmamos que recebemos a sua declaração de livre resolução. Guarde este email.",
+      p.declined ? "Confirmamos que recusou o plano mais próximo que lhe propusemos e que a sua compra fica cancelada. Guarde este email." : "Confirmamos que recebemos a sua declaração de livre resolução. Guarde este email.",
       { list: [`**Referência da reserva:** ${p.bookingRef}`, `**Serviço:** ${p.product}`, `**Data da compra:** ${p.orderedAt}`, `**Cancelamento recebido em:** ${p.cancelledAt}`, `**Valor a reembolsar:** ${p.refund}`] },
       "Faremos o reembolso pelo meio de pagamento que utilizou, no prazo de 14 dias após esta data.",
       `Vendido por ${seller(lang)}.`,
     ] }
     : { subject: `We've received your cancellation of ${p.bookingRef} · Travelfolio`, blocks: [
       `Hello ${p.name},`,
-      "This confirms that we've received your notice to cancel. Please keep this email.",
+      p.declined ? "This confirms that you declined the closest plan we offered, and that your purchase is cancelled. Please keep this email." : "This confirms that we've received your notice to cancel. Please keep this email.",
       { list: [`**Booking reference:** ${p.bookingRef}`, `**Service:** ${p.product}`, `**Date of purchase:** ${p.orderedAt}`, `**Cancellation received:** ${p.cancelledAt}`, `**Refund:** ${p.refund}`] },
       "We'll refund you to the way you paid, within 14 days of that date.",
       `Sold by ${seller(lang)}.`,

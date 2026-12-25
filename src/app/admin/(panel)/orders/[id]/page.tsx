@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { assignOrder, buildDraft, markEmailSent } from "@/app/admin/actions";
+import { assignOrder, buildDraft, markConfirmationSent, markEmailSent } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { StatusBadge } from "@/components/admin/Badges";
 import OrderBilling from "@/components/admin/OrderBilling";
@@ -13,6 +13,7 @@ import { dateTime } from "@/lib/dates";
 import { asLang, href } from "@/lib/i18n";
 import { can, listStaff, OWNER } from "@/lib/staff";
 import { estimateCar } from "@/lib/providers/cars";
+import { isHeld } from "@/lib/order-mail";
 import { getOrder } from "@/lib/store";
 import { tripTitle } from "@/lib/trip";
 
@@ -63,6 +64,17 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
           </ActionForm>
           {o.emailRequestedAt && !o.emailSentAt && <ActionForm action={markEmailSent} hidden={{ orderId: o.id }} submit="I've sent the email copy" variant="btn-ghost" />}
           {o.status === "paid" && <ActionForm action={buildDraft} hidden={{ orderId: o.id }} submit="Build the draft now" />}
+        </div>
+      )}
+      {o.agreement && !unpaid && (
+        <div className="card space-y-2 text-sm">
+          <p><b>Agreed at checkout</b> on {dateTime(o.agreement.at)}, terms of {o.agreement.termsVersion}{o.agreement.words ? <>: &ldquo;{o.agreement.words}&rdquo;</> : "."}</p>
+          <p><b>Confirmation email:</b> {o.confirmationSentAt ? `sent ${dateTime(o.confirmationSentAt)}` : "not sent, so the customer keeps the 14 days to cancel"}. <b>Blueprint delivered:</b> {o.publishedAt ? dateTime(o.publishedAt) : "not yet"}.</p>
+          {o.tradeoff && <p><b>Trade-off:</b> {o.tradeoff.answer ? `${o.tradeoff.answer} ${dateTime(o.tradeoff.answeredAt!)}` : `offered ${dateTime(o.tradeoff.offeredAt)}, no answer yet`}.</p>}
+          {o.recheck && <p><b>Price recheck:</b> used {dateTime(o.recheck.at)}.</p>}
+          {review && isHeld(o) && <ActionForm action={markConfirmationSent} hidden={{ orderId: o.id }} submit="Open the Blueprint" variant="btn-ghost" className="space-y-2">
+            <label className="flex items-start gap-2"><input type="checkbox" name="sure" className="mt-0.5" /> I&apos;ve emailed the customer their confirmation myself: what they bought, the price, the sentence above and the full terms.</label>
+          </ActionForm>}
         </div>
       )}
       <CancelNotice order={o} />

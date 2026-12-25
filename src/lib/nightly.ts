@@ -1,6 +1,6 @@
 /** Jobs the site runs by itself, so no scheduler is needed on the host. Safe to repeat. */
 import { tidyCalls } from "./calls";
-import { sendMissedMail } from "./order-mail";
+import { retryConfirmations, sendMissedMail } from "./order-mail";
 import { sendAutomatically } from "./primavera";
 import { getSettings } from "./settings";
 import { mutateOrders } from "./store";
@@ -23,4 +23,5 @@ export function startNightly(): void {
   };
   setTimeout(run, 60_000).unref();
   setInterval(run, 3 * 3_600_000).unref();
+  setInterval(() => void retryConfirmations().catch((e) => console.error("[nightly]", e)), 5 * 60_000).unref();
 }

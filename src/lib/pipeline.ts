@@ -1,11 +1,12 @@
 /** Preview (free, masked) -> payment -> AI draft -> automatic checks -> published. */
 import { draftItinerary } from "./ai";
 import { freeInsights, fullInsights } from "./insights";
-import { sendConfirmation } from "./order-mail";
+import { afterPlan } from "./deliver";
+import { sendChoice, sendConfirmation } from "./order-mail";
 import { solve } from "./solver";
 import { getOrder, updateOrder } from "./store";
-import { allLive, anyFailed, verifyBlueprint } from "./verify";
-import type { BlueprintDetails, BudgetCheckInput, Order, OrderStatus, PlanOption } from "./types";
+import { allLive, blocks, verifyBlueprint } from "./verify";
+import type { BlueprintDetails, BudgetCheckInput, PlanOption } from "./types";
 
 /** Defaults used before the traveller has given the paid-step details. */
 export function defaultDetails(check: BudgetCheckInput): BlueprintDetails {
@@ -19,7 +20,7 @@ export function defaultDetails(check: BudgetCheckInput): BlueprintDetails {
 async function plan(check: BudgetCheckInput, details: BlueprintDetails): Promise<PlanOption[]> {
   const r = await solve(check, details, "full");
   if (r.options.length) return r.options;
-  return r.cheapest ? [{ ...r.cheapest, title: "Closest possible (over your cap)" }] : [];
+  return r.closest ? [r.closest] : [];
 }
 
 /** Free preview shown before payment. Stored on the order; masked when displayed. */
@@ -32,31 +33,31 @@ export async function previewOrder(id: string) {
 }
 
 /**
- * Drafting takes a while; a refund made in the meantime must stand. A Blueprint
- * that passes the automatic checks is published straight away; one that fails
- * goes to "in_review", which the admin shows as needing a person.
+ * Drafting takes a while; a refund or cancellation made in the meantime must stand. A Blueprint
+ * that passes the automatic checks is published straight away, unless the customer must accept a
+ * trade-off or the confirmation email isn't sent yet (deliver.ts). One that fails goes to
+ * "in_review", which the admin shows as needing a person.
  */
-const afterDraft = (o: Order, failed: boolean): OrderStatus => (o.status === "refunded" ? "refunded" : failed ? "in_review" : "published");
-
 export async function draftOrder(id: string) {
   const order = await getOrder(id);
   if (!order || !order.details) return null;
+  if (order.cancellation && !order.publishedAt) return order;
   const options = await plan(order.check, order.details);
   if (!options.length) {
     const checks = verifyBlueprint(order.check, order.details, [], false);
-    return updateOrder(id, (o) => ({ status: afterDraft(o, true), options: [], checks, reviewerNotes: "No flights met the routing/connection rules. Contact the customer: change the trip or refund." }));
+    return updateOrder(id, (o) => ({ ...afterPlan({ ...o, options: [] }, true), options: [], checks, reviewerNotes: "No flights met the routing/connection rules. Contact the customer: change the trip or refund." }));
   }
   const draft = await draftItinerary(order.check, order.details, options[0], order.lang);
   const flights = options[0].lines.find((l) => l.category === "flights")?.amount ?? 0;
   const insights = [...freeInsights(order.check, flights), ...fullInsights(order.check, options[0])];
   const checks = verifyBlueprint(order.check, order.details, options, Boolean(draft.entry));
-  const failed = anyFailed(checks);
-  const now = new Date().toISOString();
-  return updateOrder(id, (o) => ({
-    status: afterDraft(o, failed), options, insights, itinerary: draft.days, entry: draft.entry, checks,
-    pricesVerifiedAt: allLive(checks) ? now : undefined,
-    publishedAt: failed ? o.publishedAt : (o.publishedAt ?? now),
+  const drafted = await updateOrder(id, (o) => ({
+    // Before delivery, a new plan needs a new answer. Afterwards the answer is kept as proof, and only the recheck is out of date.
+    ...(o.publishedAt ? { recheck: undefined } : { tradeoff: undefined }), ...afterPlan({ ...o, options, tradeoff: undefined }, blocks(checks, Boolean(o.publishedAt))), options, insights, itinerary: draft.days, entry: draft.entry, checks,
+    pricesVerifiedAt: allLive(checks) ? new Date().toISOString() : undefined,
   }));
+  await sendChoice(id);
+  return drafted;
 }
 
 /**
