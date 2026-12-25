@@ -8,8 +8,8 @@ export default function EmailCopyButton({ orderId, email, already }: { orderId: 
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">(already ? "done" : "idle");
   async function send() {
     setState("busy");
-    const r = await fetch(`/api/orders/${orderId}/email`, { method: "POST" });
-    setState(r.ok ? "done" : "error");
+    const r = await fetch(`/api/orders/${orderId}/email`, { method: "POST" }).catch(() => null);
+    setState(r?.ok ? "done" : "error");
   }
   if (state === "done") return <p className="text-sm text-emerald-700">{email ? t("We'll email a copy to {email}.", { email }) : t("We'll email you a copy.")}</p>;
   return (

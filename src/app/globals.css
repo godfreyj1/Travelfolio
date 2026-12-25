@@ -20,6 +20,10 @@ body {
 .input {
   @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
 }
+/* iPhones add the padding on top of the full width of their own date and time boxes, so those stick out of the form. */
+.input:is([type="date"], [type="time"]) {
+  @apply min-w-0 max-w-full appearance-none;
+}
 .label {
   @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600;
 }
