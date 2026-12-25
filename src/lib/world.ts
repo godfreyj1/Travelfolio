@@ -8,6 +8,7 @@ import path from "path";
 import { PT_CITIES } from "@/i18n/pt-cities";
 import { PT_FORMS } from "@/i18n/pt-forms";
 import { countryName } from "./countries";
+import { HOME_CURRENCY } from "./currency";
 import type { Lang } from "./i18n";
 import { PLACES, distanceKm, findPlace as findCurated, type Place, type PlaceChoice } from "./places";
 
@@ -138,6 +139,48 @@ const choice = (r: Row, lang: Lang): PlaceChoice => ({
 export function placeChoice(code: string, lang: Lang): PlaceChoice | undefined {
   const row = world().byCode.get(findPlace(code)?.code ?? "");
   return row && choice(row, lang);
+}
+
+/**
+ * Airports nobody can start a trip from here, although the airport data lists flights: mines and resorts with
+ * charters only, small towns where we found no airline today, and the Portuguese regional line
+ * (Bragança, Vila Real, Viseu, Portimão), which lands in Cascais and not at an airport with onward flights.
+ */
+const NO_START = new Set("CKW GYZ KQR LER MCV OLP OOD PXH HIS MHU OOM PTJ PUG MBD MZQ BGC VRL VSE PRM".split(" "));
+const isStart = (r: Row) => r.country in HOME_CURRENCY && !r.gateway && Boolean(r.size) && !NO_START.has(r.code);
+
+/** Where someone living in this place would fly from: its own airport, or the nearest one that suits. Nothing outside the countries we sell in. */
+export function startFor(code: string): Place | undefined {
+  const { rows, byCode } = world();
+  const row = byCode.get(findPlace(code)?.code ?? "");
+  if (!row || !(row.country in HOME_CURRENCY)) return undefined;
+  if (isStart(row)) return findPlace(row.code);
+  const gate = byCode.get(row.gateway);
+  if (gate && isStart(gate) && gate.country === row.country) return findPlace(gate.code);
+  // Better a bigger airport somewhat further away than an airstrip.
+  const far = (r: Row) => (distanceKm(row, r) + 15) * (r.size === "L" ? 1 : r.size === "M" ? 1.9 : 5) * (r.land === row.land ? 1 : 2.5);
+  const best = rows.filter((r) => r.country === row.country && isStart(r)).reduce((a, b) => (far(b) < far(a) ? b : a));
+  return findPlace(best.code);
+}
+
+/** Cities to start from, for what a visitor typed. A town without an airport gives the nearest one. With nothing typed: all of `near`. */
+export function searchStarts(typed: string, lang: Lang, near = "PT"): PlaceChoice[] {
+  const { rows, byCode, countries } = world();
+  const q = simplify(typed.slice(0, 60));
+  const all = (country: string) => rows.filter((r) => r.country === country && isStart(r)).map((r) => choice(r, lang));
+  if (!q) return all(near in HOME_CURRENCY ? near : "PT");
+  const found = new Map<string, PlaceChoice>();
+  const add = (p: PlaceChoice) => { if (!found.has(p.code)) found.set(p.code, p); };
+  const airport = /^[a-z]{3}$/.test(q) ? byCode.get(q.toUpperCase()) : undefined;
+  if (airport && isStart(airport)) add(choice(airport, lang));
+  for (const c of countries) if (c.code in HOME_CURRENCY && q.length > 3 && c.names.some((n) => n.startsWith(q))) all(c.code).forEach(add);
+  const hits = rows.filter((r) => r.country in HOME_CURRENCY).map((r) => ({ r, m: match(r, q) })).filter((x) => x.m).sort((a, b) => b.m - a.m);
+  for (const { r } of hits) if (isStart(r)) add(choice(r, lang));
+  for (const { r } of hits.slice(0, 40)) {
+    const start = isStart(r) ? undefined : byCode.get(startFor(r.code)?.code ?? "");
+    if (start) add({ ...choice(start, lang), nearestTo: choice(r, lang).name });
+  }
+  return [...found.values()];
 }
 
 /** How well a place's names match what was typed: 3 the whole name, 2 its start, 1 the start of a later word. */

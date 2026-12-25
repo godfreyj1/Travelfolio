@@ -5,6 +5,7 @@
  * page can tell estimates from live quotes.
  */
 import { convert } from "../currency";
+import { hubFor } from "../hubs";
 import { SEASON_FACTOR, distanceKm, seasonOf, sightTags, type Place } from "../places";
 import type { ActivityOption, Cabin, FlightLeg, FlightOption, HopOption, HotelOption, LegTimes, TransferOption } from "../types";
 import { bigAirport, findPlace, goodRail, sameLand, searchName } from "../world";
@@ -41,8 +42,8 @@ function clock(mins: number): { hhmm: string; dayOffset: number } {
   return { hhmm: `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, dayOffset };
 }
 
-function legTimes(from: Place, to: Place, date: string, departMins: number, stops: number, connections: number[]): LegTimes {
-  const flyMins = Math.round((distanceKm(from, to) / 820) * 60 + 40 + stops * 25);
+function legTimes(from: Place, to: Place, date: string, departMins: number, stops: number, connections: number[], km = distanceKm(from, to)): LegTimes {
+  const flyMins = Math.round((km / 820) * 60 + 40 + stops * 25);
   const arriveLocal = departMins + flyMins + connections.reduce((a, b) => a + b, 0) + (to.utc - from.utc) * 60;
   const a = clock(arriveLocal);
   return {
@@ -50,6 +51,9 @@ function legTimes(from: Place, to: Place, date: string, departMins: number, stop
     minConnectionMinutes: connections.length ? Math.min(...connections) : undefined,
   };
 }
+
+/** Time to change planes between the flight from a smaller city and the main one. */
+const HUB_WAIT = 120;
 
 const fmtConn = (m: number) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
 
@@ -77,26 +81,33 @@ export const mockFlights: FlightProvider = {
       const legs: FlightLeg[] = slices.map((s, i) => {
         const a = placeOrThrow(s.from);
         const b = placeOrThrow(s.to);
-        const km = distanceKm(a, b);
+        // A smaller home city first needs a flight to a larger airport, and from it on the way back.
+        const out = s.from === ctx.check.origin, back = s.to === ctx.check.origin;
+        const hub = out ? hubFor(a, b) : back ? hubFor(b, a) : undefined;
+        const [from, to] = [out && hub ? hub : a, back && hub ? hub : b];
+        const km = distanceKm(from, to);
         // Long-haul legs follow the variant; short regional legs are nonstop.
         const regionalNonstop = !s.longHaul || km < 3000;
         // No nonstop this far in the estimate, or to a small airport from far away.
-        if (s.longHaul && v.stops === 0 && (km >= 9500 || (km >= 3000 && !(bigAirport(a) && bigAirport(b))))) ok = false;
-        const stops = regionalNonstop && !s.longHaul ? 0 : v.stops;
-        const conns = stops === 0 ? [] : v.conns;
-        const mult = stops === 0 && !s.longHaul ? 1 : v.mult;
+        if (s.longHaul && v.stops === 0 && (km >= 9500 || (km >= 3000 && !(bigAirport(from) && bigAirport(to))))) ok = false;
+        const mainStops = regionalNonstop && !s.longHaul ? 0 : v.stops;
+        const stops = mainStops + (hub ? 1 : 0);
+        if (hub && stops > (ctx.maxStops ?? 2)) ok = false;
+        const mainConns = mainStops === 0 ? [] : v.conns;
+        const conns = !hub ? mainConns : out ? [HUB_WAIT, ...mainConns] : [...mainConns, HUB_WAIT];
+        const mult = mainStops === 0 && !s.longHaul ? 1 : v.mult;
         const season = SEASON_FACTOR[seasonOf(b.country === first.country ? a.country : b.country, s.date)].flight;
-        price += oneWayEconomyEur(a, b) * CABIN_MULT[s.cabin] * mult * season * pax;
+        price += (oneWayEconomyEur(from, to) * CABIN_MULT[s.cabin] * mult + (hub ? oneWayEconomyEur(out ? a : b, hub) : 0)) * season * pax;
         const depart = i === 0 ? v.depart : s.longHaul ? (v.depart + 13 * 60) % 1440 : 9 * 60 + 30;
         const stopTxt = stops === 0 ? "nonstop" : `${stops} stop${stops > 1 ? "s" : ""}, ${conns.map(fmtConn).join(" + ")} connection${conns.length > 1 ? "s" : ""}`;
-        return { from: s.from, to: s.to, cabin: s.cabin, summary: `${a.city} → ${b.city}, ${stopTxt}`, times: legTimes(a, b, s.date, depart, stops, conns),
+        return { from: s.from, to: s.to, cabin: s.cabin, summary: `${a.city} → ${b.city}, ${stopTxt}`, times: legTimes(a, b, s.date, depart, stops, conns, hub ? km + distanceKm(out ? a : b, hub) : km), ...(hub ? { via: hub.code } : {}),
           searchUrl: legSearchLink(s.from, s.to, s.date, s.cabin, ctx.check.adults) };
       });
       if (!ok) continue;
       const premium = slices[0].cabin !== "economy" || slices[slices.length - 1].cabin !== "economy";
       out.push({
         id: `mock-${slices.map((s) => s.cabin[0]).join("")}-${v.key}-${slices.length}`,
-        carrier: v.carrier,
+        carrier: v.stops === 0 && legs.some((l) => l.via) ? "Airline via a hub (estimate)" : v.carrier,
         legs,
         cabinOut: slices[0].cabin,
         cabinBack: slices[slices.length - 1].cabin,

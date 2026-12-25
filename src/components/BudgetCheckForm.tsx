@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "./LangProvider";
 import PlacePicker from "./PlacePicker";
 import { attribution } from "@/lib/attribution";
-import { fmt as money, planningFee, ROUGH_RATE } from "@/lib/currency";
+import { fmt as money, HOME_CURRENCY, planningFee, ROUGH_RATE } from "@/lib/currency";
 import { addDays } from "@/lib/dates";
 import { href } from "@/lib/i18n";
 import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "@/lib/labels";
@@ -18,18 +18,12 @@ import type {
 const CABINS: Array<[Cabin, string]> = [
   ["economy", "Economy"], ["premium_economy", "Premium Economy"], ["business", "Business"], ["first", "First"],
 ];
-const ORIGINS: Array<[string, string, Currency]> = [
-  ["LIS", "Lisbon", "EUR"], ["OPO", "Porto", "EUR"], ["JNB", "Johannesburg", "ZAR"], ["CPT", "Cape Town", "ZAR"],
-  ["SYD", "Sydney", "AUD"], ["MEL", "Melbourne", "AUD"], ["BNE", "Brisbane", "AUD"], ["PER", "Perth", "AUD"], ["ADL", "Adelaide", "AUD"],
-];
-/** Where to start for visitors outside Portugal, from the time zone set in their browser. It never leaves the browser. */
-function nearestOrigin(): string | undefined {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
-  const known: Record<string, string> = {
-    "Africa/Johannesburg": "JNB", "Australia/Melbourne": "MEL", "Australia/Hobart": "MEL", "Australia/Brisbane": "BNE", "Australia/Perth": "PER", "Australia/Adelaide": "ADL",
-  };
-  return known[zone] ?? (zone.startsWith("Australia/") ? "SYD" : undefined);
-}
+/** Where the form starts for each time zone set in the visitor's browser, which never leaves the browser. Elsewhere it starts in Lisbon. */
+const HOME_BY_ZONE: Record<string, [code: string, name: string, country: string]> = {
+  "Africa/Johannesburg": ["JNB", "Johannesburg", "ZA"], "Atlantic/Madeira": ["FNC", "Madeira (Funchal)", "PT"], "Atlantic/Azores": ["PDL", "Ponta Delgada (Azores)", "PT"],
+  "Australia/Sydney": ["SYD", "Sydney", "AU"], "Australia/Melbourne": ["MEL", "Melbourne", "AU"], "Australia/Brisbane": ["BNE", "Brisbane", "AU"], "Australia/Perth": ["PER", "Perth", "AU"],
+  "Australia/Adelaide": ["ADL", "Adelaide", "AU"], "Australia/Hobart": ["HBA", "Hobart", "AU"], "Australia/Darwin": ["DRW", "Darwin", "AU"],
+};
 
 const TRIP_TABS: Array<[TripType, string, string]> = [
   ["single", "One place", "A city or resort"],
@@ -111,17 +105,21 @@ export default function BudgetCheckForm() {
     });
   }
 
-  function onOrigin(code: string) {
-    const currency = ORIGINS.find(([c]) => c === code)?.[2] ?? "EUR";
+  function onOrigin(p: PlaceChoice) {
+    const { code } = p;
+    const currency = HOME_CURRENCY[p.country] ?? "EUR";
+    setPicked((all) => ({ ...all, [code]: p }));
     setRes(null);
     setF((p) => ({ ...p, origin: code, currency, budget: currency === p.currency ? p.budget : Math.round((p.budget / ROUGH_RATE[p.currency]) * ROUGH_RATE[currency]) }));
   }
 
   // The page is the same for everyone when it loads, so the visitor's own city is filled in afterwards.
   useEffect(() => {
-    const near = nearestOrigin();
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    const [code, name, country] = HOME_BY_ZONE[zone] ?? (zone.startsWith("Australia/") ? HOME_BY_ZONE["Australia/Sydney"] : []);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- only known in the browser
-    if (near) onOrigin(near);
+    if (code && name && country) onOrigin({ code, name: t(name), country, where: "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, before the visitor chooses
   }, []);
 
   function payload(): BudgetCheckInput {
@@ -197,9 +195,8 @@ export default function BudgetCheckForm() {
 
         <div>
           <label className="label" htmlFor="origin">{t("From")}</label>
-          <select id="origin" className="input" value={f.origin} onChange={(e) => onOrigin(e.target.value)}>
-            {ORIGINS.map(([c, n]) => <option key={c} value={c}>{t(n)} ({c})</option>)}
-          </select>
+          <PlacePicker id="origin" start near={countryOf(f.origin)} shown={`${cityName(f.origin)} (${f.origin})`} onPick={onOrigin} />
+          <p className="mt-1 text-xs text-slate-500">{t("Any city with an airport in Portugal, South Africa or Australia. If there is no direct flight, we add the connection through a larger airport.")}</p>
         </div>
         {f.tripType === "single" && (
           <div>

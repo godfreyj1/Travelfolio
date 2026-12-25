@@ -4,6 +4,9 @@ import type { Currency } from "./types";
 /** Every currency we sell in, in the order the admin shows them. */
 export const CURRENCIES = ["ZAR", "EUR", "AUD"] as const satisfies readonly Currency[];
 
+/** The countries trips can start from (Godfrey, 25 December 2026), with the currency people there pay in. */
+export const HOME_CURRENCY: Record<string, Currency> = { PT: "EUR", ZA: "ZAR", AU: "AUD" };
+
 /** Rough units of each currency for 1 euro (the European Central Bank had 19.10 and 1.6458 on 22 December 2026). */
 export const ROUGH_RATE: Record<Currency, number> = { EUR: 1, ZAR: 20, AUD: 1.65 };
 

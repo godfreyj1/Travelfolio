@@ -10,6 +10,7 @@ import { findPlace } from "./world";
 import * as live from "./providers";
 import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from "./providers/mock";
 import type { SearchContext } from "./providers/types";
+import { tripHub } from "./hubs";
 import { freeInsights } from "./insights";
 import { estimateCar } from "./providers/cars";
 import { addDays, contextFor, hopsFor, slicesFor } from "./trip";
@@ -284,9 +285,12 @@ export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckR
   const r = await solve(check, undefined, "quick");
   const empty = { flights: 0, lodging: 0, intercity: 0, car: 0, transport: 0, sightseeing: 0, extras: 0, buffer: 0 };
   if (!r.cheapest) {
+    const connect = tripHub(check);
     return {
       verdict: "unrealistic",
-      message: check.routing === "direct"
+      message: check.routing === "direct" && connect
+        ? `We couldn't find direct flights from ${connect.home.city} for this trip. Choose "flexible routing" to connect through a larger airport such as ${connect.hub.city}.`
+        : check.routing === "direct"
         ? "We couldn't find direct flights for this routing. Choose \"flexible routing\" to include connections of 90 minutes or more."
         : "We couldn't find flights that meet the connection rules on this route.",
       split: empty, cheapestPossible: 0, currency: check.currency, usingLiveData: false,

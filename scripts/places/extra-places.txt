@@ -97,6 +97,9 @@ ID|Nusa Penida|-8.68|115.49|Nusa Lembongan
 PH|Boracay|11.97|121.92|
 PH|Siargao|9.79|126.16|General Luna
 AU|Hamilton Island|-20.35|148.96|Whitsundays
+AU|Kalgoorlie|-30.75|121.47|Boulder
+AU|Wagga Wagga|-35.12|147.37|Wagga
+AU|Lismore|-28.81|153.28|Goonellabah
 AU|Uluru (Yulara)|-25.24|130.98|Ayers Rock
 NZ|Kaikoura|-42.40|173.68|
 NZ|Milford Sound|-44.67|167.93|

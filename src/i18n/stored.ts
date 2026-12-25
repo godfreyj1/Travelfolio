@@ -54,6 +54,12 @@ export const PT_STORED: Messages = {
   "We couldn't find direct flights for this routing.": "Não encontrámos voos diretos para este percurso.", "Choose \"flexible routing\" to include connections of 90 minutes or more.": "Escolha \"Flexível\" para incluir escalas de 90 minutos ou mais.",
   "We couldn't find flights that meet the connection rules on this route.": "Não encontrámos voos nesta rota que cumpram as regras de escalas.",
 
+  "We couldn't find direct flights from {city} for this trip.": "Não encontrámos voos diretos {city|de} para esta viagem.", "Choose \"flexible routing\" to connect through a larger airport such as {city}.": "Escolha \"Flexível\" para fazer escala num aeroporto maior, como o {city|de}.",
+  "Trips start in Portugal, South Africa or Australia for now.": "Por agora, as viagens começam em Portugal, na África do Sul ou na Austrália.", "Choose a departure city from the list.": "Escolha uma cidade de partida da lista.",
+  "Connect through {city}": "Escala {city|em}",
+  "We expect no direct flight from {a} to {b}, so the price allows for a flight through a larger airport such as {c}.": "Não contamos com um voo direto {a|de} para {b}, por isso o preço inclui um voo com escala num aeroporto maior, como o {c|de}.",
+  "Book the whole journey on one ticket: if the first flight is late, the airline should then get you onto a later one.": "Reserve toda a viagem num só bilhete: se o primeiro voo se atrasar, a companhia deverá colocá-lo num voo posterior.",
+
   // Tips on dates and season
   "Peak season in {place}": "Época alta {place|em}", "Good-value season in {place}": "Época mais barata {place|em}",
   "Your dates fall in {place}'s busiest months, so hotels and flights cost more (our estimates add about 25% to hotels and 15% to flights).": "As suas datas calham nos meses de maior procura {place|em}, por isso os hotéis e os voos são mais caros (as nossas estimativas somam cerca de 25% aos hotéis e 15% aos voos).",

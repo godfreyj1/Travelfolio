@@ -183,6 +183,7 @@ ZA:Port Elizabeth=Gqeberha (Port Elizabeth)=Gqeberha (Port Elizabeth)
 ZA:Nelspruit=Mbombela (Nelspruit)=Mbombela (Nelspruit)=Kruger
 ZA:Pretoria==Pretória=Tshwane
 ZA:Hoedspruit==Hoedspruit=Kruger
+ZA:Kathu=Kathu (Sishen)=Kathu (Sishen)=Sishen
 ZA:Phalaborwa==Phalaborwa=Kruger
 MZ:Vilankulo==Vilanculos
 MG:Hell-Ville=Nosy Be (Hell-Ville)
@@ -259,6 +260,7 @@ ID:Jakarta==Jacarta
 PH:Manila==Manila
 PH:El Nido=El Nido (Palawan)=El Nido (Palawan)
 AU:Sydney==Sydney
+AU:Sunshine Coast==Sunshine Coast=Maroochydore
 FJ:Nadi=Nadi (Fiji)=Nadi (Fiji)
 PF:Papeete=Tahiti (Papeete)=Taiti (Papeete)
 CK:Avarua=Rarotonga (Avarua)=Rarotonga (Avarua)

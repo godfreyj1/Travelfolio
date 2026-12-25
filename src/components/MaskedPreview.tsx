@@ -43,7 +43,7 @@ export default function MaskedPreview({ check, options, insights = [], lang = "e
                 <div>
                   <dt className="flex justify-between font-semibold"><span>{t("{n} flights", { n: o.flight.legs.length })} · {cabin}</span><span className="font-mono">{money(amt("flights"))}</span></dt>
                   {o.flight.legs.map((l, i) => (
-                    <dd key={i} className="text-xs text-slate-600"><b>{city(l.from)} → {city(l.to)}</b>: {legSummary(l.times, false, lang, t)}</dd>
+                    <dd key={i} className="text-xs text-slate-600"><b>{city(l.from)} → {city(l.to)}</b>: {legSummary(l.times, false, lang, t)}{l.via && ` · ${t("connects in {city}", { city: city(l.via) })}`}</dd>
                   ))}
                   <dd className="text-xs text-slate-600">{o.flight.bagsIncluded ? t("{n} checked bag included", { n: o.flight.bagsIncluded }) : t("Checked bag added to the price")}</dd>
                 </div>

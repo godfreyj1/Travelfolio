@@ -5,11 +5,12 @@ import type { PlaceChoice } from "@/lib/places";
 import { useLang } from "./LangProvider";
 
 /** A city box that searches the worldwide list as you type, by city, country or airport code. */
-export default function PlacePicker({ id, label, shown, near, exclude, autoOpen, onPick }: {
+export default function PlacePicker({ id, label, shown, near, start, exclude, autoOpen, onPick }: {
   id?: string;
   label?: string; // when there is no visible <label>
   shown: string; // the name of the place now chosen, or "" for none
   near?: string; // country whose places to suggest before anything is typed
+  start?: boolean; // only cities a trip can start from
   exclude?: string; // code of a place that makes no sense here
   autoOpen?: boolean;
   onPick: (p: PlaceChoice) => void;
@@ -22,7 +23,7 @@ export default function PlacePicker({ id, label, shown, near, exclude, autoOpen,
   const [answer, setAnswer] = useState<{ key: string; places: PlaceChoice[] | null }>({ key: "", places: [] }); // null: the search failed
   const [active, setActive] = useState(0);
   const open = typed !== null;
-  const key = open ? new URLSearchParams({ lang, q: typed.trim(), ...(near && !typed.trim() ? { near } : {}) }).toString() : "";
+  const key = open ? new URLSearchParams({ lang, q: typed.trim(), ...(near && !typed.trim() ? { near } : {}), ...(start ? { start: "1" } : {}) }).toString() : "";
 
   useEffect(() => { if (autoOpen) input.current?.focus(); }, [autoOpen]);
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function PlacePicker({ id, label, shown, near, exclude, autoOpen,
   // Earlier results stay up while the next ones load, so the list doesn't flicker.
   const places = open ? (answer.places ?? []).filter((p) => p.code !== exclude) : [];
   const ready = answer.key === key;
-  const note = ready && !answer.places ? t("We couldn't load the cities. Check your connection and try again.") : ready && !places.length ? t("No place found. Try the nearest larger town, or the country.") : !places.length ? t("Searching…") : "";
+  const note = ready && !answer.places ? t("We couldn't load the cities. Check your connection and try again.") : ready && !places.length ? t(start ? "Trips start in Portugal, South Africa or Australia for now. Try the nearest larger town there." : "No place found. Try the nearest larger town, or the country.") : !places.length ? t("Searching…") : "";
 
   function pick(p: PlaceChoice) {
     setTyped(null);
@@ -80,7 +81,8 @@ export default function PlacePicker({ id, label, shown, near, exclude, autoOpen,
             {places.map((p, i) => (
               <li key={p.code} id={`${listId}-${i}`} role="option" aria-selected={i === active} onClick={() => pick(p)} onMouseMove={() => setActive(i)}
                 className={`cursor-pointer px-3 py-2 text-sm ${i === active ? "bg-brand-mist" : ""}`}>
-                <span className="font-semibold">{p.name}</span> <span className="text-slate-600">{p.where}</span>
+                <span className="font-semibold">{p.name}</span> <span className="text-slate-600">{start ? `(${p.code}) ` : ""}{p.where}</span>
+                {p.nearestTo && <span className="block text-xs text-slate-600">{t("Nearest airport for {city}", { city: p.nearestTo })}</span>}
               </li>
             ))}
           </ul>

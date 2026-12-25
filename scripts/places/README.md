@@ -8,6 +8,8 @@
 | `extra-places.txt` | Resorts, parks and islands missing from the town data, or better known by another name: country, name, latitude, longitude, other names. |
 | `names.txt` | `country:name in the data=English name=Portuguese name=other name people type`. An empty English name keeps the original. |
 
+Cities people can start a trip from are the places in Portugal, South Africa and Australia that have their own airport, less the short list `NO_START` in `src/lib/world.ts`. The airports smaller cities connect through are in `src/lib/hubs.ts`. An airline that starts or stops flying to a town may need a change there.
+
 To rebuild (needs internet):
 
 ```sh

@@ -5,6 +5,7 @@
  */
 import { inEu } from "./countries";
 import { fmt } from "./currency";
+import { tripHub } from "./hubs";
 import { countryInfo, lowMonths, seasonOf } from "./places";
 import { AUTO_NORM } from "./providers/cars";
 import { addDays } from "./trip";
@@ -25,6 +26,11 @@ const countriesOf = (check: BudgetCheckInput) => [...new Set(check.stops.map((s)
 /** Free tips: when to go and which nearby date is likely cheaper. */
 export function freeInsights(check: BudgetCheckInput, flightCost: number): Insight[] {
   const out: Insight[] = [];
+  const connect = check.routing === "flexible" ? tripHub(check) : undefined;
+  if (connect) {
+    out.push({ kind: "watch", title: `Connect through ${connect.hub.city}`,
+      text: `We expect no direct flight from ${connect.home.city} to ${connect.far.city}, so the price allows for a flight through a larger airport such as ${connect.hub.city}. Book the whole journey on one ticket: if the first flight is late, the airline should then get you onto a later one.` });
+  }
   for (const country of countriesOf(check)) {
     const season = seasonOf(country, check.departDate);
     const name = countryInfo(country)?.name ?? country;

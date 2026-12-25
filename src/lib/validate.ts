@@ -7,13 +7,12 @@ import type { BudgetCheckInput } from "./types";
 const cabin = z.enum(["economy", "premium_economy", "business", "first"]);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 10:00");
-const iata = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "Use a 3-letter airport or city code");
 
 /** A place from the worldwide list (src/lib/world.ts). */
 const place = z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,60}$/, "Choose a city from the list");
 
 export const BudgetCheckSchema = z.object({
-  origin: iata,
+  origin: place,
   destination: place.optional(),
   tripType: z.enum(["single", "multi", "country"]).default("single"),
   country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).optional(),
