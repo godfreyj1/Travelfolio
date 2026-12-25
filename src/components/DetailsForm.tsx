@@ -5,6 +5,7 @@ import { startNowWords } from "@/lib/agreement";
 import { fmt as money } from "@/lib/currency";
 import { href } from "@/lib/i18n";
 import { useLang } from "./LangProvider";
+import { usePost } from "./usePost";
 import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 
 /** The chosen plan must stand out at a glance: visible button, blue edge and tint. */
@@ -20,7 +21,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
   const [tier, setTier] = useState<"blueprint" | "assisted">("blueprint");
   const [agree, setAgree] = useState(false);
   const [startNow, setStartNow] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const { busy, setBusy, post } = usePost();
   const [err, setErr] = useState<string | null>(null);
   const [demoOffer, setDemoOffer] = useState(false);
   const [start, right, ends] = startNowWords(tier, t);
@@ -35,13 +36,10 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
 
   async function checkout(demo: boolean) {
     setBusy(true); setErr(null); setDemoOffer(false);
-    const r = await fetch(`/api/orders/${orderId}/checkout`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tier, demo, agree, startNow, lang, details: { ...d, phone: tier === "assisted" ? d.phone : undefined, secondNationality: d.secondNationality || undefined } }),
-    });
-    const j = await r.json();
-    if (!r.ok) { setErr(j.error); setDemoOffer(Boolean(j.demoAvailable)); setBusy(false); return; }
-    window.location.href = j.url;
+    const r = await post<{ url: string; demoAvailable: boolean }>(`/api/orders/${orderId}/checkout`,
+      { tier, demo, agree, startNow, lang, details: { ...d, phone: tier === "assisted" ? d.phone : undefined, secondNationality: d.secondNationality || undefined } }, 60);
+    if (!r.ok) { setErr(r.error); setDemoOffer(Boolean(r.data?.demoAvailable)); setBusy(false); return; }
+    window.location.href = r.data.url;
   }
 
   function pay(e: React.FormEvent) {
@@ -152,7 +150,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
       </label>
       <div className="sm:col-span-2">
         <button className="btn w-full" disabled={busy}>{busy ? t("Redirecting to payment…") : t("Pay {amount} securely", { amount: fmt(tier === "assisted" && assistedFee !== null ? assistedFee : blueprintFee, currency) })}</button>
-        {err && <p className="mt-2 text-sm text-rose-700">{err}</p>}
+        {err && <p role="alert" className="mt-2 text-sm text-rose-700">{err}</p>}
         {demoOffer && (
           <button type="button" className="btn-ghost mt-3 w-full" disabled={busy || !agree || !startNow} onClick={() => checkout(true)}>
             {t("Continue with a demo payment instead (no money moves)")}

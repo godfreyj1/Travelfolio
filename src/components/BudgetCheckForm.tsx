@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "./LangProvider";
+import NumberInput from "./NumberInput";
 import PlacePicker from "./PlacePicker";
+import { usePost } from "./usePost";
 import { attribution } from "@/lib/attribution";
 import { fmt as money, HOME_CURRENCY, planningFee, ROUGH_RATE } from "@/lib/currency";
 import { addDays } from "@/lib/dates";
@@ -69,7 +71,7 @@ export default function BudgetCheckForm() {
   const [car, setCar] = useState<CarHire | null>(null);
   const [split, setSplit] = useState(false);
   const [kids, setKids] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { busy, setBusy, post } = usePost();
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<BudgetCheckResult | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -138,24 +140,18 @@ export default function BudgetCheckForm() {
   async function check(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr(null); setRes(null);
-    try {
-      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload(), lang, attribution: attribution() }) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error);
-      setRes(j);
-    } catch (e) {
-      setErr((e as Error).message || t("Something went wrong"));
-    } finally {
-      setBusy(false);
-    }
+    const r = await post<BudgetCheckResult>("/api/check", { ...payload(), lang, attribution: attribution() }, 45);
+    if (r.ok) setRes(r.data);
+    else setErr(r.error);
+    setBusy(false);
   }
 
   async function startBlueprint() {
-    setBusy(true);
-    const r = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ check: payload(), lang, attribution: attribution() }) });
-    const j = await r.json();
-    if (r.ok) router.push(href(lang, `/order/${j.id}`));
-    else { setErr(j.error); setBusy(false); }
+    setBusy(true); setErr(null);
+    const r = await post<{ id: string }>("/api/orders", { check: payload(), lang, attribution: attribution() }, 90);
+    if (r.ok) return router.push(href(lang, `/order/${r.data.id}`)); // stays busy until the next page opens
+    setErr(r.error);
+    setBusy(false);
   }
 
   const total = res ? Object.values(res.split).reduce((a, b) => a + b, 0) : 0;
@@ -176,7 +172,7 @@ export default function BudgetCheckForm() {
             <select aria-label={t("Currency")} className="input max-w-32 flex-none" value={f.currency} onChange={(e) => set("currency", e.target.value as Currency)}>
               <option value="EUR">EUR €</option><option value="ZAR">ZAR R</option><option value="AUD">AUD $</option>
             </select>
-            <input id="budget" type="number" min={1} className="input text-lg font-semibold" value={f.budget} onChange={(e) => set("budget", Number(e.target.value))} required />
+            <NumberInput id="budget" min={1} className="input text-lg font-semibold" value={f.budget} onValue={(n) => set("budget", n)} />
           </div>
           <p className="mt-1 text-xs text-slate-500">{t(f.extras.dailySpend ? "Covers flights, hotels, travel between cities, local transport and sights, plus meals." : "Covers flights, hotels, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you tick them below.")}</p>
         </div>
@@ -226,8 +222,8 @@ export default function BudgetCheckForm() {
                     near={countryOf(route[i - 1]?.code) ?? countryOf(route[i + 1]?.code)}
                     onPick={choose((code) => setRoute2(route.map((x, j) => (j === i ? { ...x, code } : x))))} />
                   <div className="w-14 flex-none">
-                    <input aria-label={t("Nights in city {n}", { n: i + 1 })} type="number" min={1} max={30} className="input text-center" value={s.nights}
-                      onChange={(e) => setRoute2(route.map((x, j) => (j === i ? { ...x, nights: Math.max(1, Number(e.target.value)) } : x)))} />
+                    <NumberInput aria-label={t("Nights in city {n}", { n: i + 1 })} min={1} max={30} className="input text-center" value={s.nights}
+                      onValue={(n) => setRoute2(route.map((x, j) => (j === i ? { ...x, nights: Math.max(1, n) } : x)))} />
                   </div>
                   <span className="text-xs text-slate-500">{t("nights")}</span>
                   <button type="button" className="text-sm text-slate-500 hover:text-rose-700 disabled:opacity-30" disabled={route.length <= 2}
@@ -255,7 +251,7 @@ export default function BudgetCheckForm() {
         ) : (
           <div>
             <label className="label" htmlFor="days">{t("Trip length (days)")}</label>
-            <input id="days" type="number" min={2} max={60} className="input" value={f.days} onChange={(e) => set("days", Number(e.target.value))} required />
+            <NumberInput id="days" min={2} max={60} className="input" value={f.days} onValue={(n) => set("days", n)} />
           </div>
         )}
 
@@ -312,7 +308,7 @@ export default function BudgetCheckForm() {
         <div className="grid grid-cols-3 gap-2 sm:col-span-2">
           <div>
             <label className="label" htmlFor="adults">{t("Adults")}</label>
-            <input id="adults" type="number" min={1} max={9} className="input" value={f.adults} onChange={(e) => set("adults", Number(e.target.value))} />
+            <NumberInput id="adults" min={1} max={9} className="input" value={f.adults} onValue={(n) => set("adults", n)} />
           </div>
           <div>
             <label className="label" htmlFor="kids">{t("Child ages")}</label>
@@ -321,7 +317,7 @@ export default function BudgetCheckForm() {
           </div>
           <div>
             <label className="label" htmlFor="rooms">{t("Rooms")}</label>
-            <input id="rooms" type="number" min={1} max={5} className="input" value={f.rooms} onChange={(e) => set("rooms", Number(e.target.value))} />
+            <NumberInput id="rooms" min={1} max={5} className="input" value={f.rooms} onValue={(n) => set("rooms", n)} />
           </div>
         </div>
         <div>
@@ -381,12 +377,12 @@ export default function BudgetCheckForm() {
                 </div>
                 <div>
                   <label className="label" htmlFor="dage">{t("Driver age")}</label>
-                  <input id="dage" type="number" min={18} max={99} className="input" value={car.driverAge} onChange={(e) => setC("driverAge", Number(e.target.value))} />
+                  <NumberInput id="dage" min={18} max={99} className="input" value={car.driverAge} onValue={(n) => setC("driverAge", n)} />
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm sm:col-span-2">
                 <label className="flex items-center gap-2 whitespace-nowrap">{t("Child seats")}
-                  <input type="number" min={0} max={4} className="input w-16" value={car.extras.childSeats} onChange={(e) => setC("extras", { ...car.extras, childSeats: Number(e.target.value) })} />
+                  <NumberInput min={0} max={4} className="input w-16" value={car.extras.childSeats} onValue={(n) => setC("extras", { ...car.extras, childSeats: n })} />
                 </label>
                 {([["additionalDriver", "Additional driver"], ["gps", "GPS"], ["fullCover", "Zero-excess cover"]] as const).map(([k, l]) => (
                   <label key={k} className="flex items-center gap-2">
@@ -421,7 +417,7 @@ export default function BudgetCheckForm() {
         </fieldset>
         <div className="sm:col-span-2">
           <button className="btn w-full" disabled={busy}>{busy ? t("Checking…") : t("Check if my budget works (free)")}</button>
-          {err && <p className="mt-2 text-sm text-rose-700">{err}</p>}
+          {err && !res && <p role="alert" className="mt-2 text-sm text-rose-700">{err}</p>}
         </div>
       </form>
 
@@ -460,8 +456,9 @@ export default function BudgetCheckForm() {
             ) : null}
             <p className="mt-3 text-xs text-slate-500">{t("Estimate only. Next, preview your Blueprint free before you decide to buy it ({amount}).", { amount: fmt(fee, f.currency) })}</p>
             {res.cheapestPossible > 0 && (res.verdict !== "unrealistic" || res.cheapestPossible <= f.budget) ? (
-              <button onClick={startBlueprint} className="btn mt-4 w-full" disabled={busy}>{t("See my Blueprint preview (free)")}</button>
+              <button onClick={startBlueprint} className="btn mt-4 w-full" disabled={busy}>{busy ? t("Preparing your preview…") : t("See my Blueprint preview (free)")}</button>
             ) : null}
+            {err && <p role="alert" className="mt-2 text-sm text-rose-700">{err}</p>}
           </div>
         )}
       </div>
