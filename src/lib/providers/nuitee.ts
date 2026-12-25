@@ -163,7 +163,7 @@ export const nuiteeHotels: HotelProvider = {
         checkin: stop.checkin,
         checkout: stop.checkout,
         currency: "EUR",
-        guestNationality: ctx.check.currency === "ZAR" ? "ZA" : "PT",
+        guestNationality: findPlace(ctx.check.origin)?.country ?? "PT",
         occupancies: occupancies(ctx.check.adults, ctx.check.childAges, ctx.check.rooms),
       }),
     });

@@ -638,7 +638,7 @@ PQC	Phu Quoc	VN		10.22	103.96	7		L	1020	2572		Duong Dong;Dương Đông
 G3077889	Český Krumlov	CZ		48.81	14.32	1	JCL		42	2569		
 G246008	Petra	JO		30.32	35.48	2	AMM		42	2568		
 MYJ	Matsuyama	JP		33.84	132.77	9		L	16	2566		
-G988698	Knysna	ZA		-34.04	23.05	2	GRJ		42	2562		
+G988698	Knysna	ZA		-34.04	23.05	2	PBZ		42	2562		
 G233070	Kabale	UG		-1.25	29.99	3	KGL		42	2559		
 G1655087	Vang Vieng	LA		18.92	102.45	7	VTE		42	2558		Vangviang
 ZTH	Zakynthos	GR		37.78	20.90	2		L	894	2557		Zante;Zaquintos
@@ -652,6 +652,7 @@ GPS	Galápagos (Puerto Ayora)	EC		-0.74	-90.31	-6		M	3622	2545		Puerto Ayora
 G3595725	Flores	GT		16.92	-89.90	-6	FRS		3949	2543		
 G2633352	York	GB		53.96	-1.08	0	LBA		42	2542		
 HFN	Höfn	IS		64.25	-15.21	0		M	25	2541		
+PBZ	Plettenberg Bay	ZA		-34.05	23.37	2		M	42	2539	G964712	
 G889942	Hwange	ZW		-18.36	26.50	2	VFA		42	2532		
 G313947	Göreme (Cappadocia)	TR		38.64	34.84	3	NAV		42	2530		Göreme;Cappadocia;Göreme (Capadócia)
 G3581194	San Ignacio	BZ		17.16	-89.07	-6	BZE		3949	2530		
@@ -746,7 +747,6 @@ G3354898	Okahandja	NA		-21.98	16.92	2	WDH		42	2394
 G3203808	Bohinjska Bistrica	SI		46.27	13.95	1	LJU		42	2392		
 PDL	Ponta Delgada (Azores)	PT		37.74	-25.67	-1		L	3693	2392		Ponta Delgada;São Miguel;Ponta Delgada (Açores)
 G7284275	Nungwi	TZ		-5.73	39.30	3	ZNZ		3679	2389		
-G964712	Plettenberg Bay	ZA		-34.05	23.37	2	GRJ		42	2389		
 G5892532	Banff	CA		51.18	-115.57	-6	YYC		3949	2387		
 G3038354	Aix-en-Provence	FR		43.53	5.45	1	MRS		42	2383		
 XATHALLSTATT	Hallstatt	AT		47.56	13.65	1	SZG		42	2382		
@@ -859,7 +859,6 @@ G2766757	St Anton am Arlberg	AT		47.13	10.27	1	INN		42	2192
 G324190	Alanya	TR		36.54	32.00	3	GZP		42	2186		
 G3933058	Paracas	PE		-13.87	-76.27	-5	LIM		3949	2185		
 G1735262	Cameron Highlands	MY		4.47	101.38	8	IPH		42	2184		Tanah Rata
-MCY	Noosa Heads	AU		-26.39	153.09	10		L	3	2184		
 YWS	Whistler	CA		50.12	-122.95	-7		S	3949	2183		
 LYR	Svalbard (Longyearbyen)	NO		78.22	15.65	1		M	52	2182		Longyearbyen
 XMZTOFO	Tofo	MZ		-23.85	35.55	2	INH		42	2182		
@@ -1034,6 +1033,7 @@ G6545006	Vilamoura	PT		37.09	-8.12	0	FAO		42	1794
 DSN	Ordos	CN		39.61	109.78	8		L	42	1793		
 G2969679	Versailles	FR		48.80	2.13	1	PAR		42	1792		
 DHM	Dharamsala	IN		32.22	76.32	5.5		M	42	1790		
+G2155135	Noosa Heads	AU		-26.39	153.09	10	MCY		3	1784		
 G3169561	Ravenna	IT		44.41	12.20	1	FLR		42	1784		Ravena
 G3174953	Lecce	IT		40.35	18.17	1	BDS		42	1784		
 G5376095	Napa	US		38.30	-122.29	-8	OAK		3949	1784		
@@ -1049,6 +1049,7 @@ G1785286	Zibo	CN		36.79	118.06	8	TNA		42	1769
 G1915223	Zhongshan	CN	Guangdong	21.32	110.57	8	ZHA		42	1767		
 LFW	Lomé	TG		6.13	1.22	0		L	42	1766		
 G2645756	Keswick	GB		54.60	-3.13	0	NCL		42	1765		
+LSY	Lismore	AU		-28.81	153.28	10		M	3	1763		Goonellabah
 TER	Angra do Heroísmo (Azores)	PT		38.65	-27.22	-1		M	900	1760		Angra do Heroísmo;Terceira;Angra do Heroísmo (Açores)
 G2268326	Fátima	PT		39.62	-8.65	0	LIS		42	1759		
 IDR	Indore	IN		22.72	75.83	5.5		L	42	1755		
@@ -1079,7 +1080,9 @@ JIB	Djibouti	DJ		11.59	43.15	3		L	42	1690
 GCN	Grand Canyon	US		36.06	-112.14	-7		M	3949	1688		Grand Canyon Village
 G2268563	Ericeira	PT		38.96	-9.42	0	LIS		42	1687		
 WYS	West Yellowstone	US		44.66	-111.10	-7		M	3949	1687		
+KGI	Kalgoorlie	AU		-30.75	121.47	8		M	3	1682		Boulder
 MRE	Maasai Mara	KE		-1.49	35.14	3		M	42	1682		Masai Mara
+WGA	Wagga Wagga	AU		-35.12	147.37	10		M	3	1682		Wagga
 XZAHAZYVIEW	Hazyview	ZA		-25.04	31.13	2	MQP		42	1682		
 G3461425	Ilhabela	BR		-23.78	-45.36	-3	SAO		851	1681		
 LEQ	Penzance	GB		50.12	-5.54	0		S	42	1681		
@@ -3875,6 +3878,7 @@ KOS	Preah Sihanouk	KH		10.57	103.63	7		L	42	400
 LAQ	Al Albraq	LY		32.79	21.95	2		L	42	400		
 LLO	Palopo	ID		-2.99	120.20	8		S	9	400		
 LLW	Lumbadzi	MW		-13.79	33.78	2		L	42	400		
+MCY	Sunshine Coast	AU		-26.66	153.08	10		L	3	400	G10630449	Maroochydore
 MFU	Mfuwe	ZM		-13.26	31.94	2		L	42	400		
 MNI	Gerald's Park	MS		16.79	-62.19	-4		L	3228	400		
 NOC	Charlestown	IE		53.91	-8.82	0		L	22	400		
@@ -7190,6 +7194,7 @@ G6138495	Saint-Jean-sur-Richelieu	CA		45.31	-73.26	-5	YMQ		3949	268
 G694382	Shakhtars’k	UA		48.06	38.44	2	KRR		42	268		
 G707308	Izmail	UA		45.35	28.84	2	RMO		42	268		
 GPI	Guapí	CO		2.57	-77.89	-5		M	3949	268		
+MBD	Mahikeng	ZA		-25.87	25.64	2		M	42	268	G980595	
 PIR	Pierre	US		44.37	-100.35	-6		M	3949	268		
 PLO	Port Lincoln	AU		-34.73	135.87	9.5		M	3	268		
 RNN	Rønne	DK		55.10	14.71	1		M	940	268		
@@ -7414,7 +7419,6 @@ G675918	Hunedoara	RO		45.75	22.90	2	SBZ		42	263
 G677106	Giurgiu	RO		43.89	25.96	2	BUH		42	263		
 G70979	Sayyān	YE		15.17	44.32	3	SAH		42	263		
 G757718	Suwałki	PL		54.11	22.93	1	WAW		42	263		
-LSY	Goonellabah	AU		-28.82	153.32	10		M	3	263		
 YPW	Powell River	CA		49.83	-124.52	-7		M	3949	263	WPL	
 ZBF	Bathurst	CA		47.62	-65.65	-4		M	3949	263		
 G1002851	Ga-Rankuwa	ZA		-25.62	27.99	2	JNB		42	262		
@@ -8371,7 +8375,7 @@ LHS	Las Heras	AR	Santa Cruz	-46.54	-68.94	-3		M	3949	246
 MUE	Waimea	US		20.02	-155.67	-10		M	4025	246		
 OND	Ondangwa	NA		-17.92	15.95	2		M	42	246		
 PQI	Presque Isle	US		46.68	-68.02	-5		M	3949	246		
-SIS	Kathu	ZA		-27.70	23.05	2		M	42	246		
+SIS	Kathu (Sishen)	ZA		-27.70	23.05	2		M	42	246		Kathu;Sishen
 USR	Ust-Nera	RU		64.57	143.24	10		M	42	246		
 YRJ	Roberval	CA		48.52	-72.23	-5		M	3949	246		
 CTD	Chitré	PA		7.96	-80.43	-5		M	3949	245		
@@ -9524,7 +9528,7 @@ G790674	Gjilan	XK		42.46	21.47	1	PRN		42	228
 G884141	Norton	ZW		-17.88	30.70	2	HRE		42	228		
 GUC	Gunnison	US		38.55	-106.93	-7		M	3949	228		
 INL	International Falls	US		48.60	-93.41	-6		M	3949	228		
-PIX	Madalena	PT	Azores	38.54	-28.53	-1		M	896	228		
+PIX	Pico (Azores)	PT		38.54	-28.53	-1		M	896	228		Madalena;Pico (Açores)
 PNI	Kolonia	FM		6.96	158.21	11		M	1209	228		
 THG	Biloela	AU		-24.40	150.52	10		M	3	228		
 YFB	Iqaluit	CA		63.75	-68.52	-5		M	29	228		
@@ -12206,7 +12210,7 @@ G739236	Sungurlu	TR		40.17	34.37	3	ESB		42	194
 G79836	Al Bayda	YE		13.99	45.57	3	SAH		42	194		
 G8015209	St Albans	AU		-37.74	144.80	10	MEL		3	194		
 GJA	Guanaja	HN		16.45	-85.89	-6		M	3227	194		
-SJZ	Velas	PT		38.68	-28.21	-1		M	898	194		
+SJZ	São Jorge (Azores)	PT		38.68	-28.21	-1		M	898	194		Velas;São Jorge (Açores)
 G1058080	Nosy Varika	MG		-20.58	48.53	3	TNR		2	193		
 G116102	Shādegān	IR		30.65	48.66	3.5	ABD		42	193		
 G1166547	Sahiwal	PK	Punjab	31.97	72.33	5	ISB		42	193		
@@ -12300,7 +12304,7 @@ G895061	Bindura	ZW		-17.30	31.33	2	HRE		42	193
 SIH	Dipayal	NP		29.26	80.94	5.75		S	42	193		
 SMI	Samos	GR		37.75	26.98	2		M	893	193		
 AUQ	Atuona	PF		-9.80	-139.04	-9.5		M	1158	192		
-FLW	Santa Cruz das Flores	PT		39.46	-31.13	-1		M	904	192		
+FLW	Flores (Azores)	PT		39.46	-31.13	-1		M	904	192		Santa Cruz das Flores;Flores (Açores)
 G1001860	Giyani	ZA		-23.30	30.72	2	PTG		42	192		
 G1054192	Vavatenina	MG		-17.47	49.20	3	TMM		2	192		
 G1249978	Bentota	LK		6.43	80.00	5.5	CMB		3887	192	BJT	
@@ -12384,7 +12388,7 @@ G8858091	San Jerónimo Cuatro Vientos	MX		19.29	-98.84	-6	MEX		3949	192
 G923058	Kambove	CD		-10.87	26.60	2	FBM		42	192		
 G933340	Mochudi	BW		-24.42	26.15	2	GBE		42	192		
 G99010	Imam Qasim	IQ		32.30	44.68	3	NJF		42	192		
-GRW	Santa Cruz da Graciosa	PT		39.09	-28.01	-1		M	275	192		
+GRW	Graciosa (Azores)	PT		39.09	-28.01	-1		M	275	192		Santa Cruz da Graciosa;Graciosa (Açores)
 G1163224	Topi	PK		34.07	72.62	5	ISB		42	191		
 G1172339	Lakki	PK		32.61	70.91	5	ISB		42	191		
 G1185239	Sarankhola	BD		22.31	89.79	6	DAC		42	191		
@@ -18234,7 +18238,7 @@ HCR	Holy Cross	US		62.19	-159.77	-9		M	3949	150
 HDF	Zirchow	DE		53.88	14.15	1		M	42	150		
 HDN	Hayden	US		40.48	-107.22	-7		M	3949	150		
 HEH	Heho	MM		20.75	96.79	6.5		M	42	150		
-HID	Horn	AU		-10.59	142.29	10		M	2081	150		
+HID	Horn Island	AU		-10.59	142.29	10		M	2081	150		Horn
 HNS	Haines	US		59.24	-135.52	-9		M	3949	150		
 HOI	Otepa	PF		-18.07	-140.95	-10		M	3522	150		
 HPA	Lifuka	TO		-19.78	-174.34	13		M	2267	150		
@@ -18266,7 +18270,6 @@ KAT	Awanui	NZ		-35.07	173.29	12		M	96	150
 KDO	Kadhdhoo	MV		1.86	73.52	5		M	2423	150		
 KET	Kengtung	MM		21.30	99.64	6.5		M	42	150		
 KGC	Kingscote	AU		-35.71	137.52	9.5		M	3779	150		
-KGI	Broadwood	AU		-30.79	121.46	8		M	3	150		
 KHX	Kihihi	UG		-0.72	29.70	3		M	42	150		
 KIR	Farranfore	IE		52.18	-9.52	0		M	22	150		
 KJH	Kaili  (Huangping)	CN		26.97	107.99	8		M	42	150		
@@ -18317,7 +18320,6 @@ LZY	Nyingchi (Mainling)	CN		29.30	94.34	5.5		M	42	150
 MAM	Matamoros	MX		25.77	-97.53	-6		M	3949	150		
 MAS	Manus Island	PG		-2.06	147.42	10		M	3810	150		
 MAU	Maupiti	PF		-16.43	-152.24	-10		M	1553	150		
-MBD	Mafeking	ZA		-25.80	25.55	2		M	42	150		
 MCG	McGrath	US		62.95	-155.61	-9		M	3949	150		
 MEE	Maré	NC		-21.48	168.04	11		M	3856	150		
 MEQ	Kuala Pesisir	ID		4.04	96.25	7		M	10	150		
@@ -18397,7 +18399,7 @@ PTH	Port Heiden	US		56.96	-158.63	-9		M	3949	150
 PTU	Platinum	US		59.02	-161.83	-9		M	3949	150		
 PVA	Providencia	CO		13.36	-81.36	-5		M	1605	150		
 PWE	Apapelgino	RU		69.78	170.60	12		M	42	150		
-PXO	Vila Baleira	PT		33.06	-16.33	0		M	1785	150		
+PXO	Porto Santo (Madeira)	PT		33.06	-16.33	0		M	1785	150		Vila Baleira
 PYJ	Yakutia	RU		66.40	112.03	9		M	-1	150		
 QBC	Bella Coola	CA		52.39	-126.60	-7		M	3949	150		
 RAH	Rafha	SA		29.63	43.49	3		M	42	150		
@@ -18420,7 +18422,7 @@ SFJ	Kangerlussuaq	GL		67.01	-50.72	-2		M	42	150
 SHB	Nakashibetsu	JP		43.58	144.96	9		M	16	150		
 SHD	Weyers Cave	US		38.26	-78.90	-5		M	3949	150		
 SHW	Sharurah	SA		17.47	47.12	3		M	42	150		
-SMA	Vila do Porto	PT		36.97	-25.17	-1		M	886	150		
+SMA	Santa Maria (Azores)	PT		36.97	-25.17	-1		M	886	150		Vila do Porto;Santa Maria (Açores)
 SML	Stella Maris	BS		23.58	-75.27	-5		M	781	150		
 SMS	Vohilava	MG		-17.09	49.82	3		M	853	150		
 SMW	Smara	EH		26.73	-11.68	0		M	42	150		
@@ -18483,7 +18485,6 @@ VPN	Vopnafjörður	IS		65.72	-14.85	0		M	42	150
 WAE	Wadi Al Dawasir	SA		20.50	45.20	3		M	42	150		
 WBM	Wapenamanda	PG		-5.64	143.89	10		M	7	150		
 WEI	Weipa	AU		-12.68	141.92	10		M	3	150		
-WGA	Forest Hill	AU		-35.16	147.47	10		M	3	150		
 WGE	Walgett	AU		-30.03	148.13	10		M	3	150		
 WGN	Shaoyang (Wugang)	CN		26.81	110.64	8		M	42	150		
 WIN	Winton	AU		-22.36	143.09	10		M	3	150		
@@ -25772,7 +25773,6 @@ G8858129	Real del Valle (El Paraíso) [Fraccionamiento]	MX		20.55	-103.37	-6	GDL
 G8858130	Villa del Campo	MX		32.51	-116.74	-8	TIJ		3949	118		
 G912226	Kataba	ZM		-11.88	29.78	2	NLA		42	118		
 G918905	Chinsali	ZM		-10.54	32.08	2	MFU		42	118		
-G980595	Mahikeng	ZA		-25.87	25.64	2	MBD		42	118		
 GZO	Gizo	SB		-8.10	156.84	11		S	2090	118		
 KRE	Kirundo	BI		-2.58	30.10	2		S	42	118		
 MBL	Manistee	US		44.24	-86.32	-5		S	3949	118		
@@ -53892,7 +53892,7 @@ COL	Coll Island	GB		56.60	-6.62	0		S	3315	40
 CRU	Carriacou Island	GD		12.48	-61.47	-4		S	1599	40		
 CSA	Colonsay	GB		56.06	-6.24	0		S	1855	40		
 CSH	Solovetsky Islands	RU		65.03	35.73	3		S	1098	40		
-CVU	Corvo	PT		39.67	-31.11	-1		S	1813	40		
+CVU	Corvo (Azores)	PT		39.67	-31.11	-1		S	1813	40		Corvo;Corvo (Açores)
 CWS	Center Island	US		48.49	-122.83	-8		S	3264	40		
 CYF	Chefornak	US		60.14	-164.28	-9		S	3949	40		
 CYM	Chatham	US		57.51	-134.95	-9		S	3896	40		
@@ -53920,7 +53920,7 @@ ENT	Eniwetok Atoll	MH		11.34	162.33	12		S	-1	40
 EXI	Excursion Inlet	US		58.42	-135.45	-9		S	3949	40		
 FHZ	Fakahina	PF		-15.99	-140.16	-10		S	2298	40		
 FIE	Fair Isle	GB		59.53	-1.63	0		S	1876	40		
-FLS	Whitemark	AU		-40.09	147.99	10		S	3777	40		
+FLS	Flinders Island	AU		-40.09	147.99	10		S	3777	40		Whitemark
 FMT	Faresmaathodaa	MV		0.19	73.20	5		S	2134	40		
 FNR	Funter Bay	US		58.25	-134.90	-9		S	3637	40		
 FOA	Foula	GB		60.12	-2.05	0		S	2686	40		
@@ -58241,7 +58241,6 @@ G1040989	Manhiça	MZ		-25.40	32.81	2	MPM		42	0
 G1059011	Miarinarivo	MG		-18.96	46.91	3	TNR		2	0		
 G1060682	Manja	MG		-21.43	44.33	3	TNR		2	0		
 G1061028	Mandritsara	MG		-15.86	48.83	3	TNR		2	0		
-G10630449	Sunshine Coast	AU		-26.66	153.08	10	MCY		3	0		
 G10640344	Muthallath Şabḩā	JO		32.26	36.47	3	AMM		42	0		
 G1075592	Andramasina	MG		-19.19	47.59	3	TNR		2	0		
 G1081798	Amboasary	MG	Anosy	-24.33	45.95	3	FTU		2	0		

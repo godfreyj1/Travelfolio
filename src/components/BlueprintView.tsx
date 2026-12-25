@@ -117,7 +117,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
             <ol className="mt-2 space-y-2">
               {recommended.flight.legs.map((l, i) => (
                 <li key={i} className="text-sm text-slate-600">
-                  <b>{city(l.from)} → {city(l.to)}</b> ({t(CABIN_LABEL[l.cabin])}): {legSummary(l.times, true, lang, t)}
+                  <b>{city(l.from)} → {city(l.to)}</b> ({t(CABIN_LABEL[l.cabin])}): {legSummary(l.times, true, lang, t)}{l.via && ` · ${t("connects in {city}", { city: city(l.via) })}`}
                   {l.flights?.length ? (
                     <ul className="mt-1 space-y-0.5">
                       {l.flights.map((f, j) => (

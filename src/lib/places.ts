@@ -23,6 +23,7 @@ export interface Place {
 
 /** A place in the city picker. */
 export interface PlaceChoice {
+  nearestTo?: string; // the town typed, when this is the airport its people would use
   code: string;
   name: string; // in the visitor's language
   country: string; // ISO-2

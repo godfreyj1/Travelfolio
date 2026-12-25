@@ -14,6 +14,7 @@
 import { convert } from "../currency";
 import type { Cabin, FlightLeg, FlightOption, FlightSegment, LegTimes } from "../types";
 import { flightSearchLink, legSearchLink } from "./links";
+import { findPlace } from "../world";
 import type { FlightProvider, SearchContext, Slice } from "./types";
 
 const API = "https://api.duffel.com";
@@ -78,6 +79,14 @@ function describe(slice: { segments: DuffelSegment[] }) {
   return { text: `${codes.join(" → ")}, ${stops === 0 ? "nonstop" : `${stops} stop${stops > 1 ? "s" : ""}`}`, stops };
 }
 
+/** Where a trip from a smaller city connects in the traveller's own country, on the way out or back. */
+function homeConnection(slice: { segments: DuffelSegment[] }, s: Slice, home: string): { via?: string } {
+  if (slice.segments.length < 2) return {};
+  const code = s.from === home ? slice.segments[0].destination.iata_code : s.to === home ? slice.segments[slice.segments.length - 1].origin.iata_code : "";
+  const place = findPlace(code);
+  return place && place.country === findPlace(home)?.country ? { via: place.code } : {};
+}
+
 const asUtc = (local: string) => Date.parse(`${local.slice(0, 19)}Z`);
 
 /** Times for one slice. Connection times compare two local times at the same airport. */
@@ -136,6 +145,7 @@ export const duffelFlights: FlightProvider = {
     const req = (list: Slice[]) => list.map((s) => ({ origin: s.from, destination: s.to, departure_date: s.date }));
     const leg = (o: DuffelOffer, sl: { segments: DuffelSegment[] }, s: Slice, extra = ""): FlightLeg => ({
       from: s.from, to: s.to, cabin: s.cabin, summary: `${describe(sl).text}${extra}`, times: times(sl),
+      ...homeConnection(sl, s, ctx.check.origin),
       flights: segmentsOf(sl, o.owner),
       searchUrl: legSearchLink(s.from, s.to, s.date, s.cabin, ctx.check.adults),
     });

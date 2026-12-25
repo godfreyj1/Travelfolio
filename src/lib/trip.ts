@@ -2,7 +2,7 @@
 import { addDays } from "./dates";
 import { plain, type Translate } from "./i18n";
 import { distanceKm, suggestStops } from "./places";
-import { findPlace, sameLand } from "./world";
+import { findPlace, sameLand, startFor } from "./world";
 import type { SearchContext, Slice, StopPlan } from "./providers/types";
 import type { BlueprintDetails, BudgetCheckInput, Cabin } from "./types";
 
@@ -11,6 +11,9 @@ export { addDays };
 /** Fills stops, days and destination consistently for all three trip types. */
 export function normalizeCheck(input: BudgetCheckInput): BudgetCheckInput {
   const c = { ...input, extras: input.extras ?? { insurance: false, dailySpend: false, seats: false } };
+  const home = startFor(c.origin);
+  if (!home) throw new Error("Trips start in Portugal, South Africa or Australia for now. Choose a departure city from the list.");
+  c.origin = home.code;
   if (c.tripType === "country" && c.country && !c.stops?.length) c.stops = suggestStops(c.country, c.days, c.origin);
   if (c.tripType === "single" || !c.stops?.length) c.stops = [{ code: c.destination, nights: Math.max(1, c.days - 1) }];
   c.stops = c.stops.filter((s) => findPlace(s.code)).map((s) => ({ code: s.code, nights: Math.max(1, Math.round(s.nights)) }));

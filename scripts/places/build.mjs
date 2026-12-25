@@ -34,7 +34,16 @@ const METRO = { MIL: ["IT", "Milan", "MXP LIN BGY"], WAS: ["US", "Washington", "
 /** The main airport, where a city's nearest one isn't it. */
 const PRIMARY = new Map([["JPnagoya", "NGO"], ["ISreykjavik", "KEF"], ["TWtaipei", "TPE"], ["AUmelbourne", "MEL"], ["USdallas", "DFW"], ["UShouston", "IAH"], ["USlos angeles", "LAX"], ["USmiami", "MIA"], ["USsan francisco", "SFO"], ["USorlando", "MCO"], ["USphoenix", "PHX"], ["DEberlin", "BER"], ["DEfrankfurt am main", "FRA"], ["MYkuala lumpur", "KUL"], ["IRtehran", "IKA"], ["CNchengdu", "TFU"], ["COmedellin", "MDE"], ["GBbelfast", "BFS"], ["GBglasgow", "GLA"], ["BEbrussels", "BRU"], ["PLwarsaw", "WAW"], ["UAkyiv", "KBP"], ["NOoslo", "OSL"], ["AEabu dhabi", "AUH"], ["CAvancouver", "YVR"], ["MXmexico city", "MEX"], ["PApanama city", "PTY"], ["CRsan jose", "SJO"], ["THbangkok", "BKK"], ["INgoa", "GOI"], ["VEcaracas", "CCS"], ["KEnairobi", "NBO"], ["JOamman", "AMM"], ["LKcolombo", "CMB"], ["NAwindhoek", "WDH"], ["NCnoumea", "NOU"], ["NPpokhara", "PKR"], ["IDyogyakarta", "YIA"], ["MXlos cabos cabo san lucas", "SJD"], ["MXcabo san lucas", "SJD"], ["SVsan salvador", "SAL"], ["LRmonrovia", "ROB"], ["GYgeorgetown", "GEO"], ["SRparamaribo", "PBM"], ["EGcairo", "CAI"]]);
 /** Airports whose town name in the data doesn't lead to the city they serve. */
-const AIRPORT_CITY = { VVI: "Santa Cruz de la Sierra", UVF: "Soufrière", NGO: "Nagoya", RHO: "Ródos", JTR: "Firá", JMK: "Mykonos", HER: "Crete (Heraklion)", CHQ: "Chaniá", CFU: "Corfu", MAH: "Menorca (Mahón)", IBZ: "Ibiza", LPA: "Las Palmas de Gran Canaria", ACE: "Arrecife", FUE: "Puerto del Rosario", KEF: "Reykjavík", RKV: "Reykjavík", MQP: "Nelspruit", SZK: "Kruger National Park (Skukuza)", PLZ: "Port Elizabeth", FNC: "Funchal", PDL: "Ponta Delgada", TER: "Angra do Heroísmo", HOR: "Horta", DPS: "Denpasar", LOP: "Mataram", LBJ: "Labuan Bajo", LGK: "Langkawi", PEN: "George Town", USM: "Ko Samui", MLE: "Male", OGG: "Kahului", LIH: "Lihue", KOA: "Kailua-Kona", HNL: "Honolulu", SEZ: "Victoria", NOS: "Hell-Ville", SID: "Santa Maria", BVC: "Sal Rei", VXE: "Mindelo", RAI: "Praia", RUN: "Saint-Denis", DJE: "Djerba", GOI: "Goa", GOX: "Goa", PQC: "Phu Quoc", DLI: "Da Lat", CUN: "Cancún", SJD: "Cabo San Lucas", PPT: "Papeete", BOB: "Bora Bora", MOZ: "Moorea", NAN: "Nadi", ISG: "Ishigaki", OKA: "Naha", HIJ: "Hiroshima", KOJ: "Kagoshima", KMQ: "Kanazawa", CJU: "Jeju", AYQ: "Uluru (Yulara)", HTI: "Hamilton Island", ZQN: "Queenstown", KRK: "Kraków", BGO: "Bergen", TOS: "Tromsø", LYR: "Svalbard (Longyearbyen)", GRO: "Girona", REU: "Reus", FEN: "Fernando de Noronha", IPC: "Hanga Roa", CUR: "Willemstad", AUA: "Oranjestad", PUJ: "Punta Cana", MBJ: "Montego Bay", JRO: "Moshi", ARK: "Arusha", MRE: "Maasai Mara", SEU: "Serengeti", VFA: "Victoria Falls", LVI: "Livingstone", GDN: "Gdańsk", PRI: "Praslin", ASR: "Kayseri", NAV: "Nevşehir", GPS: "Puerto Ayora", SCY: "Puerto Baquerizo Moreno", ROT: "Rotorua", TIV: "Tivat", MCT: "Muscat", KTM: "Kathmandu", ULN: "Ulaanbaatar", UBN: "Ulaanbaatar", TFU: "Chengdu", CTU: "Chengdu", EFL: "Argostólion", GCN: "Grand Canyon", IGU: "Foz do Iguaçu", IGR: "Puerto Iguazú", BPS: "Porto Seguro", YQB: "Québec", IAO: "Siargao", MPH: "Boracay", CGN: "Köln", BSL: "Basel", MLH: "Basel", EAP: "Basel" };
+const AIRPORT_CITY = { VVI: "Santa Cruz de la Sierra", UVF: "Soufrière", NGO: "Nagoya", RHO: "Ródos", JTR: "Firá", JMK: "Mykonos", HER: "Crete (Heraklion)", CHQ: "Chaniá", CFU: "Corfu", MAH: "Menorca (Mahón)", IBZ: "Ibiza", LPA: "Las Palmas de Gran Canaria", ACE: "Arrecife", FUE: "Puerto del Rosario", KEF: "Reykjavík", RKV: "Reykjavík", MQP: "Nelspruit", SZK: "Kruger National Park (Skukuza)", PLZ: "Port Elizabeth", FNC: "Funchal", PDL: "Ponta Delgada", TER: "Angra do Heroísmo", HOR: "Horta", DPS: "Denpasar", LOP: "Mataram", LBJ: "Labuan Bajo", LGK: "Langkawi", PEN: "George Town", USM: "Ko Samui", MLE: "Male", OGG: "Kahului", LIH: "Lihue", KOA: "Kailua-Kona", HNL: "Honolulu", SEZ: "Victoria", NOS: "Hell-Ville", SID: "Santa Maria", BVC: "Sal Rei", VXE: "Mindelo", RAI: "Praia", RUN: "Saint-Denis", DJE: "Djerba", GOI: "Goa", GOX: "Goa", PQC: "Phu Quoc", DLI: "Da Lat", CUN: "Cancún", SJD: "Cabo San Lucas", PPT: "Papeete", BOB: "Bora Bora", MOZ: "Moorea", NAN: "Nadi", ISG: "Ishigaki", OKA: "Naha", HIJ: "Hiroshima", KOJ: "Kagoshima", KMQ: "Kanazawa", CJU: "Jeju", AYQ: "Uluru (Yulara)", HTI: "Hamilton Island", ZQN: "Queenstown", KRK: "Kraków", BGO: "Bergen", TOS: "Tromsø", LYR: "Svalbard (Longyearbyen)", GRO: "Girona", REU: "Reus", FEN: "Fernando de Noronha", IPC: "Hanga Roa", CUR: "Willemstad", AUA: "Oranjestad", PUJ: "Punta Cana", MBJ: "Montego Bay", JRO: "Moshi", ARK: "Arusha", MRE: "Maasai Mara", SEU: "Serengeti", VFA: "Victoria Falls", LVI: "Livingstone", GDN: "Gdańsk", PRI: "Praslin", ASR: "Kayseri", NAV: "Nevşehir", GPS: "Puerto Ayora", SCY: "Puerto Baquerizo Moreno", ROT: "Rotorua", TIV: "Tivat", MCT: "Muscat", KTM: "Kathmandu", ULN: "Ulaanbaatar", UBN: "Ulaanbaatar", TFU: "Chengdu", CTU: "Chengdu", EFL: "Argostólion", GCN: "Grand Canyon", IGU: "Foz do Iguaçu", IGR: "Puerto Iguazú", BPS: "Porto Seguro", YQB: "Québec", IAO: "Siargao", MPH: "Boracay", CGN: "Köln", BSL: "Basel", MLH: "Basel", EAP: "Basel", KGI: "Kalgoorlie", WGA: "Wagga Wagga", LSY: "Lismore", MCY: "Sunshine Coast", MBD: "Mahikeng", PBZ: "Plettenberg Bay" };
+/** Names for airports on islands whose main town few people know: English, Portuguese. */
+const AIRPORT_NAME = {
+  HID: ["Horn Island"], FLS: ["Flinders Island"], PIX: ["Pico (Azores)", "Pico (Açores)"], SJZ: ["São Jorge (Azores)", "São Jorge (Açores)"], FLW: ["Flores (Azores)", "Flores (Açores)"],
+  GRW: ["Graciosa (Azores)", "Graciosa (Açores)"], SMA: ["Santa Maria (Azores)", "Santa Maria (Açores)"], CVU: ["Corvo (Azores)", "Corvo (Açores)"], PXO: ["Porto Santo (Madeira)"],
+};
+/** Airports with airline flights that the airport list misses (Plettenberg Bay: CemAir). */
+const SCHEDULED_TOO = new Set(["PBZ"]);
+/** Towns that got an airport code after orders could already hold their old one. */
+const RECODED = new Set(["MBD", "MCY", "PBZ"]);
 
 // Towns
 const towns = new Map(cities.map((c) => [String(c.cityId), { id: String(c.cityId), name: clean(c.name), cc: c.country, admin: c.adminCode, lat: c.loc.coordinates[1], lon: c.loc.coordinates[0], pop: c.population, kind: c.featureCode, alts: [] }]));
@@ -80,7 +89,7 @@ const csv = readFileSync(path.join(src, "airports.csv"), "utf8").split("\n").fil
 });
 const col = Object.fromEntries(csv[0].map((c, i) => [c, i]));
 const SIZE = { large_airport: "L", medium_airport: "M", small_airport: "S", seaplane_base: "S" };
-const airports = csv.slice(1).filter((r) => r[col.scheduled_service] === "yes" && /^[A-Z]{3}$/.test(r[col.iata_code]) && SIZE[r[col.type]])
+const airports = csv.slice(1).filter((r) => (r[col.scheduled_service] === "yes" || SCHEDULED_TOO.has(r[col.iata_code])) && /^[A-Z]{3}$/.test(r[col.iata_code]) && SIZE[r[col.type]])
   .map((r) => ({ code: r[col.iata_code], name: r[col.name], town: r[col.municipality], cc: r[col.iso_country], lat: Number(r[col.latitude_deg]), lon: Number(r[col.longitude_deg]), size: SIZE[r[col.type]] }));
 
 const grid = new Map(), cell = (lat, lon) => `${Math.floor(lat)},${Math.floor(lon)}`;
@@ -199,6 +208,13 @@ for (const l of lines("names.txt")) {
   if (p) { t.pt = p; if (p !== t.name && !CURATED[t.code]) pt[t.name] = p; }
   t.known = true;
 }
+for (const t of list) {
+  const [en, p = en] = AIRPORT_NAME[t.code] ?? [];
+  if (!en) continue;
+  t.alts.push(t.name);
+  t.name = en;
+  if (p !== en) t.pt = pt[en] = p;
+}
 const inWinter = new Map(), offset = (t) => {
   const zone = tz(t.lat, t.lon);
   if (!inWinter.has(zone)) {
@@ -221,7 +237,7 @@ const rows = list.map((t) => {
   codes.add(code);
   const alts = [...new Set([...t.alts, t.pt, ...(t.pop && t.kind !== "AIRPORT" ? [] : t.airports ?? []).map((a) => a.town)].filter((n) => n && fold(n) && fold(n) !== fold(t.name)))];
   const region = sameName[t.cc + fold(t.name)] > 1 ? admin1[`${t.cc}.${t.admin}`] ?? "" : "";
-  const others = (t.airports ?? []).map((a) => a.code).filter((c) => c !== code);
+  const others = (t.airports ?? []).map((a) => a.code).filter((c) => c !== code).concat(RECODED.has(code) && /^\d/.test(t.id) ? `G${t.id}` : []);
   const gate = t.gateway?.code ?? "";
   return [code, t.name, t.cc, region, t.lat.toFixed(2), t.lon.toFixed(2), offset(t), gate, t.size ?? "", t.land, score, others.join(","), alts.join(";")];
 }).sort((a, b) => b[10] - a[10] || (a[0] < b[0] ? -1 : 1));

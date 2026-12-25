@@ -110,6 +110,8 @@ export interface FlightLeg {
   cabin: Cabin;
   summary: string; // e.g. "Lisbon → Tokyo, 1 stop, 2h40 connection"
   times: LegTimes;
+  /** The larger airport in the traveller's own country where this leg connects, when their city has no direct flight. */
+  via?: string;
   /** The actual flights on this leg, when a live supplier named them. Hidden in the free preview. */
   flights?: FlightSegment[];
   /** Search for this one leg, pre-filled with route, date, cabin and travellers. */
