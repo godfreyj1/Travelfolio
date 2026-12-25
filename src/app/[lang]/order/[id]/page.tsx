@@ -2,9 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AutoRefresh from "@/components/AutoRefresh";
 import BlueprintView from "@/components/BlueprintView";
+import { ConfirmEmailForm } from "@/components/DeliveryForms";
 import DetailsForm from "@/components/DetailsForm";
 import EmailCopyButton from "@/components/EmailCopyButton";
 import MaskedPreview from "@/components/MaskedPreview";
+import RecheckPanel from "@/components/RecheckPanel";
+import TradeoffChoice from "@/components/TradeoffChoice";
 import { translator } from "@/i18n";
 import { bookingRefOf } from "@/lib/billing";
 import { rightToCancel } from "@/lib/cancel";
@@ -12,6 +15,7 @@ import { fmt, planningFee } from "@/lib/currency";
 import { dateTime } from "@/lib/dates";
 import { CALL_TIMES } from "@/lib/calls";
 import { COUNTRIES } from "@/lib/countries";
+import { isDelivered } from "@/lib/deliver";
 import { asLang, href } from "@/lib/i18n";
 import { HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
 import { CABIN_LABEL } from "@/lib/solver";
@@ -30,6 +34,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
   const route = routeLine(c, t);
   const { fees, sellAssisted } = await getSettings();
   const blueprintFee = planningFee("blueprint", c.days, c.currency, fees);
+  const delivered = isDelivered(order);
   const types = (c.holidayTypes ?? []).map((x) => label(HOLIDAY_TYPES, x, t)).join(", ");
 
   return (
@@ -53,13 +58,13 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
           </section>
           <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">{t("Unlock the full Blueprint")} · {fmt(blueprintFee, c.currency, lang)}</h2>
-            <p className="mb-4 text-sm text-slate-600">{t("A few more details so we can price it exactly. Full refund if we can't make your numbers work.")}</p>
+            <p className="mb-4 text-sm text-slate-600">{t("A few more details so we can price it exactly. If the closest plan needs a trade-off, you choose first: accept it, or get a full refund.")}</p>
             <DetailsForm countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={sellAssisted ? planningFee("assisted", c.days, c.currency, fees) : null} direct={c.routing === "direct"} />
           </section>
         </div>
       )}
 
-      {order.status === "paid" && (
+      {order.status === "paid" && !order.cancellation && (
         <div className="card mx-auto max-w-3xl">
           <AutoRefresh />
           <h2 className="text-lg font-semibold">{t("Payment received. Building your Blueprint…")}</h2>
@@ -68,7 +73,19 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
         </div>
       )}
 
-      {(order.status === "in_review" || order.status === "published") && (
+      {order.status === "needs_choice" && !order.cancellation && <TradeoffChoice order={order} lang={lang} />}
+
+      {order.status === "drafted" && !order.cancellation && (
+        <div className="card mx-auto max-w-3xl border-amber-300 bg-amber-50">
+          <AutoRefresh seconds={20} />
+          <h2 className="text-lg font-semibold">{t("Your Blueprint is ready, but we couldn't email your confirmation")}</h2>
+          <p className="mt-2 text-sm text-slate-700">{t("We have to confirm your purchase by email before we open the Blueprint. Please check your address and send it again. We also keep trying by ourselves, and our team has been told.")}</p>
+          <ConfirmEmailForm orderId={order.id} email={order.details?.email ?? ""} />
+          <p className="mt-3 text-xs text-slate-500">{t("Booking reference")}: {bookingRefOf(order)}</p>
+        </div>
+      )}
+
+      {(order.status === "in_review" || order.status === "published") && (delivered || !order.cancellation) && (
         <div className="space-y-6">
           <div className={`card ${order.status === "published" ? "border-emerald-300 bg-emerald-50" : "border-amber-300 bg-amber-50"}`}>
             {order.status === "published" ? (
@@ -79,7 +96,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
               </p>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <EmailCopyButton orderId={order.id} email={order.details?.email} already={Boolean(order.emailRequestedAt)} />
+              {delivered && <EmailCopyButton orderId={order.id} email={order.details?.email} already={Boolean(order.emailRequestedAt)} />}
               <Link className="text-sm font-semibold text-brand underline" href={href(lang, `/order/${order.id}/receipt`)}>{t("Proof of payment")}</Link>
               <span className="text-xs text-slate-600">{t("Bookmark this page to come back any time.")} {t("Booking reference")}: <b>{bookingRefOf(order)}</b></span>
             </div>
@@ -87,7 +104,8 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
           {order.tier === "assisted" && !order.call?.doneAt && (
             <p className="card text-sm"><b>{t("Your guided booking call:")}</b> {order.details?.phone ? t("we'll call you on the number ending {digits} once your Blueprint is ready", { digits: order.details.phone.replace(/\D/g, "").slice(-3) }) : t("we'll call you once your Blueprint is ready")} ({t(CALL_TIMES[order.details?.callTime ?? "any"]).toLowerCase()}). {t("Have this page open. You book and pay on each supplier's own site: we'll never ask for card details, passwords or PINs.")}</p>
           )}
-          {order.options && order.options.length > 0 ? (
+          {delivered && <RecheckPanel order={order} lang={lang} />}
+          {!delivered ? null : order.options && order.options.length > 0 ? (
             <BlueprintView lang={lang} check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} checks={order.checks} insights={order.insights} />
           ) : (
             <div className="card text-sm">{t("No flights on this route met your routing and connection rules, so we couldn't build the plan. We'll contact you to change the trip or refund the planning fee in full.")}</div>
@@ -95,7 +113,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
         </div>
       )}
 
-      {order.cancellation && order.status !== "refunded" && <p className="card mt-6 text-sm">{t("You cancelled this purchase on {date}. We'll refund you within 14 days of that date.", { date: dateTime(order.cancellation.at, lang) })}</p>}
+      {order.cancellation && order.status !== "refunded" && <p className="card mt-6 text-sm">{t(order.tradeoff?.answer === "declined" ? "You declined the closest plan on {date}. We'll refund you in full within 14 days of that date." : "You cancelled this purchase on {date}. We'll refund you within 14 days of that date.", { date: dateTime(order.cancellation.at, lang) })}</p>}
       {!order.cancellation && rightToCancel(order, fees).can && (
         <p className="mt-8 text-sm"><Link className="font-semibold text-brand underline" href={href(lang, `/cancel?ref=${encodeURIComponent(bookingRefOf(order))}`)}>{t("Cancel this purchase")}</Link></p>
       )}

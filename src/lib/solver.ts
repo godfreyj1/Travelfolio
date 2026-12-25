@@ -163,6 +163,8 @@ function spreadActivities(acts: ActivityOption[], types: HolidayType[]): Activit
 export interface SolveResult {
   options: PlanOption[];
   cheapest: PlanOption | null;
+  /** When nothing fits exactly: the plan inside the cap that gives up least, or else the cheapest. */
+  closest?: PlanOption;
   fits: boolean;
   noFlights?: boolean;
 }
@@ -277,7 +279,10 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
     if (b) options.push(plan(b, { ...pB, title: cabinSum(b) < cabinSum(bal) ? "Option B: better stay, split cabin" : "Option B: better stay" }));
   }
   const cheapest = plan(cheapestCombo, { key: "balanced", title: "Lowest possible", w: pw });
-  return { options, cheapest, fits: Boolean(bal) };
+  const steps = (c: Combo) => Math.max(0, rank(reqOut) - rank(c.flight.cabinOut)) + Math.max(0, rank(reqBack) - rank(c.flight.cabinBack)) + Math.max(0, minStars - c.stay.stars);
+  const near = fits.length ? fits.reduce((a, b) => (steps(b) - steps(a) || b.total - a.total) < 0 ? b : a) : cheapestCombo;
+  const closest = plan(near, { key: "balanced", title: fits.length ? "Closest possible plan" : "Closest possible (over your cap)", w: pw });
+  return { options, cheapest, closest, fits: Boolean(bal) };
 }
 
 /** Step 1: free budget check. */

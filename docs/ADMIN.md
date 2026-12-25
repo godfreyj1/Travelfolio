@@ -34,7 +34,7 @@ Open the order → Billing → **Refund this payment**. Full and partial refunds
 - Already refunded in the dashboard? Choose "only record it".
 
 ## Cancellations
-Customers can cancel on the site within 14 days (**Cancel a purchase** in the page footer). The overview then shows how much to refund and by when. Open the order and refund that amount under Billing. The site emails the customer a confirmation of the notice, not of the refund.
+Customers can cancel on the site within 14 days (**Cancel a purchase** in the page footer). The overview then shows how much to refund and by when. Open the order and refund that amount under Billing. The site emails the customer a confirmation of the notice, not of the refund. A customer who declines a trade-off shows up the same way, with a full refund.
 
 ## Invoices
 Travelfolio only gives proof of payment. Every sale is invoiced by your certified invoicing system, from the daily sales it gets from Travelfolio.

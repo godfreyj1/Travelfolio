@@ -10,6 +10,8 @@ import { MIN_CONNECTION_MINUTES } from "./solver";
 import { addDays } from "./trip";
 import type { BlueprintDetails, BudgetCheckInput, PartCheck, PlanOption } from "./types";
 
+const CAP = "Hard budget cap";
+
 /** The approved API each part needs before it can be shown as a live price. */
 export const NEEDS: Record<string, string> = {
   Flights: "Duffel (set DUFFEL_ACCESS_TOKEN)",
@@ -50,7 +52,7 @@ export function verifyBlueprint(check: BudgetCheckInput, details: BlueprintDetai
   const sumsOk = options.every((o) => Math.abs(o.lines.reduce((s, l) => s + l.amount, 0) - o.total) <= 1);
   rule("Budget arithmetic", sumsOk, "Every line adds up to the totals shown.", "A total doesn't match its lines.");
   const capOk = options[0].underCapBy >= 0;
-  rule("Hard budget cap", capOk, "The recommended plan is under your cap, including the buffer.", "Even the closest plan is over the cap.");
+  rule(CAP, capOk, "The recommended plan is under your cap, including the buffer.", "Even the closest plan is over the cap.");
   const minConn = Math.max(MIN_CONNECTION_MINUTES, details.minLayoverHours * 60);
   const connOk = options.every((o) => o.flight.legs.every((l) => l.times.minConnectionMinutes === undefined || l.times.minConnectionMinutes >= minConn));
   rule("Connections", connOk, `Every connection is at least ${Math.round(minConn)} minutes.`, `A connection is shorter than ${Math.round(minConn)} minutes.`);
@@ -85,4 +87,5 @@ export function verifyBlueprint(check: BudgetCheckInput, details: BlueprintDetai
 }
 
 export const allLive = (checks: PartCheck[]) => checks.every((c) => c.status === "live" || c.status === "passed");
-export const anyFailed = (checks: PartCheck[]) => checks.some((c) => c.status === "failed");
+/** A person must solve a failed check. A plan over the cap goes to the customer to accept or decline, unless they already have one. */
+export const blocks = (checks: PartCheck[], delivered: boolean) => checks.some((c) => c.status === "failed" && (delivered || c.part !== CAP));

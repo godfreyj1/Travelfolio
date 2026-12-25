@@ -33,7 +33,7 @@ export const pt: LegalTexts = {
             ["**A sua identificação**: nome, email, nacionalidade do passaporte (e uma segunda, se a indicar), país onde vive, idioma, preferências de viagem e notas que escrever", "Criar o seu Blueprint, preparar notas de entrada para a sua nacionalidade e contactá-lo(a) sobre a sua encomenda", "Contrato"],
             ["**Apenas na Reserva Assistida**: número de telefone, melhor hora para ligar e notas das nossas chamadas", "Ligar-lhe e orientar as suas reservas", "Contrato"],
             ["**Dados da fatura**: nome, morada e número fiscal para faturação, se os indicar", "Emitir a sua fatura. Um número de IVA da UE é também verificado no serviço VIES da UE", "Obrigação legal"],
-            ["**Pagamento**: valor, data, referência do pagamento, reembolsos e a sua declaração, se cancelar", "Confirmar a sua compra, manter a nossa contabilidade e fazer reembolsos", "Contrato e obrigação legal"],
+            ["**Pagamento**: valor, data, referência do pagamento, reembolsos, o que aceitou no pagamento, a sua resposta se lhe propusermos uma cedência e a sua declaração, se cancelar", "Confirmar a sua compra, provar o que foi acordado, manter a nossa contabilidade e fazer reembolsos", "Contrato e obrigação legal"],
             ["**Prova do seu país**: o país que nos indica, a morada de faturação, o país do seu cartão e o seu endereço de internet (IP), com o país a que pertence", "Cobrar o IVA correto e comprová-lo perante as autoridades fiscais", "Obrigação legal"],
             ["**Dados técnicos**: o seu endereço de internet e dados básicos de cada pedido", "Apresentar o site, mantê-lo seguro, impedir abusos e escolher o idioma na primeira visita", "O nosso interesse legítimo em ter um site seguro e a funcionar"],
             ["**Contagem de visitas**: totais diários de visitas, verificações de orçamento, destinos e o anúncio ou site de origem", "Perceber o que funciona. São apenas totais e não identificam ninguém", "Depois de contados, não são dados pessoais"],
@@ -138,7 +138,7 @@ export const pt: LegalTexts = {
         { id: "buying", title: "Comprar os nossos serviços", body: [
           "Tem de ter pelo menos 18 anos e indicar dados corretos. Pode voltar atrás e alterar a encomenda até pagar. O contrato começa quando o seu pagamento é confirmado. Pode comprar em português ou em inglês.",
           "O preço é apresentado antes de pagar, em euros, em rands ou em dólares australianos, e inclui o IVA aplicável. O pagamento é processado pela Stripe. O comprovativo de pagamento fica na página da sua viagem, e pode [pedir a sua fatura](/invoice).",
-          "Normalmente, o Blueprint fica pronto poucos minutos depois do pagamento, na página da sua viagem. Se não o conseguirmos concluir automaticamente, entraremos em contacto para alterar a viagem ou fazer o reembolso. As chamadas da Reserva Assistida começam quando o Blueprint estiver pronto.",
+          "Normalmente, o Blueprint fica pronto poucos minutos depois do pagamento, na página da sua viagem. Abrimo-lo depois de enviarmos o email que confirma a sua compra. Se não for possível enviar esse email, pode corrigir o seu endereço na página da sua viagem, e continuamos a tentar. Se não o conseguirmos concluir automaticamente, entraremos em contacto para alterar a viagem ou fazer o reembolso. As chamadas da Reserva Assistida começam quando o Blueprint estiver pronto.",
         ] },
         { id: "prices", title: "Preços e informações no seu Blueprint", body: [
           "Cada Blueprint indica que preços vieram de uma fonte em tempo real e quais são estimativas. Ambos podem mudar antes de reservar, e a disponibilidade não é garantida. Confirme sempre o preço, as datas e as condições no site do fornecedor antes de pagar.",
@@ -151,7 +151,9 @@ export const pt: LegalTexts = {
             "não conseguirmos criar um itinerário realista dentro do orçamento e da classe que indicou, ou",
             "a opção mais próxima que podemos oferecer exigir uma cedência e não a aceitar.",
           ] },
-          `Escreva para ${mail} e indique a sua referência de reserva. Fazemos o reembolso pelo meio de pagamento que utilizou, no prazo de 14 dias após o acordo sobre o reembolso. Se houver algum problema com o seu Blueprint, diga-nos: a lei também lhe dá o direito à correção de um serviço digital defeituoso, à redução do preço ou ao reembolso.`,
+          "**Decide sobre a cedência antes de ver o Blueprint completo.** Se a opção mais próxima ultrapassar o seu orçamento ou tiver uma classe de voo ou um nível de hotel inferior ao que pediu, a página da sua viagem mostra-lhe o que muda, os preços e os horários aproximados dos voos, sem nomes de companhias aéreas, nomes de hotéis nem ligações de reserva. Se a recusar aí, reembolsamos a totalidade. Se a aceitar, abrimos o Blueprint completo e deixamos de fazer o reembolso por causa dessa cedência.",
+          "Estes dois reembolsos dependem dos preços no dia em que entregamos o seu Blueprint. Os preços podem mudar depois, e uma subida posterior não é, por si só, motivo para estes reembolsos, mesmo que uma verificação de preços a mostre.",
+          `Também pode escrever para ${mail} e indicar a sua referência de reserva. Fazemos o reembolso pelo meio de pagamento que utilizou, no prazo de 14 dias após o acordo sobre o reembolso. Se houver algum problema com o seu Blueprint, diga-nos: a lei também lhe dá o direito à correção de um serviço digital defeituoso, à redução do preço ou ao reembolso.`,
           "Não podemos reembolsar o que pagou a companhias aéreas, hotéis ou outros fornecedores. Contacte-os diretamente.",
         ] },
         { id: "cancel", title: "Direito de livre resolução no prazo de 14 dias", body: [
@@ -165,6 +167,10 @@ export const pt: LegalTexts = {
           `Para cancelar, utilize a página [Cancelar uma compra](/cancel), que também aparece na página da sua viagem enquanto puder cancelar. Enviaremos uma confirmação por email. Em alternativa, envie uma mensagem clara para ${mail} antes do fim dos 14 dias. Pode utilizar este texto, mas não é obrigatório:`,
           `"À ${C.name}, ${C.addressPt}, ${C.email}: comunico que resolvo o meu contrato relativo ao seguinte serviço: [Blueprint de viagem ou Reserva Assistida]. Encomendado em: [data]. Referência de reserva: [TRV-...]. Nome: [o seu nome]. Morada: [a sua morada]. Data: [hoje]."`,
           "Faremos o reembolso no prazo de 14 dias após a sua mensagem, pelo meio de pagamento que utilizou e sem custos para si.",
+        ] },
+        { id: "recheck", title: "Uma verificação de preços gratuita", body: [
+          "No prazo de 48 horas após a entrega, pode pedir uma vez, na página da sua viagem, uma verificação de preços gratuita. Pedimos aos nossos fornecedores o preço atual dos mesmos voos e hotéis e mostramo-lo ao lado do preço do seu Blueprint. Abrange apenas os preços que vieram de um fornecedor, não as nossas estimativas, por isso não está disponível em todos os Blueprints. Não altera a sua viagem, não cria um novo plano e não lhe garante o preço.",
+          "A verificação é um extra. Não substitui nem limita o seu direito de livre resolução, os reembolsos acima nem os seus direitos legais.",
         ] },
         { id: "assisted", title: "Chamadas da Reserva Assistida", body: [
           "Os nossos assistentes trabalham num centro de atendimento na África do Sul. Dão-lhe orientação, mas é o cliente quem faz todas as reservas e pagamentos. Nunca pedem números de cartão, códigos de segurança, palavras-passe ou PIN. Se alguém o fizer, desligue e avise-nos.",

@@ -1,8 +1,11 @@
 import { LEGAL_VERSION } from "@/content/legal/types";
 import { sayer } from "@/i18n/stored";
+import { translator } from "@/i18n";
+import { startNowWords } from "@/lib/agreement";
 import { audit } from "@/lib/audit";
 import { planningFee } from "@/lib/currency";
 import { attemptsOf } from "@/lib/billing";
+import { mailProblem } from "@/lib/mail";
 import { storageProblem } from "@/lib/storage";
 import { demoAllowed, modeOf, startCheckout } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
@@ -13,7 +16,7 @@ import { allow, clientIp } from "@/lib/ratelimit";
 import { getOrder, updateOrder } from "@/lib/store";
 import { checkEuVat, HOME } from "@/lib/vat";
 import { inEu } from "@/lib/countries";
-import type { CustomerPlace } from "@/lib/types";
+import type { Agreement, CustomerPlace } from "@/lib/types";
 import { DetailsSchema } from "@/lib/validate";
 
 export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/checkout">) {
@@ -36,8 +39,12 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   const fee = { amount: planningFee(tier, order.check.days, order.check.currency, fees), currency: order.check.currency };
   const demo = body?.demo === true;
   if (demo && !demoAllowed()) return Response.json({ error: say("Demo payments are switched off on this site.") }, { status: 403 });
+  const agreement: Agreement = {
+    at: new Date().toISOString(), termsVersion: LEGAL_VERSION, startNow: true, words: startNowWords(tier, translator(lang)).join(" "),
+    blueprintFee: planningFee("blueprint", order.check.days, order.check.currency, fees),
+  };
   const updated = (await updateOrder(id, (o) => (["preview", "awaiting_payment"].includes(o.status)
-    ? { attempts: attemptsOf(o), details: details.data, agreement: { at: new Date().toISOString(), termsVersion: LEGAL_VERSION, startNow: true, blueprintFee: planningFee("blueprint", order.check.days, order.check.currency, fees) }, tier, fee, lang, status: "awaiting_payment" }
+    ? { attempts: attemptsOf(o), details: details.data, agreement, tier, fee, lang, status: "awaiting_payment" }
     : {})))!;
   if (updated.status !== "awaiting_payment") return Response.json({ error: say("Order already paid") }, { status: 409 });
   const { country, business, billing } = details.data;
@@ -48,12 +55,12 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   };
   const base = publicUrl() || new URL(req.url).origin;
   try {
-    // Never take real money for an order that the next update would erase.
-    const lost = !demo && modeOf("stripe") === "live" ? await storageProblem() : null;
+    // Never take real money for an order that the next update would erase, or that can't be delivered because email is off.
+    const lost = !demo && modeOf("stripe") === "live" ? (await storageProblem()) ?? mailProblem() : null;
     if (lost) throw new Error(lost);
     const { url, attempt } = await startCheckout(updated, base, demo);
     // Keep every checkout: the customer may go back and pay an earlier one.
-    await updateOrder(id, (o) => ({ paymentRef: attempt.ref, attempts: [...(o.attempts ?? []).filter((a) => a.ref !== attempt.ref), { ...attempt, place }] }));
+    await updateOrder(id, (o) => ({ paymentRef: attempt.ref, attempts: [...(o.attempts ?? []).filter((a) => a.ref !== attempt.ref), { ...attempt, place, agreement }] }));
     return Response.json({ url });
   } catch (e) {
     console.error("[checkout]", e);

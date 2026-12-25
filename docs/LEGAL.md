@@ -17,15 +17,25 @@
 5. The Information Officer for South Africa is registered with the Information Regulator, if the lawyer confirms POPIA applies.
 
 ## The 14 days to cancel
-- **It ends early only if** the customer ticked the box at checkout, our confirmation email was sent, and the Blueprint was delivered after that ([Decreto-Lei 24/2014](https://www.fd.ulisboa.pt/wp-content/uploads/2023/03/Decreto-Lei-24-2014-contratos-celebrados-a-distancia-e-fora-do-estabelecimento-comercial.pdf), arts. 6, 15 and 17). If the email couldn't be sent in time, they keep the 14 days, and the site knows that. **So set up email first: [EMAIL.md](EMAIL.md).**
+- **It ends early only if** the customer ticked the box at checkout, our confirmation email was sent, and the Blueprint was delivered after that ([Decreto-Lei 24/2014](https://www.fd.ulisboa.pt/wp-content/uploads/2023/03/Decreto-Lei-24-2014-contratos-celebrados-a-distancia-e-fora-do-estabelecimento-comercial.pdf), arts. 6, 15 and 17). The site enforces that order (`src/lib/deliver.ts`): it holds a finished Blueprint until the mail server has accepted the confirmation. **So set up email first: [EMAIL.md](EMAIL.md).** With live payments and no email settings, checkout refuses to take money.
+- **Proof** is on the admin order page: the sentence the customer ticked, when, the version of the terms, when the confirmation was sent and when the Blueprint was delivered.
+- **If the email fails**, the trip page asks the customer to correct their address and send it again. The site tries every five minutes for an hour, then every three hours, and the admin overview shows it. Staff can also send the confirmation themselves and open the Blueprint on the order page. Until then the customer can cancel for a full refund.
 - **Cancelling**: `/cancel`, linked in the footer, and on the trip page while the customer still has the right. EU rules ask for this since 19 June 2026 ([Directive 2023/2673](https://eur-lex.europa.eu/legal-content/PT/TXT/PDF/?uri=OJ%3AL_202302673), art. 11a). We couldn't confirm the Portuguese law that applies it.
 - **Refunds are made by a person.** A cancellation shows on the admin overview with the amount and the last day to refund. Make it on the order page, under Billing.
 
+## Trade-offs
+If the closest plan is over the budget, or has a lower cabin or hotel level than asked, the customer chooses on the trip page before any airline, hotel or booking link is shown. Accepting opens the plan and ends the trade-off refund. Declining records a full refund for staff to make. A price rise after delivery doesn't reopen the refund.
+
+## Price recheck
+One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks Duffel and Nuitée for today's price of the same flights and hotels, and changes neither the plan nor any right. It isn't offered when all prices are our own estimates. Prices from test keys are labelled as test prices.
+
 ## Known gaps
+- **Bounced emails.** "Sent" means that our mail server accepted the message. A wrong address at a real domain can bounce later, and the site doesn't notice: watch info@travelfolio.agency for bounces.
 - **Holidays.** The cancel deadline moves from a weekend to Monday, but public holidays aren't taken into account.
 - **Unpaid trips** are kept, with any name and email typed in, until someone asks for deletion. The privacy policy says so, but the GDPR expects a time limit.
 
 ## Questions for the lawyers
+0. Does our checkout consent, confirmed by email before delivery, validly end the 14-day right when the Blueprint is delivered, in all three countries? May we end the trade-off refund once the customer accepts, and leave later price rises out of it?
 1. Is the Blueprint digital content or a service for the right to cancel, and is the checkout wording right?
 2. Do links to book flights and stays together make this a "linked travel arrangement", or require registration as a travel agency (Decreto-Lei 17/2018)?
 3. **Company details.** [Article 171 of the Código das Sociedades Comerciais](https://informador.pt/legislacao/lexit/codigos/direito-comercial/codigo-das-sociedades-comerciais/titulo-i-parte-geral-2/capitulo-xiv-publicidade-de-actos-sociais/artigo-171-o-mencoes-em-actos-externos/) names websites. It asks for the company's name, type, registered office, registry office, registration number and NIPC, and for a sociedade por quotas also its share capital. [Article 528](https://informador.pt/legislacao/lexit/codigos/direito-comercial/codigo-das-sociedades-comerciais/titulo-vii-disposicoes-penais/artigo-528-o-ilicitos-de-mera-ordenacao-social/) sets a fine of €250 to €1,500 for leaving them out. We read these on an unofficial site (22 December 2026). The terms show all of these; proofs of payment and emails show fewer. Is that enough, and is Vila Nova de Gaia, which registered the company's last change, the right office to name? If any of the capital is unpaid, the paid amount must be shown too.

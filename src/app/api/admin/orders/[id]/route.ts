@@ -1,10 +1,12 @@
 import { currentStaff } from "@/lib/admin";
 import { audit } from "@/lib/audit";
+import { afterPlan } from "@/lib/deliver";
+import { sendChoice } from "@/lib/order-mail";
 import { draftOrder } from "@/lib/pipeline";
 import { can } from "@/lib/staff";
 import { getOrder, updateOrder } from "@/lib/store";
 
-const PAID = ["paid", "drafted", "in_review", "published"];
+const PAID = ["paid", "needs_choice", "drafted", "in_review", "published"];
 
 /** Staff fix-ups after an automatic check fails: save edits, re-run the engine, publish. Refunds are in the billing actions. */
 export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[id]">) {
@@ -19,11 +21,13 @@ export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[i
 
   switch (body.action) {
     case "save": {
-      const saved = await updateOrder(id, {
+      const saved = await updateOrder(id, (o) => ({
         reviewerNotes: typeof body.reviewerNotes === "string" ? body.reviewerNotes : order.reviewerNotes,
         entry: body.entry ?? order.entry,
         options: body.options ?? order.options,
-      });
+        // An open choice is about the plan as it is now.
+        ...(o.status === "needs_choice" ? { tradeoff: { ...o.tradeoff, offeredAt: new Date().toISOString() } } : {}),
+      }));
       await audit(who, "Saved Blueprint edits", id);
       return Response.json(saved);
     }
@@ -33,9 +37,11 @@ export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[i
       return Response.json(drafted);
     }
     case "publish": {
+      if (order.cancellation && !order.publishedAt) return Response.json({ error: "The customer cancelled, so this can't be published. Refund it under Billing." }, { status: 409 });
       if (!order.options?.length) return Response.json({ error: "There's no plan to publish. Re-run the engine or refund." }, { status: 400 });
-      const published = await updateOrder(id, (o) => (o.status === "refunded" ? {} : { status: "published", publishedAt: o.publishedAt ?? new Date().toISOString() }));
-      await audit(who, "Published the Blueprint", id);
+      const published = await updateOrder(id, (o) => afterPlan(o));
+      await sendChoice(id);
+      await audit(who, published?.status === "published" ? "Published the Blueprint" : "Approved the Blueprint. It opens once the customer has accepted the trade-off and the confirmation email is sent", id);
       return Response.json(published);
     }
     default:

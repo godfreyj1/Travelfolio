@@ -111,7 +111,7 @@ export async function recordPayment(orderId: string, a: PaymentAttempt, c: Confi
     const first = UNPAID.includes(o.status);
     if (first) {
       // The customer may have opened several checkouts: keep what they actually paid for.
-      Object.assign(o, { status: "paid", tier: a.tier, fee: { amount: a.amount, currency: a.currency }, paymentRef: a.ref, demoPayment: a.mode === "demo" });
+      Object.assign(o, { status: "paid", tier: a.tier, fee: { amount: a.amount, currency: a.currency }, paymentRef: a.ref, agreement: a.agreement ?? o.agreement, demoPayment: a.mode === "demo" });
     }
     return { paid: true, first, receiptNo };
   });

@@ -137,6 +137,29 @@ function checkedBags(offer: DuffelOffer) {
   return b?.quantity ?? 0;
 }
 
+const flightKey = (flights: FlightSegment[] = []) => flights.map((f) => `${f.flightNumber}@${f.departAt}`).join("+");
+
+/**
+ * Today's price of exactly these flights in the same cabins, with the bags the traveller asked for.
+ * Null when they are no longer on offer. Looks at every offer, because a dearer one drops out of the search above.
+ */
+export async function repriceFlight(ctx: SearchContext, was: FlightOption): Promise<number | null> {
+  const people = ctx.check.adults + ctx.check.childAges.length;
+  const cheapest = async (legs: FlightLeg[]): Promise<number | null> => {
+    const offers = await offerRequest(ctx, legs.map((l) => ({ origin: l.from, destination: l.to, departure_date: l.times.date })), legs[0].cabin);
+    const prices = offers
+      .filter((o) => o.slices.length === legs.length && o.slices.every((sl, i) => flightKey(segmentsOf(sl, o.owner)) === flightKey(legs[i].flights)))
+      .flatMap((o) => {
+        const price = priceIn(o, ctx);
+        return price === null ? [] : [price + Math.max(0, (ctx.bags ?? 1) - checkedBags(o)) * people * legs.length * was.bagFeeEach];
+      });
+    return prices.length ? Math.min(...prices) : null;
+  };
+  if (was.legs.every((l) => l.cabin === was.legs[0].cabin)) return cheapest(was.legs);
+  const each = await Promise.all(was.legs.map((l) => cheapest([l]))); // mixed cabins are separate tickets
+  return each.reduce<number | null>((s, n) => (s === null || n === null ? null : s + n), 0);
+}
+
 export const duffelFlights: FlightProvider = {
   name: "duffel",
   async search(ctx, slices) {

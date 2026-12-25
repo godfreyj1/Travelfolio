@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { solve } from "./solver";
 import { normalizeCheck } from "./trip";
 import type { BlueprintDetails, BudgetCheckInput } from "./types";
-import { allLive, anyFailed, verifyBlueprint } from "./verify";
+import { allLive, blocks, verifyBlueprint } from "./verify";
 
 const check: BudgetCheckInput = normalizeCheck({
   origin: "LIS", destination: "ROM", tripType: "multi", stops: [{ code: "ROM", nights: 4 }, { code: "FLR", nights: 3 }],
@@ -16,7 +16,7 @@ describe("verifyBlueprint", () => {
   it("passes the rule checks but never calls an estimate live", async () => {
     const { options } = await solve(check, details, "full", true);
     const checks = verifyBlueprint(check, details, options, true);
-    expect(anyFailed(checks)).toBe(false);
+    expect(blocks(checks, true)).toBe(false);
     expect(checks.find((c) => c.part === "Hotels")?.status).toBe("estimate");
     expect(checks.find((c) => c.part === "Entry & visa rules")?.status).toBe("estimate");
     expect(allLive(checks)).toBe(false);
@@ -31,7 +31,7 @@ describe("verifyBlueprint", () => {
   });
 
   it("fails when there are no flights", () => {
-    expect(anyFailed(verifyBlueprint(check, details, [], false))).toBe(true);
+    expect(blocks(verifyBlueprint(check, details, [], false), true)).toBe(true);
   });
 });
 
@@ -59,7 +59,7 @@ describe("overnight flights", () => {
       expect(o.hotels[0].checkin).toBe(landing);
       expect(o.hotels[0].nights).toBe(7 - out.arriveDayOffset);
     }
-    expect(anyFailed(verifyBlueprint(tokyo, details, options, false))).toBe(false);
+    expect(blocks(verifyBlueprint(tokyo, details, options, false), true)).toBe(false);
   });
 
   it("flags a hotel that starts before the flight lands", async () => {

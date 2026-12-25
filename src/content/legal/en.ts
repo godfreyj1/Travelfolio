@@ -36,7 +36,7 @@ export const en: LegalTexts = {
             ["**You**: name, email, passport nationality (and a second one if you add it), country you live in, language, travel preferences, notes you write", "To build your Blueprint, prepare entry notes for your nationality and contact you about your order", "Contract"],
             ["**Assisted Booking only**: phone number, best time to call, notes of our calls", "To call you and guide you through booking", "Contract"],
             ["**Invoice details**: billing name, address and tax number, if you give them", "To issue your invoice. An EU VAT number is also checked in the EU's VIES service", "Legal obligation"],
-            ["**Payment**: amount, date, payment reference, refunds, and your notice if you cancel", "To confirm your purchase, keep our accounts and make refunds", "Contract and legal obligation"],
+            ["**Payment**: amount, date, payment reference, refunds, what you agreed to at checkout, your answer if we offer you a trade-off, and your notice if you cancel", "To confirm your purchase, prove what was agreed, keep our accounts and make refunds", "Contract and legal obligation"],
             ["**Proof of your country**: the country you give us, billing address, country of your card, and your internet (IP) address with the country it belongs to", "To charge the right VAT and prove it to the tax authorities", "Legal obligation"],
             ["**Technical data**: your internet address and basic request details", "To deliver the site, keep it secure, stop abuse and choose the language on a first visit", "Our legitimate interest in a safe site that works"],
             ["**Visit counts**: daily totals of visits, budget checks, destinations, and the ad or website people came from", "To see what works. These are totals only, and don't identify anyone", "Not personal data once counted"],
@@ -141,7 +141,7 @@ export const en: LegalTexts = {
         { id: "buying", title: "Buying from us", body: [
           "You must be at least 18 and give correct details. You can go back and change your order until you pay. The contract starts when your payment is confirmed. You can buy in English or Portuguese.",
           "The price is shown before you pay, in euro, rand or Australian dollars, and includes any VAT. Stripe handles the payment. Your proof of payment is on your trip page, and you can [ask for your invoice](/invoice).",
-          "A Blueprint is usually ready within minutes of payment, on your trip page. If we can't complete it automatically, we'll contact you to change the trip or refund you. Assisted Booking calls start once the Blueprint is ready.",
+          "A Blueprint is usually ready within minutes of payment, on your trip page. We open it once our email confirming your purchase has been sent. If that email can't be sent, your trip page lets you correct your address, and we keep trying. If we can't complete it automatically, we'll contact you to change the trip or refund you. Assisted Booking calls start once the Blueprint is ready.",
         ] },
         { id: "prices", title: "Prices and information in your Blueprint", body: [
           "Each Blueprint says which prices came from a live source and which are estimates. Both can change before you book, and availability isn't guaranteed. Always check the price, dates and conditions on the supplier's site before you pay.",
@@ -154,7 +154,9 @@ export const en: LegalTexts = {
             "we can't build a realistic itinerary inside the budget and cabin class you gave us, or",
             "the closest option we can offer needs a trade-off, and you decline it.",
           ] },
-          `Write to ${mail} with your booking reference. We refund to the way you paid, within 14 days of agreeing the refund. If something is wrong with your Blueprint, tell us: the law also gives you the right to have a faulty digital service put right, or to a price reduction or refund.`,
+          "**You decide on a trade-off before you see the full Blueprint.** If the closest option goes over your budget or has a lower cabin class or hotel level than you asked for, your trip page shows you what's different, the prices and approximate flight times, without airline names, hotel names or booking links. If you decline it there, we refund you in full. If you accept it, we open the full Blueprint and no longer refund you because of that trade-off.",
+          "These two refunds depend on prices on the day we deliver your Blueprint. Prices can change afterwards, and a later rise isn't by itself a reason for them, also when a price recheck shows it.",
+          `You can also write to ${mail} with your booking reference. We refund to the way you paid, within 14 days of agreeing the refund. If something is wrong with your Blueprint, tell us: the law also gives you the right to have a faulty digital service put right, or to a price reduction or refund.`,
           "We can't refund what you paid to airlines, hotels or other suppliers. Ask them directly.",
         ] },
         { id: "cancel", title: "Your right to cancel within 14 days", body: [
@@ -168,6 +170,10 @@ export const en: LegalTexts = {
           `To cancel, use the [Cancel a purchase](/cancel) page, which is also linked on your trip page while you can cancel. We'll email you a confirmation. Or send a clear message to ${mail} before the 14 days end. You can use this wording, but you don't have to:`,
           `"To ${C.name}, ${C.address}, ${C.email}: I cancel my contract for the following service: [Trip Blueprint or Assisted Booking]. Ordered on: [date]. Booking reference: [TRV-...]. Name: [your name]. Address: [your address]. Date: [today]."`,
           "We'll refund you within 14 days of your message, to the way you paid, at no cost to you.",
+        ] },
+        { id: "recheck", title: "One free price recheck", body: [
+          "Within 48 hours of delivery, you can ask once on your trip page for a free price recheck. We ask our suppliers for the current price of the same flights and hotels, and show it next to the price in your Blueprint. It covers only prices that came from a supplier, not our own estimates, so it isn't offered on every Blueprint. It doesn't change your trip or make a new plan, and it doesn't hold a price for you.",
+          "The recheck is an extra. It doesn't replace or limit your right to cancel, the refunds above or your legal rights.",
         ] },
         { id: "assisted", title: "Assisted Booking calls", body: [
           "Our agents work from a call centre in South Africa. They guide you, but you make every booking and payment yourself. They will never ask for card numbers, security codes, passwords or PINs. If someone does, end the call and tell us.",

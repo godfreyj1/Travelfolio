@@ -131,4 +131,8 @@ export const PT_FORMS: Messages = {
   "Billing address (optional)": "Morada de faturação (opcional)", "Country (optional)": "País (opcional)",
   "Anything else, such as a purchase order number (optional)": "Outras informações, como o número da nota de encomenda (opcional)",
   "Sending…": "A enviar…", "Send me my invoice": "Enviar a minha fatura", "Print or save as PDF": "Imprimir ou guardar em PDF",
+
+  // Accepting a trade-off, sending the confirmation again, and the price recheck
+  "Yes, decline and refund me": "Sim, recusar e receber o reembolso", "Accept and open my Blueprint": "Aceitar e abrir o meu Blueprint", "Decline and get a full refund": "Recusar e receber o reembolso total",
+  "Your email address": "O seu endereço de email", "Send the confirmation again": "Enviar a confirmação de novo", "Recheck my prices": "Verificar os preços de novo", "Checking prices…": "A verificar os preços…",
 };

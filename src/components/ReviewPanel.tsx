@@ -32,7 +32,7 @@ export default function ReviewPanel({ order }: { order: Order }) {
     setBusy(null);
     if (!r.ok) { setMsg(j.error); return false; }
     if (action === "redraft") { setOptions(j.options ?? []); setEntry(j.entry); }
-    setMsg(action === "publish" ? "Published. Send the customer their link." : "Saved.");
+    setMsg(action === "publish" ? (j.status === "needs_choice" ? "Sent to the customer, who must accept the trade-off before it opens." : j.status === "drafted" ? "Approved. It opens once the confirmation email is sent." : "Published. Send the customer their link.") : "Saved.");
     router.refresh();
     return true;
   }

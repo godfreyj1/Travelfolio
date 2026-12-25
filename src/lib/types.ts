@@ -275,7 +275,8 @@ export interface PartCheck {
   needs?: string; // staff only: the API that would make this part live
 }
 
-export type OrderStatus = "preview" | "awaiting_payment" | "paid" | "drafted" | "in_review" | "published" | "refunded";
+/** needs_choice: the customer must accept a trade-off first. drafted: ready, but held until the confirmation email is sent. */
+export type OrderStatus = "preview" | "awaiting_payment" | "paid" | "needs_choice" | "drafted" | "in_review" | "published" | "refunded";
 export type Tier = "blueprint" | "assisted";
 
 export interface Order {
@@ -289,6 +290,8 @@ export interface Order {
   agreement?: Agreement;
   confirmationSentAt?: string; // email confirming the purchase and the agreement
   cancellation?: Cancellation;
+  tradeoff?: Tradeoff;
+  recheck?: Recheck;
   fee?: Money;
   paymentRef?: string;
   options?: PlanOption[];
@@ -328,10 +331,26 @@ export interface Agreement {
   at: string;
   termsVersion: string;
   startNow: true;
+  words?: string; // the sentence they ticked, in their language
   blueprintFee?: number; // price of the Blueprint on its own then, for a partial refund of Assisted Booking
 }
 
-/** The customer's notice that they cancel within the 14 days. */
+/** The closest plan falls short of what the customer asked for, so they choose before seeing any names or links. */
+export interface Tradeoff {
+  offeredAt: string;
+  emailedAt?: string; // when we wrote to them that a choice is waiting
+  answer?: "accepted" | "declined";
+  answeredAt?: string;
+}
+
+/** The free price recheck. `now` is null when the supplier no longer offers it. */
+export interface RecheckPart { category: "flights" | "lodging"; was: number; now: number | null; test: boolean }
+export interface Recheck {
+  at: string;
+  plans: Array<{ key: PlanOption["key"]; title: string; parts: RecheckPart[]; total: number | null }>;
+}
+
+/** The customer's notice that they cancel within the 14 days, or that they decline a trade-off. */
 export interface Cancellation extends Money {
   at: string;
   name: string;
@@ -371,6 +390,7 @@ export interface PaymentAttempt extends Money {
   tier: Tier;
   startedAt: string;
   place?: CustomerPlace; // moves to the payment once paid
+  agreement?: Agreement; // what was ticked for this checkout
 }
 
 /** Where the customer is, and what shows it. Kept with the payment as proof for VAT. */
