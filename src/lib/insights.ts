@@ -10,7 +10,7 @@ import { countryInfo, lowMonths, seasonOf } from "./places";
 import { AUTO_NORM } from "./providers/cars";
 import { addDays } from "./trip";
 import { findPlace } from "./world";
-import type { BudgetCheckInput, Insight, PlanOption } from "./types";
+import type { BlueprintDetails, BudgetCheckInput, Insight, PlanOption } from "./types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Typical relative fare by departure weekday (Sun..Sat). A common pattern, not a guarantee. */
@@ -58,6 +58,16 @@ export function freeInsights(check: BudgetCheckInput, flightCost: number): Insig
         text: `Within your ±${check.flexDays}-day flexibility, leaving on ${WEEKDAY[dayOf(bestDate)]} ${bestDate} is often cheaper than ${WEEKDAY[dayOf(check.departDate)]} ${check.departDate}. Estimated saving around ${fmt(saving, check.currency)} on flights, based on typical weekday patterns rather than live fares.` });
     }
   }
+  return out;
+}
+
+/** Wishes from checkout that our suppliers' prices can't promise, so the traveller must look themselves. */
+export function wishNotes(d: Pick<BlueprintDetails, "fareFlex" | "ground">): Insight[] {
+  const out: Insight[] = [];
+  if (d.fareFlex === "changeable") out.push({ kind: "watch", title: "Pick a fare you can change",
+    text: "You asked for tickets that can be changed. The flight price in this plan is for the lowest fare, which may not allow changes. On the booking page, choose a fare that allows them and check what it adds before you pay." });
+  if (d.ground.includes("step_free")) out.push({ kind: "watch", title: "Confirm step-free access",
+    text: "You asked for step-free access. We can't check lifts and entrances automatically. Before you pay, ask the hotel for an accessible room, and ask the airline for assistance at least 48 hours before you fly." });
   return out;
 }
 

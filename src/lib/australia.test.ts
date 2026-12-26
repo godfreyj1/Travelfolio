@@ -4,6 +4,9 @@ import { defaultDetails } from "./pipeline";
 import { solve } from "./solver";
 import { parseCheck } from "./validate";
 
+// The dates below are fixed, and the form refuses days that have passed.
+vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-26T12:00:00Z") });
+
 afterEach(() => vi.unstubAllEnvs());
 
 const trip = (origin: string, destination: string, over = {}) => {

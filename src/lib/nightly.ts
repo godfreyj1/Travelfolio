@@ -1,6 +1,8 @@
 /** Jobs the site runs by itself, so no scheduler is needed on the host. Safe to repeat. */
 import { tidyCalls } from "./calls";
+import { refreshRates } from "./ecb";
 import { retryConfirmations, sendMissedMail } from "./order-mail";
+import { resumeDrafts } from "./pipeline";
 import { sendAutomatically } from "./primavera";
 import { getSettings } from "./settings";
 import { mutateOrders } from "./store";
@@ -18,10 +20,12 @@ const g = globalThis as typeof globalThis & { __tfNightly?: boolean };
 export function startNightly(): void {
   if (g.__tfNightly) return;
   g.__tfNightly = true;
+  const later = (job: () => Promise<void>) => void job().catch((e) => console.error("[nightly]", e));
+  later(refreshRates);
   const run = () => {
-    for (const job of [() => tidyOldData(), sendAutomatically, () => sendMissedMail()]) void job().catch((e) => console.error("[nightly]", e));
+    for (const job of [() => tidyOldData(), sendAutomatically, () => sendMissedMail(), () => refreshRates()]) later(job);
   };
   setTimeout(run, 60_000).unref();
   setInterval(run, 3 * 3_600_000).unref();
-  setInterval(() => void retryConfirmations().catch((e) => console.error("[nightly]", e)), 5 * 60_000).unref();
+  setInterval(() => { later(() => retryConfirmations()); later(() => resumeDrafts()); }, 5 * 60_000).unref();
 }

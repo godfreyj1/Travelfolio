@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { sayer } from "@/i18n/stored";
+import { bodyJson } from "@/lib/body";
 import { asLang } from "@/lib/i18n";
 import { correctEmail, isHeld } from "@/lib/order-mail";
 import { allow } from "@/lib/ratelimit";
@@ -8,7 +9,7 @@ import { getOrder } from "@/lib/store";
 /** Sends the purchase confirmation again, to a corrected address if needed. That opens a Blueprint that was held for it. */
 export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/confirmation">) {
   const { id } = await ctx.params;
-  const body = await req.json().catch(() => null);
+  const body = await bodyJson(req);
   const say = sayer(asLang(body?.lang));
   const order = await getOrder(id);
   if (!order) return Response.json({ error: say("Order not found") }, { status: 404 });

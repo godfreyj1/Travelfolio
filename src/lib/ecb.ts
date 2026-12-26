@@ -1,4 +1,6 @@
 /** Exchange rates from the European Central Bank, which Portuguese VAT law accepts for sales in other currencies (CIVA art. 16). */
+import { setBankRates } from "./currency";
+
 const RATES = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml";
 
 export interface EuroRate { date: string; perEuro: number } // units of the currency for 1 euro
@@ -25,4 +27,14 @@ export function ecbRates(): (currency: string, date: string) => Promise<EuroRate
     });
     return rateOn(await xml, currency, date);
   };
+}
+
+/** Every currency we sell in or get quotes in. */
+const QUOTED = ["USD", "GBP", "ZAR", "AUD", "BRL"];
+
+/** Fetches today's rates for the estimates. When the bank can't be reached, the earlier rates stay. */
+export async function refreshRates(day = new Date().toISOString().slice(0, 10)): Promise<void> {
+  const rateFor = ecbRates();
+  const found = await Promise.all(QUOTED.map(async (c) => [c, (await rateFor(c, day)).perEuro] as const));
+  setBankRates(Object.fromEntries(found));
 }

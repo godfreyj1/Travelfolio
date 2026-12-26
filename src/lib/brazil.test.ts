@@ -7,6 +7,9 @@ import type { Lang } from "./i18n";
 import type { Order } from "./types";
 import { parseCheck } from "./validate";
 
+// The dates below are fixed, and the form refuses days that have passed.
+vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-26T12:00:00Z") });
+
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 const plain = (s: string) => s.replace(/\s/g, " ");
 

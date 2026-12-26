@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { applyRefundNotice, confirmPayment, findByPaymentRef, paymentsOf } from "@/lib/billing";
+import { bodyText } from "@/lib/body";
 import { refundStatus, stripeSigned } from "@/lib/payments";
 import { draftSafely } from "@/lib/pipeline";
 import { listOrders } from "@/lib/store";
@@ -8,7 +9,8 @@ export const maxDuration = 300;
 
 /** Stripe notifications (snapshot format). An error answer makes Stripe send the notice again later. */
 export async function POST(req: Request) {
-  const raw = await req.text();
+  const raw = await bodyText(req, 1_000_000);
+  if (raw === null) return new Response("Too large", { status: 413 });
   if (!stripeSigned(raw, req.headers.get("stripe-signature"))) return new Response("Bad signature", { status: 401 });
   const event = JSON.parse(raw);
   const x = event.data?.object ?? {};

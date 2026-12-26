@@ -19,7 +19,9 @@ const MAX_KEYS = 60; // made-up sources can't grow the file without limit
 
 function bump(m: Record<string, number>, key: string, other: string) {
   const k = Object.hasOwn(m, key) || Object.keys(m).length < MAX_KEYS ? key : other;
-  m[k] = (m[k] ?? 0) + 1;
+  // Own number only: a made-up source called "constructor" would otherwise add to a built-in function.
+  const n = Object.hasOwn(m, k) ? m[k] : 0;
+  m[k] = (typeof n === "number" ? n : 0) + 1;
 }
 
 const day = (t: Traffic) => (t[today()] ??= { visits: {}, checks: {}, verdicts: {}, destinations: {} });

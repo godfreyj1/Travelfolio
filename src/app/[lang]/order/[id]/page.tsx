@@ -56,11 +56,11 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
             <p className="mb-4 text-sm text-slate-600">{t("Here's how your budget splits across three options. Buy the Blueprint to unlock the exact flights, hotels, day-by-day plan and booking links.")}</p>
             <MaskedPreview lang={lang} check={c} options={order.options ?? []} insights={order.insights ?? []} />
           </section>
-          <section className="mx-auto max-w-3xl">
+          {Boolean(order.options?.length) && <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">{t("Unlock the full Blueprint")} · {fmt(blueprintFee, c.currency, lang)}</h2>
             <p className="mb-4 text-sm text-slate-600">{t("A few more details so we can price it exactly. If the closest plan needs a trade-off, you choose first: accept it, or get a full refund.")}</p>
             <DetailsForm countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={sellAssisted ? planningFee("assisted", c.days, c.currency, fees) : null} direct={c.routing === "direct"} />
-          </section>
+          </section>}
         </div>
       )}
 

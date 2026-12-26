@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { translator } from "@/i18n";
 import { sayer } from "@/i18n/stored";
 import { mainAttraction } from "./providers/mock";
@@ -8,6 +8,9 @@ import { hopsFor, itineraryFor, normalizeCheck, slicesFor, tripTitle } from "./t
 import type { BudgetCheckInput } from "./types";
 import { parseCheck } from "./validate";
 import { findPlace, placeChoice, searchPlaces } from "./world";
+
+// The dates below are fixed, and the form refuses days that have passed.
+vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-26T12:00:00Z") });
 
 const names = (q: string, lang: "en" | "pt" = "en", near?: string) => searchPlaces(q, lang, near).map((p) => p.name);
 const code = (q: string) => searchPlaces(q, "en")[0].code;

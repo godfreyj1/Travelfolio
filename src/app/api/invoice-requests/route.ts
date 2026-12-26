@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { sayer } from "@/i18n/stored";
 import { audit } from "@/lib/audit";
+import { bodyJson } from "@/lib/body";
 import { asLang } from "@/lib/i18n";
 import { requestInvoice } from "@/lib/invoicing";
-import { allow, clientIp } from "@/lib/ratelimit";
+import { allow, visitorKey } from "@/lib/ratelimit";
 import { BillingSchema } from "@/lib/validate";
 
 const Schema = BillingSchema.extend({
@@ -13,9 +14,9 @@ const Schema = BillingSchema.extend({
 });
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => null);
+  const body = await bodyJson(req);
   const say = sayer(asLang(body?.lang));
-  if (!allow(`invoice:${clientIp(req)}`, 10, 15 * 60_000)) return Response.json({ error: say("Too many tries. Wait 15 minutes and try again.") }, { status: 429 });
+  if (!allow(`invoice:${visitorKey(req)}`, 10, 15 * 60_000)) return Response.json({ error: say("Too many tries. Wait 15 minutes and try again.") }, { status: 429 });
   const parsed = Schema.safeParse(body);
   if (!parsed.success) return Response.json({ error: say(parsed.error.issues[0]?.message ?? "Check the form.") }, { status: 400 });
   const { ref, email, note, ...billing } = parsed.data;

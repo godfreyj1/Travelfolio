@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { applyRefundNotice, confirmPayment, findByPaymentRef } from "@/lib/billing";
+import { bodyText } from "@/lib/body";
 import { paystackSigned, refundStatus } from "@/lib/payments";
 import { draftSafely } from "@/lib/pipeline";
 
@@ -7,7 +8,8 @@ export const maxDuration = 300;
 
 /** Paystack notifications. An error answer makes Paystack send the notice again later. */
 export async function POST(req: Request) {
-  const raw = await req.text();
+  const raw = await bodyText(req, 1_000_000);
+  if (raw === null) return new Response("Too large", { status: 413 });
   if (!paystackSigned(raw, req.headers.get("x-paystack-signature"))) return new Response("Bad signature", { status: 401 });
   const { event, data } = JSON.parse(raw);
   if (event === "charge.success") {
