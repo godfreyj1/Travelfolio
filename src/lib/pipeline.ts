@@ -1,10 +1,12 @@
 /** Preview (free, masked) -> payment -> AI draft -> automatic checks -> published. */
 import { draftItinerary } from "./ai";
-import { freeInsights, fullInsights } from "./insights";
+import { paymentsOf } from "./billing";
+import { freeInsights, fullInsights, wishNotes } from "./insights";
 import { afterPlan } from "./deliver";
 import { sendChoice, sendConfirmation } from "./order-mail";
+import { allow } from "./ratelimit";
 import { solve } from "./solver";
-import { getOrder, updateOrder } from "./store";
+import { getOrder, listOrders, updateOrder } from "./store";
 import { allLive, blocks, verifyBlueprint } from "./verify";
 import type { BlueprintDetails, BudgetCheckInput, PlanOption } from "./types";
 
@@ -49,7 +51,7 @@ export async function draftOrder(id: string) {
   }
   const draft = await draftItinerary(order.check, order.details, options[0], order.lang);
   const flights = options[0].lines.find((l) => l.category === "flights")?.amount ?? 0;
-  const insights = [...freeInsights(order.check, flights), ...fullInsights(order.check, options[0])];
+  const insights = [...freeInsights(order.check, flights), ...wishNotes(order.details), ...fullInsights(order.check, options[0])];
   const checks = verifyBlueprint(order.check, order.details, options, Boolean(draft.entry));
   const drafted = await updateOrder(id, (o) => ({
     // Before delivery, a new plan needs a new answer. Afterwards the answer is kept as proof, and only the recheck is out of date.
@@ -70,5 +72,17 @@ export async function draftSafely(id: string) {
     await draftOrder(id);
   } catch (e) {
     console.error("[draft] failed", id, e);
+  }
+}
+
+const RESUME_AFTER = 10 * 60_000; // longer than any draft takes, so one that is still running isn't started twice
+const RESUME_TRIES = 6;
+
+/** Builds paid Blueprints that stopped halfway, because the site was updated at that moment or a supplier failed. */
+export async function resumeDrafts(now = Date.now()): Promise<void> {
+  for (const o of await listOrders()) {
+    const paid = paymentsOf(o).at(-1)?.paidAt;
+    if (o.status !== "paid" || o.cancellation || !paid || now - Date.parse(paid) < RESUME_AFTER || now - Date.parse(paid) > 2 * 864e5) continue;
+    if (allow(`resume:${o.id}`, RESUME_TRIES, 24 * 36e5)) await draftSafely(o.id);
   }
 }

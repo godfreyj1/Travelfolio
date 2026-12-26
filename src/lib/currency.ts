@@ -11,15 +11,20 @@ export const HOME_CURRENCY: Record<string, Currency> = { PT: "EUR", ZA: "ZAR", A
 export const ROUGH_RATE: Record<Currency, number> = { EUR: 1, ZAR: 20, AUD: 1.65, BRL: 6 };
 
 /**
- * Units of a currency for 1 euro. Providers usually quote in EUR/USD; we convert
- * into the traveller's currency. Set FX_EUR_ZAR, FX_EUR_AUD or FX_EUR_BRL in env to override;
- * a live FX feed can replace this later.
+ * Units of a currency for 1 euro. Suppliers quote in euros or dollars; we convert into the
+ * traveller's currency. FX_EUR_ZAR, FX_EUR_AUD or FX_EUR_BRL in the server's settings come first,
+ * then the European Central Bank's latest rate (fetched by nightly.ts), then the rough one.
  */
 export function eurTo(currency: Currency): number {
   if (currency === "EUR") return 1;
   const env = Number(process.env[`FX_EUR_${currency}`]);
-  return Number.isFinite(env) && env > 0 ? env : ROUGH_RATE[currency];
+  return Number.isFinite(env) && env > 0 ? env : bankRates()[currency] ?? ROUGH_RATE[currency];
 }
+
+const g = globalThis as typeof globalThis & { __tfRates?: Record<string, number> };
+/** Units of each currency for 1 euro, once fetched. On globalThis because Next.js can load this module more than once. */
+export const bankRates = (): Record<string, number> => g.__tfRates ?? {};
+export const setBankRates = (rates: Record<string, number>) => void (g.__tfRates = rates);
 
 export function convert(amountEur: number, to: Currency): number {
   return Math.round(amountEur * eurTo(to));

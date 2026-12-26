@@ -121,6 +121,14 @@ export const PT_STORED: Messages = {
   "Included in the lodging line (for example {amount} per room per night in {city}, paid at the property).": "Incluída no alojamento (por exemplo, {amount} por quarto e por noite {city|em}, paga no hotel).", "None expected; to be confirmed.": "Não se prevê nenhuma; a confirmar.",
 
   // Problems with a form
+  "Choose a departure date from today up to two years ahead": "Escolha uma data de partida entre hoje e daqui a dois anos", "Choose a valid date": "Escolha uma data válida",
+  "We couldn't find flights for this trip, so there is nothing to buy yet.": "Não encontrámos voos para esta viagem, por isso ainda não há nada para comprar.", "Go back and change the trip.": "Volte atrás e altere a viagem.",
+  "This trip is too short: the flights land after your stay in the first city would be over.": "Esta viagem é demasiado curta: os voos chegam depois de terminar a estadia na primeira cidade.", "Add at least one night there.": "Acrescente pelo menos uma noite nessa cidade.",
+  "Pick a fare you can change": "Escolha uma tarifa que permita alterações", "You asked for tickets that can be changed.": "Pediu bilhetes que possam ser alterados.",
+  "The flight price in this plan is for the lowest fare, which may not allow changes.": "O preço dos voos neste plano é o da tarifa mais baixa, que pode não permitir alterações.",
+  "On the booking page, choose a fare that allows them and check what it adds before you pay.": "Na página de reserva, escolha uma tarifa que as permita e veja quanto custa a mais antes de pagar.",
+  "Confirm step-free access": "Confirme o acesso sem degraus", "You asked for step-free access.": "Pediu acesso sem degraus.", "We can't check lifts and entrances automatically.": "Não conseguimos verificar elevadores e entradas automaticamente.",
+  "Before you pay, ask the hotel for an accessible room, and ask the airline for assistance at least 48 hours before you fly.": "Antes de pagar, peça ao hotel um quarto acessível e peça assistência à companhia aérea pelo menos 48 horas antes do voo.",
   "Choose a destination": "Escolha um destino", "Trips need to be at least 2 days": "A viagem tem de ter pelo menos 2 dias", "Trips can be up to 60 days": "A viagem pode ter até 60 dias", "Add at least two cities": "Acrescente pelo menos duas cidades",
   "Car drop-off must be after pick-up": "A devolução do carro tem de ser depois do levantamento", "Car pick-up can't be before your trip starts": "O levantamento do carro não pode ser antes do início da viagem", "Car drop-off is after your trip ends": "A devolução do carro é depois do fim da viagem",
   "There is no flight to {city} from where you start, because both use the same airport.": "Não há voo entre o local de partida e {city}, porque usam o mesmo aeroporto.", "Choose another first and last city.": "Escolha outra primeira e última cidade.",

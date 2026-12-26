@@ -1,11 +1,20 @@
 import { z } from "zod";
 import { isCountry } from "./countries";
 import { CURRENCIES } from "./currency";
-import { normalizeCheck } from "./trip";
+import { addDays, normalizeCheck } from "./trip";
 import type { BudgetCheckInput } from "./types";
 
 const cabin = z.enum(["economy", "premium_economy", "business", "first"]);
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/** A day that exists: not 30 February. */
+const realDay = (s: string) => !Number.isNaN(Date.parse(s)) && addDays(s, 0) === s;
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date").refine(realDay, "Choose a valid date");
+
+export const DATE_RANGE = "Choose a departure date from today up to two years ahead";
+/** One day of room at the start, because it can still be yesterday where the visitor lives. */
+export function dateOutOfRange(day: string, now = new Date()): boolean {
+  const utc = now.toISOString().slice(0, 10);
+  return day < addDays(utc, -1) || day > addDays(utc, 2 * 366);
+}
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 10:00");
 
 /** A place from the worldwide list (src/lib/world.ts). */
@@ -78,6 +87,7 @@ export function parseCheck(body: unknown): { check: BudgetCheckInput } | { error
     return { error: i ? `${i.path.join(".")}: ${i.message}` : "Invalid input" };
   }
   const d = parsed.data;
+  if (dateOutOfRange(d.departDate)) return { error: DATE_RANGE };
   if (d.tripType === "single" && !d.destination) return { error: "Choose a destination" };
   if (d.tripType !== "multi" && d.days < 2) return { error: "Trips need to be at least 2 days" };
   if (d.stops.reduce((a, s) => a + s.nights, 0) > 59) return { error: "Trips can be up to 60 days" };

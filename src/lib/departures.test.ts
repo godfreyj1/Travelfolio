@@ -7,6 +7,9 @@ import { budgetCheck, solve } from "./solver";
 import { parseCheck } from "./validate";
 import { findPlace, searchStarts, startFor } from "./world";
 
+// The dates below are fixed, and the form refuses days that have passed.
+vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-26T12:00:00Z") });
+
 afterEach(() => vi.unstubAllEnvs());
 
 const parse = (origin: string, destination: string, over = {}) => {

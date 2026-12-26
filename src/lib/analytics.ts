@@ -17,7 +17,10 @@ export function rangeFor(days: number | null, firstDay: string): Range {
 
 const within = (r: Range) => (day: string) => day >= r.from && day <= r.to;
 const sum = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) * 100) / 100;
-const add = (m: Record<string, number>, k: string, n = 1) => void (m[k] = (m[k] ?? 0) + n);
+/** Counts by name. Names come from ad links, so nothing may be inherited ("constructor"). */
+const counter = (): Record<string, number> => Object.create(null);
+/** Leaves out anything that isn't a number, which a made-up source could store before 26 December 2026. */
+const add = (m: Record<string, number>, k: string, n = 1) => { if (typeof n === "number") m[k] = (m[k] ?? 0) + n; };
 const top = (m: Record<string, number>, n: number) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n);
 export const share = (part: number, whole: number) => (whole ? part / whole : null);
 
@@ -35,11 +38,11 @@ export function analyse(orders: Order[], traffic: Traffic, adSpend: AdSpend[], r
   const byId = new Map(orders.map((o) => [o.id, o]));
   const sourceOf = (id: string) => byId.get(id)?.attribution?.source ?? "unknown";
 
-  const visits: Record<string, number> = {};
-  const checks: Record<string, number> = {};
-  const checksBySource: Record<string, number> = {};
-  const verdicts: Record<string, number> = {};
-  const destinations: Record<string, number> = {};
+  const visits = counter();
+  const checks = counter();
+  const checksBySource = counter();
+  const verdicts = counter();
+  const destinations = counter();
   for (const [day, c] of Object.entries(traffic)) {
     if (!inside(day)) continue;
     for (const [k, n] of Object.entries(c.visits)) add(visits, k, n);

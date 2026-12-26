@@ -141,13 +141,27 @@ export async function createSession(id: string): Promise<string> {
   return `${body}.${sign(key, body)}`;
 }
 
+/** Signed out before they ran out: fingerprint -> when the session would have ended. */
+const ENDED = "ended-sessions.json";
+const fingerprint = (token: string) => createHash("sha256").update(token).digest("hex");
+
+/** Signing out also ends the session here, so a copied cookie stops working. */
+export async function endSession(token: string): Promise<void> {
+  if (!(await readSession(token))) return;
+  const { exp } = JSON.parse(Buffer.from(token.split(".")[0], "base64url").toString());
+  await mutateJson<Record<string, number>, void>(ENDED, {}, (all) => {
+    for (const [k, until] of Object.entries(all)) if (until < Date.now()) delete all[k];
+    all[fingerprint(token)] = exp;
+  });
+}
+
 export async function readSession(token: string): Promise<StaffMember | null> {
   const [body, mac] = token.split(".");
   if (!body || !mac) return null;
   const key = await sessionKey();
   if (!same(mac, sign(key, body))) return null;
   const { id, exp, v } = JSON.parse(Buffer.from(body, "base64url").toString());
-  if (exp < Date.now()) return null;
+  if (exp < Date.now() || Object.hasOwn(await readJson<Record<string, number>>(ENDED, {}), fingerprint(token))) return null;
   const found = await lookup(id);
   return found && same(v, sign(key, found.secret)) ? found.who : null;
 }

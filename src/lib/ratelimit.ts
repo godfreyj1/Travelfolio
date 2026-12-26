@@ -25,3 +25,14 @@ export const clearLimit = (key: string) => void hits.delete(key);
 export const forwardedIp = (h: Pick<Headers, "get">) =>
   (process.env.RENDER ? h.get("cf-connecting-ip") : h.get("x-forwarded-for")?.split(",").pop())?.trim() || "local";
 export const clientIp = (req: Request) => forwardedIp(req.headers);
+
+/** What limits count by. One IPv6 connection gets billions of addresses that share their first four groups, so those count as one visitor. */
+export function visitorKey(req: Request): string {
+  const ip = clientIp(req);
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head, tail] = ip.split("::");
+  const groups = head.split(":").filter(Boolean);
+  const after = tail?.split(":").filter(Boolean) ?? [];
+  if (tail !== undefined) groups.push(...Array<string>(Math.max(0, 8 - groups.length - after.length)).fill("0"), ...after);
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "").toLowerCase()).join(":")}::/64`;
+}

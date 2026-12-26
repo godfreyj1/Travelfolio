@@ -13,7 +13,7 @@ const buy = (lang: string) => POST(new Request("http://localhost/x", { method: "
 beforeEach(async () => {
   process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), "tf-"));
   vi.stubEnv("ALLOW_MOCK_PAYMENTS", "1");
-  await saveOrder({ id: "o1", createdAt: new Date().toISOString(), status: "preview", check: { origin: "LIS", destination: "ROM", stops: [{ code: "ROM", nights: 5 }], days: 6, departDate: "2027-03-01", currency: "EUR", budget: 3000, adults: 1 } } as unknown as Order);
+  await saveOrder({ id: "o1", createdAt: new Date().toISOString(), status: "preview", check: { origin: "LIS", destination: "ROM", stops: [{ code: "ROM", nights: 5 }], days: 6, departDate: new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10), currency: "EUR", budget: 3000, adults: 1 }, options: [{}] } as unknown as Order);
 });
 
 it("doesn't sell Assisted Booking until it's switched on in Settings", async () => {

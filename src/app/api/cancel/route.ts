@@ -1,10 +1,11 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { sayer } from "@/i18n/stored";
+import { bodyJson } from "@/lib/body";
 import { cancelPurchase } from "@/lib/cancel";
 import { asLang } from "@/lib/i18n";
 import { sendCancelNotice } from "@/lib/order-mail";
-import { allow, clientIp } from "@/lib/ratelimit";
+import { allow, visitorKey } from "@/lib/ratelimit";
 
 const Schema = z.object({
   ref: z.string("Enter your booking reference").trim().min(1, "Enter your booking reference").max(40),
@@ -15,9 +16,9 @@ const Schema = z.object({
 
 /** Without `confirm`: what cancelling would mean. With it: records the notice and emails a receipt. */
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => null);
+  const body = await bodyJson(req);
   const say = sayer(asLang(body?.lang));
-  if (!allow(`cancel:${clientIp(req)}`, 20, 15 * 60_000)) return Response.json({ error: say("Too many tries. Wait 15 minutes and try again.") }, { status: 429 });
+  if (!allow(`cancel:${visitorKey(req)}`, 20, 15 * 60_000)) return Response.json({ error: say("Too many tries. Wait 15 minutes and try again.") }, { status: 429 });
   const parsed = Schema.safeParse(body);
   if (!parsed.success) return Response.json({ error: say(parsed.error.issues[0]?.message ?? "Check the form.") }, { status: 400 });
   const { ref, email, name, confirm } = parsed.data;

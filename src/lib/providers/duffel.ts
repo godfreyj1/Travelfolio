@@ -11,14 +11,14 @@
  * other test-mode fares with source "duffel-test" so they are never shown
  * as a live, bookable price.
  */
-import { convert } from "../currency";
+import { bankRates, convert } from "../currency";
 import type { Cabin, FlightLeg, FlightOption, FlightSegment, LegTimes } from "../types";
 import { findPlace } from "../world";
 import type { FlightProvider, SearchContext, Slice } from "./types";
 
 const API = "https://api.duffel.com";
 
-// Rough EUR rates for non-EUR quotes; replace with a live FX feed.
+/** Rough EUR value of one unit, for when the European Central Bank's rate isn't there yet. */
 const TO_EUR: Record<string, number> = { EUR: 1, USD: 0.92, GBP: 1.17, ZAR: 0.05, AUD: 0.61, BRL: 0.165 };
 
 interface DuffelCarrier { name: string; iata_code?: string }
@@ -67,7 +67,8 @@ async function offerRequest(ctx: SearchContext, slices: Array<{ origin: string; 
 }
 
 function priceIn(offer: DuffelOffer, ctx: SearchContext): number | null {
-  const rate = TO_EUR[offer.total_currency];
+  const perEuro = bankRates()[offer.total_currency];
+  const rate = offer.total_currency !== "EUR" && perEuro ? 1 / perEuro : TO_EUR[offer.total_currency];
   if (!rate) return null;
   return convert(Number(offer.total_amount) * rate, ctx.check.currency);
 }

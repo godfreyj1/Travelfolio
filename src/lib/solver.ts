@@ -81,8 +81,12 @@ function cost(ctx: SearchContext, f: FlightOption, stay: Stay, hopsCost: number,
   return { flight: f, stay, transfer: t, acts, flightCost, hopsCost, carCost, extras, sub, buffer, total: sub + buffer };
 }
 
-function score(c: Combo, p: Profile, cap: number) {
+/** The area the traveller asked to stay in, a wish that never outweighs a star or a cabin. */
+const AREA_BONUS = 0.3;
+
+function score(c: Combo, p: Profile, cap: number, area?: string) {
   return (
+    (area && c.stay.tier.endsWith(`-${area}`) ? AREA_BONUS : 0) +
     p.w.cabin * (rank(c.flight.cabinOut) + rank(c.flight.cabinBack)) +
     p.w.hotel * (c.stay.stars - 2) +
     p.w.sights * 0.5 * c.acts.length -
@@ -148,6 +152,8 @@ export interface SolveResult {
   closest?: PlanOption;
   fits: boolean;
   noFlights?: boolean;
+  /** There are flights, but they land after the first stay is over. */
+  tooShort?: boolean;
 }
 
 export async function solve(check: BudgetCheckInput, details?: BlueprintDetails, mode: "quick" | "full" = "full", estimateOnly = false): Promise<SolveResult> {
@@ -179,7 +185,9 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
   ]);
   // Connections must be at least 90 minutes (or the traveller's longer minimum).
   const minConn = Math.max(MIN_CONNECTION_MINUTES, (details?.minLayoverHours ?? 0) * 60);
-  const allFlights = flightLists.flat().filter((f) => f.legs.every((l) => l.times.minConnectionMinutes === undefined || l.times.minConnectionMinutes >= minConn));
+  const connecting = flightLists.flat().filter((f) => f.legs.every((l) => l.times.minConnectionMinutes === undefined || l.times.minConnectionMinutes >= minConn));
+  // A flight that lands when the first stay is already over leaves no night there.
+  const allFlights = connecting.filter((f) => arrivalOffset(f) < ctx.itinerary[0].nights);
 
   // The first hotel night starts when the outbound flight lands, which can be
   // a day or two after departure (overnight long-haul). Search the first stop
@@ -225,11 +233,12 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
   for (const f of allFlights) for (const s of staysByOffset.get(arrivalOffset(f)) ?? []) for (const t of allTransfers) {
     for (let n = 0; n <= maxActs; n++) combos.push(cost(ctx, f, s, hopsCost, carCost, t, actsSorted.slice(0, n)));
   }
-  if (!combos.length) return { options: [], cheapest: null, fits: false, noFlights: true };
+  if (!combos.length) return { options: [], cheapest: null, fits: false, noFlights: true, tooShort: connecting.length > 0 && !allFlights.length };
   const cheapestCombo = combos.reduce((a, b) => (b.total < a.total ? b : a));
   const fits = combos.filter((c) => c.total <= check.budget);
   const cabinSum = (c: Combo) => rank(c.flight.cabinOut) + rank(c.flight.cabinBack);
-  const best = (list: Combo[], p: Profile) => list.sort((a, b) => score(b, p, check.budget) - score(a, p, check.budget))[0];
+  const area = details?.neighbourhood === "any" ? undefined : details?.neighbourhood;
+  const best = (list: Combo[], p: Profile) => list.sort((a, b) => score(b, p, check.budget, area) - score(a, p, check.budget, area))[0];
   const isRequested = (f: FlightOption) => f.cabinOut === reqOut && f.cabinBack === reqBack;
   const plan = (c: Combo, p: Profile) => toPlan(c, p, ctx, hopList, car);
   const options: PlanOption[] = [];
@@ -274,7 +283,9 @@ export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckR
     const connect = tripHub(check);
     return {
       verdict: "unrealistic",
-      message: check.routing === "direct" && connect
+      message: r.tooShort
+        ? "This trip is too short: the flights land after your stay in the first city would be over. Add at least one night there."
+        : check.routing === "direct" && connect
         ? `We couldn't find direct flights from ${connect.home.city} for this trip. Choose "flexible routing" to connect through a larger airport such as ${connect.hub.city}.`
         : check.routing === "direct"
         ? "We couldn't find direct flights for this routing. Choose \"flexible routing\" to include connections of 90 minutes or more."

@@ -3,6 +3,7 @@ import { audit } from "@/lib/audit";
 import { afterPlan } from "@/lib/deliver";
 import { sendChoice } from "@/lib/order-mail";
 import { draftOrder } from "@/lib/pipeline";
+import { plansOk } from "@/lib/plan-edits";
 import { can } from "@/lib/staff";
 import { getOrder, updateOrder } from "@/lib/store";
 
@@ -21,6 +22,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[i
 
   switch (body.action) {
     case "save": {
+      if (body.options !== undefined && !plansOk(body.options)) return Response.json({ error: "Not saved. Every booking link must start with https:// and every amount must be a number." }, { status: 400 });
       const saved = await updateOrder(id, (o) => ({
         reviewerNotes: typeof body.reviewerNotes === "string" ? body.reviewerNotes : order.reviewerNotes,
         entry: body.entry ?? order.entry,
