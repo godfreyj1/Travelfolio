@@ -7,7 +7,7 @@ const BOTS = /bot\b|bot\/|crawl|spider|slurp|inspectiontool|google-|mediapartner
 
 /**
  * Whether someone opening an English address should get the Portuguese page.
- * Their own choice wins. Without one, a visitor in Portugal does, except when
+ * Their own choice wins. Without one, a visitor in Portugal or Brazil does, except when
  * following a link from our own pages, and never a search engine or link
  * preview: those must be able to read both versions from any country.
  */
@@ -19,7 +19,7 @@ export function preferPortuguese(v: { choice?: string; userAgent: string | null;
   try {
     if (v.referer && v.host && new URL(v.referer).host === v.host) return false;
   } catch { /* odd referer: treat as none */ }
-  return v.country() === "PT";
+  return ["PT", "BR"].includes(v.country() ?? "");
 }
 
 /** Orders keep the language of the link the customer was given. */

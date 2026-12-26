@@ -1,6 +1,6 @@
 # Legal pages
 
-`/privacy`, `/terms` and `/cookies`, and the same under `/pt`. This isn't legal advice: lawyers for Portugal, South Africa and Australia have to approve the text before launch.
+`/privacy`, `/terms` and `/cookies`, and the same under `/pt`. This isn't legal advice: lawyers for Portugal, South Africa, Australia and Brazil have to approve the text before launch.
 
 ## Changing the text
 - The text is in `src/content/legal/en.ts` and `pt.ts`. Change both; a test checks that they have the same sections.
@@ -35,7 +35,7 @@ One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks D
 - **Unpaid trips** are kept, with any name and email typed in, until someone asks for deletion. The privacy policy says so, but the GDPR expects a time limit.
 
 ## Questions for the lawyers
-0. Does our checkout consent, confirmed by email before delivery, validly end the 14-day right when the Blueprint is delivered, in all three countries? May we end the trade-off refund once the customer accepts, and leave later price rises out of it?
+0. Does our checkout consent, confirmed by email before delivery, validly end the 14-day right when the Blueprint is delivered, in every launch country? May we end the trade-off refund once the customer accepts, and leave later price rises out of it?
 1. Is the Blueprint digital content or a service for the right to cancel, and is the checkout wording right?
 2. Do links to book flights and stays together make this a "linked travel arrangement", or require registration as a travel agency (Decreto-Lei 17/2018)?
 3. **Company details.** [Article 171 of the Código das Sociedades Comerciais](https://informador.pt/legislacao/lexit/codigos/direito-comercial/codigo-das-sociedades-comerciais/titulo-i-parte-geral-2/capitulo-xiv-publicidade-de-actos-sociais/artigo-171-o-mencoes-em-actos-externos/) names websites. It asks for the company's name, type, registered office, registry office, registration number and NIPC, and for a sociedade por quotas also its share capital. [Article 528](https://informador.pt/legislacao/lexit/codigos/direito-comercial/codigo-das-sociedades-comerciais/titulo-vii-disposicoes-penais/artigo-528-o-ilicitos-de-mera-ordenacao-social/) sets a fine of €250 to €1,500 for leaving them out. We read these on an unofficial site (22 December 2026). The terms show all of these; proofs of payment and emails show fewer. Is that enough, and is Vila Nova de Gaia, which registered the company's last change, the right office to name? If any of the capital is unpaid, the paid amount must be shown too.
@@ -45,3 +45,8 @@ One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks D
 7. The company's registered purpose and main activity code (CAE 70200) are business consulting. Do they cover selling trip planning to consumers online, or must they be changed first?
 8. Is the Lisbon arbitration centre the right one to name?
 9. **Australia.** Does the Privacy Act 1988 apply to the Portuguese company, given its exemption for small businesses? A bill to change that Act was out for consultation in September 2026. Is the wording on the Australian Consumer Law in the terms enough, and does the refund section fit with it?
+10. **Brazil.** Read on 26 December 2026.
+    - Article 49 of the Consumer Protection Code lets consumers withdraw within 7 days of an online purchase. We found no exception for digital content that has been delivered. Does losing the right on delivery, agreed at checkout, hold in Brazil? If not, a Brazilian customer could read the Blueprint and still get the fee back within 7 days. The terms promise the rights in the Code without settling this.
+    - Does [Decree 7.962/2013](https://planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm) need more on the site? It asks for the company's details in a prominent place, extra costs in the price (we mention the IOF tax beside the pay button), a contract summary, and withdrawal with the same tool as the purchase.
+    - Does the LGPD apply to the Portuguese company, and does it then need a named person in charge (encarregado)? Brazil and the EU have recognised each other's data protection since January 2026 ([White & Case](https://www.whitecase.com/insight-alert/mutual-adequacy-between-eu-and-brazil-new-era-transatlantic-data-transfers)).
+    - Is the text good enough in European Portuguese, or do Brazilian consumers need a Brazilian version?

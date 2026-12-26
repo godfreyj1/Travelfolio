@@ -37,6 +37,16 @@ Read on 23 December 2026 from the [Australian Taxation Office](https://www.ato.g
 - There is a simplified registration for sellers abroad who don't need to claim GST back.
 - Before the limit is reached, register, then add `AU 10` and the number under **Admin → Settings → VAT → Countries whose own VAT you charge**. Nothing in Travelfolio warns you when the limit is near: check the Australia figures in Analytics each month. Invoices for these sales have to be made by hand, as with any other country's own VAT ([PRIMAVERA.md](PRIMAVERA.md)).
 
+## Brazil (CBS and IBS)
+Read on 26 December 2026. **Ask an accountant who knows Brazilian tax before selling there: the rules are changing and the sources disagree.**
+- Brazil is replacing its sales taxes with two new ones, CBS and IBS. A court-approved agreement of 21 December 2026 moved the start of collection from 1 January to 1 March 2027; the full court still has to confirm it ([Central do Varejo](https://centraldovarejo.com.br/toffoli-homologa-acordo-e-adia-para-marco-a-cobranca-da-cbs-e-do-ibs/)).
+- [Complementary Law 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm), articles 21 and 23, tells suppliers abroad to register in some cases. If they don't, the tax is held back when the money leaves Brazil.
+- One guide says suppliers of digital services abroad must register **from the first sale, with no minimum** ([VATCalc](https://www.vatcalc.com/brazil/brazil-vat-non-resident-digital-services-providers-marketplaces-2026/)). Another says it is still unclear who must register and how ([Anrok, 23 December 2026](https://www.anrok.com/resources/brazil-cbs-ibs-non-resident-outlook)).
+- The expected rate in 2027 is about 10.5% (Anrok), rising until 2033. Prices include it, so the R$ prices would stay the same and we would keep less.
+- Once registered, add `BR`, the rate and the number under **Admin → Settings → VAT → Countries whose own VAT you charge**. Invoices for these sales have to be made by hand ([PRIMAVERA.md](PRIMAVERA.md)).
+- Ask too about taxes that apply before March 2027, and who pays them.
+- **IOF** is separate: a 3.5% tax that the customer's bank or card company adds to payments abroad. We don't collect it.
+
 ## Proof
 The list of proofs and the "two that agree" rule come from arts. 24b and 24f of Regulation 282/2011. They are written for electronic services; we use them for every sale. For businesses outside the EU, art. 18 asks for a certificate from their tax authority or their business number plus reasonable checks. Travelfolio stores the number but can't check it.
 

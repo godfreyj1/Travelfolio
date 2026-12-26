@@ -2,22 +2,22 @@ import type { Lang } from "./i18n";
 import type { Currency } from "./types";
 
 /** Every currency we sell in, in the order the admin shows them. */
-export const CURRENCIES = ["ZAR", "EUR", "AUD"] as const satisfies readonly Currency[];
+export const CURRENCIES = ["ZAR", "EUR", "AUD", "BRL"] as const satisfies readonly Currency[];
 
-/** The countries trips can start from (Godfrey, 25 December 2026), with the currency people there pay in. */
-export const HOME_CURRENCY: Record<string, Currency> = { PT: "EUR", ZA: "ZAR", AU: "AUD" };
+/** The countries trips can start from (Godfrey, 25 and 26 December 2026), with the currency people there pay in. */
+export const HOME_CURRENCY: Record<string, Currency> = { PT: "EUR", ZA: "ZAR", AU: "AUD", BR: "BRL" };
 
-/** Rough units of each currency for 1 euro (the European Central Bank had 19.10 and 1.6458 on 22 December 2026). */
-export const ROUGH_RATE: Record<Currency, number> = { EUR: 1, ZAR: 20, AUD: 1.65 };
+/** Rough units of each currency for 1 euro (the European Central Bank had 18.98, 1.6412 and 6.0418 on 24 December 2026). */
+export const ROUGH_RATE: Record<Currency, number> = { EUR: 1, ZAR: 20, AUD: 1.65, BRL: 6 };
 
 /**
  * Units of a currency for 1 euro. Providers usually quote in EUR/USD; we convert
- * into the traveller's currency. Set FX_EUR_ZAR or FX_EUR_AUD in env to override;
+ * into the traveller's currency. Set FX_EUR_ZAR, FX_EUR_AUD or FX_EUR_BRL in env to override;
  * a live FX feed can replace this later.
  */
 export function eurTo(currency: Currency): number {
   if (currency === "EUR") return 1;
-  const env = Number(currency === "ZAR" ? process.env.FX_EUR_ZAR : process.env.FX_EUR_AUD);
+  const env = Number(process.env[`FX_EUR_${currency}`]);
   return Number.isFinite(env) && env > 0 ? env : ROUGH_RATE[currency];
 }
 
@@ -29,8 +29,8 @@ export function toEur(amount: number, from: Currency): number {
   return amount / eurTo(from);
 }
 
-/** Rand always looks the way South Africans write it; the others follow the page's language. In English, Australian dollars show as A$, so nobody takes them for US dollars. */
-const numberLocale = (currency: Currency, lang: Lang) => (currency === "ZAR" ? "en-ZA" : lang === "pt" ? "pt-PT" : "en-IE");
+/** Rand always looks the way South Africans write it, and reais on Portuguese pages the way Brazilians do; the others follow the page's language. In English, Australian dollars show as A$, so nobody takes them for US dollars. */
+const numberLocale = (currency: Currency, lang: Lang) => (currency === "ZAR" ? "en-ZA" : lang === "en" ? "en-IE" : currency === "BRL" ? "pt-BR" : "pt-PT");
 
 export function fmt(amount: number, currency: Currency, lang: Lang = "en"): string {
   return new Intl.NumberFormat(numberLocale(currency, lang), {
@@ -54,11 +54,12 @@ export interface FeeTable {
   assisted: number;
 }
 
-/** Planning fees: euro and rand from the business case, section 4; Australian dollars set near the euro prices. The admin settings page can change them. */
+/** Planning fees: euro and rand from the business case, section 4; Australian dollars set near the euro prices, reais near the rand prices (Godfrey, 26 December 2026). The admin settings page can change them. */
 export const DEFAULT_FEES: Record<Currency, FeeTable> = {
   EUR: { short: 29, long: 49, assisted: 79 },
   ZAR: { short: 490, long: 850, assisted: 1350 },
   AUD: { short: 49, long: 79, assisted: 129 },
+  BRL: { short: 149, long: 269, assisted: 429 },
 };
 
 export function planningFee(tier: "blueprint" | "assisted", days: number, currency: Currency, fees = DEFAULT_FEES): number {

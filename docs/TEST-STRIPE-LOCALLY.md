@@ -1,6 +1,6 @@
 # Test a Stripe payment on your own computer
 
-This runs Travelfolio on your machine with your **Stripe test** secret key and walks through one South African (ZAR) order. Euro orders work the same way. No real money moves in test mode.
+This runs Travelfolio on your machine with your **Stripe test** secret key and walks through one South African (ZAR) order. Orders in other currencies work the same way. No real money moves in test mode.
 
 ## 1. Install the tools (once)
 - **Node.js 22 LTS**: https://nodejs.org (choose the LTS installer).
@@ -67,3 +67,12 @@ Stripe can't send notifications to your own computer. If you close the page befo
 | "Payment could not be started" | Stripe rejected the request. Check the terminal for the message from Stripe, often a wrong key. |
 | "We couldn't confirm your payment" | The payment didn't succeed or was cancelled. Try again with the success test card. |
 | Order stuck at "being built" | Refresh `/admin` after a minute; check the terminal for errors. |
+
+## Payments in reais, with Pix
+Pix is the instant bank payment most Brazilians use. [Stripe offers it to businesses in Portugal](https://docs.stripe.com/payments/pix), for payments in reais only. The code needs nothing extra.
+
+1. In the Stripe dashboard, open **Settings → Payment methods** and switch on **Pix**, in test mode and later in live mode. Stripe may review the request.
+2. Choose **From: São Paulo**, go to checkout and select Pix. Use `000.000.000-00` as the test CPF, then **Simulate scan**.
+3. Pix can confirm after the customer has left the page, so the notification `checkout.session.async_payment_succeeded` must be on ([ADMIN.md](ADMIN.md)).
+
+Pix refunds must be made within 90 days of the payment. Stripe adds the 3.5% IOF tax on top of our price in the customer's banking app. Cards from Brazil also work when no Pix is offered. We don't offer payment in instalments.

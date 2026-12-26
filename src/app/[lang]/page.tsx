@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import BudgetCheckForm from "@/components/BudgetCheckForm";
 import JsonLd from "@/components/JsonLd";
 import { translator } from "@/i18n";
-import { DEFAULT_FEES, fmtExact } from "@/lib/currency";
+import { CURRENCIES, DEFAULT_FEES, fmtExact } from "@/lib/currency";
 import { asLang, href, type Lang } from "@/lib/i18n";
 import { pageMeta, schemaPrices, serviceSchema, siteSchema } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
@@ -29,12 +29,15 @@ const steps = [
 
 const blueprintPrice = (fees: typeof DEFAULT_FEES, c: Currency, lang: Lang) => `${fmtExact(fees[c].short, c, lang)} / ${fmtExact(fees[c].long, c, lang)}`;
 
+/** The same price in every currency but the euro, which is shown large. */
+const inOthers = (show: (c: Currency) => string) => CURRENCIES.filter((c) => c !== "EUR").map(show).join(" · ");
+
 const tiersFor = (fees: typeof DEFAULT_FEES, lang: Lang, sellAssisted: boolean) => {
   const t = translator(lang);
   return [
-  { name: t("Free Budget Check"), eur: fmtExact(0, "EUR", lang), others: `${fmtExact(0, "ZAR", lang)} · ${fmtExact(0, "AUD", lang)}`, what: t("Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips."), how: t("Instant estimate") },
-  { name: t("Trip Blueprint"), eur: blueprintPrice(fees, "EUR", lang), others: `${blueprintPrice(fees, "ZAR", lang)} · ${blueprintPrice(fees, "AUD", lang)}`, what: t("Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days."), how: t("Built and checked automatically in about a minute"), featured: true },
-  ...(sellAssisted ? [{ name: t("Assisted Booking"), eur: fmtExact(fees.EUR.assisted, "EUR", lang), others: `${fmtExact(fees.ZAR.assisted, "ZAR", lang)} · ${fmtExact(fees.AUD.assisted, "AUD", lang)}`, what: t("Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name."), how: t("Booking assistant by phone") }] : []),
+  { name: t("Free Budget Check"), eur: fmtExact(0, "EUR", lang), others: inOthers((c) => fmtExact(0, c, lang)), what: t("Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips."), how: t("Instant estimate") },
+  { name: t("Trip Blueprint"), eur: blueprintPrice(fees, "EUR", lang), others: inOthers((c) => blueprintPrice(fees, c, lang)), what: t("Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days."), how: t("Built and checked automatically in about a minute"), featured: true },
+  ...(sellAssisted ? [{ name: t("Assisted Booking"), eur: fmtExact(fees.EUR.assisted, "EUR", lang), others: inOthers((c) => fmtExact(fees[c].assisted, c, lang)), what: t("Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name."), how: t("Booking assistant by phone") }] : []),
   ];
 };
 

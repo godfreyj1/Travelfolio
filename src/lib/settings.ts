@@ -8,7 +8,7 @@ import { DEFAULT_VAT, type VatSettings } from "./vat";
 export interface AdSpend {
   id: string;
   date: string; // YYYY-MM-DD
-  market: Currency; // EUR = Portugal/EU, ZAR = South Africa, AUD = Australia
+  market: Currency; // EUR = Portugal/EU, ZAR = South Africa, AUD = Australia, BRL = Brazil
   source: string; // matches the utm_source used on the ad links
   amount: number;
   currency: Currency; // the currency the ads were paid in
@@ -48,4 +48,4 @@ export function changeSettings(fn: (s: Settings) => Partial<Settings>): Promise<
 
 export const sellerNow = (s: Settings): Seller => ({ ...s.seller, vatNumber: s.vat.number, vatRate: s.vat.number ? s.vat.rate : 0 });
 
-export const MARKET_LABEL: Record<Currency, string> = { EUR: "Portugal / EU", ZAR: "South Africa", AUD: "Australia" };
+export const MARKET_LABEL: Record<Currency, string> = { EUR: "Portugal / EU", ZAR: "South Africa", AUD: "Australia", BRL: "Brazil" };

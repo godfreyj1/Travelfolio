@@ -45,7 +45,7 @@ export default function PlacePicker({ id, label, shown, near, start, exclude, au
   // Earlier results stay up while the next ones load, so the list doesn't flicker.
   const places = open ? (answer.places ?? []).filter((p) => p.code !== exclude) : [];
   const ready = answer.key === key;
-  const note = ready && !answer.places ? t("We couldn't load the cities. Check your connection and try again.") : ready && !places.length ? t(start ? "Trips start in Portugal, South Africa or Australia for now. Try the nearest larger town there." : "No place found. Try the nearest larger town, or the country.") : !places.length ? t("Searching…") : "";
+  const note = ready && !answer.places ? t("We couldn't load the cities. Check your connection and try again.") : ready && !places.length ? t(start ? "Trips start in Portugal, South Africa, Australia or Brazil for now. Try the nearest larger town there." : "No place found. Try the nearest larger town, or the country.") : !places.length ? t("Searching…") : "";
 
   function pick(p: PlaceChoice) {
     setTyped(null);

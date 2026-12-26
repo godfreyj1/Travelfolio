@@ -24,7 +24,7 @@ it("links the languages of a page only once it has more than one", () => {
   const pt = pageMeta("/", { title: "t", description: "d" }, "pt");
   expect(pt.alternates).toEqual({
     canonical: "https://example.com/pt",
-    languages: { en: "https://example.com/", "pt-PT": "https://example.com/pt", "x-default": "https://example.com/" },
+    languages: { en: "https://example.com/", pt: "https://example.com/pt", "x-default": "https://example.com/" },
   });
   expect(sitemap().map((p) => p.url)).toContain("https://example.com/pt");
 });
@@ -36,7 +36,7 @@ it("never lists private pages", () => {
 it("gives Google the same prices as the site, in every currency", () => {
   const p = schemaPrices(DEFAULT_FEES);
   const { offers } = serviceSchema([{ name: "Short", description: "", prices: p.short }], "d");
-  expect(offers.map((o) => [o.price, o.priceCurrency])).toEqual([[490, "ZAR"], [29, "EUR"], [49, "AUD"]]);
+  expect(offers.map((o) => [o.price, o.priceCurrency])).toEqual([[490, "ZAR"], [29, "EUR"], [49, "AUD"], [149, "BRL"]]);
 });
 
 it("has the images the metadata points at", () => {

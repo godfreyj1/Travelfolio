@@ -66,7 +66,7 @@ export const DetailsSchema = z.object({
   billing: BillingSchema.optional(),
   country: z.string("Choose the country you live in").refine(isCountry, "Choose the country you live in"),
   business: z.boolean().optional(),
-  phone: z.string().trim().regex(/^\+[1-9][\d ()-]{6,20}$/, "Enter your phone number with the country code, such as +351, +27 or +61").optional(),
+  phone: z.string().trim().regex(/^\+[1-9][\d ()-]{6,20}$/, "Enter your phone number with the country code, such as +351, +27, +61 or +55").optional(),
   callTime: z.enum(["any", "morning", "afternoon", "evening", "weekend"]).optional(),
 }).refine((d) => !d.business || d.billing?.taxNumber, "Enter your company's VAT or tax number, or untick the business box");
 

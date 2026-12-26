@@ -10,7 +10,7 @@ const mail = `[${C.email}](mailto:${C.email})`;
 export const en: LegalTexts = {
   updatedLabel: "Last updated",
   contents: "On this page",
-  draft: "**Draft.** Lawyers for Portugal, South Africa and Australia still have to review this text before launch.",
+  draft: "**Draft.** Lawyers for Portugal, South Africa, Australia and Brazil still have to review this text before launch.",
   pages: {
     privacy: {
       title: "Privacy Policy",
@@ -53,7 +53,7 @@ export const en: LegalTexts = {
           "We share only what each one needs for its task. Which of these are used depends on your trip and order.",
           { head: ["Who", "What for", "What they get"], rows: [
             ["**Render** (USA), with servers in Frankfurt, Germany, and **Cloudflare**, which Render uses", "Runs the website and stores its data", "Everything stored on the site, and technical data such as your internet address"],
-            ["**Stripe**", "Takes payments and makes refunds", "Your email, the amount, an order number, and the card and billing details you type on Stripe's page. See [Stripe's privacy policy](https://stripe.com/privacy)"],
+            ["**Stripe**", "Takes payments and makes refunds", "Your email, the amount, an order number, and the card and billing details you type on Stripe's page. If you pay with Pix, also your CPF, and its partner Ebanx handles the payment. See [Stripe's privacy policy](https://stripe.com/privacy)"],
             ["**Anthropic**", "AI for the day-by-day plan and entry notes", "The trip details listed above, without your name or contact details"],
             ["**Duffel** (United Kingdom)", "Flight prices", "Route, dates, cabin, number of adults and children's ages. No names or contact details"],
             ["**Google Maps**", "Journey times", "City names only"],
@@ -105,6 +105,11 @@ export const en: LegalTexts = {
           "Your information is stored in Germany and handled in the countries listed above, under law or contracts that protect it.",
           "If you aren't happy with our answer, you can complain to the [Office of the Australian Information Commissioner](https://www.oaic.gov.au).",
         ] },
+        { id: "brazil", title: "If you are in Brazil", body: [
+          `Where Brazil's General Data Protection Law (LGPD) applies, we are the "controller" and you have the rights it gives you. They include to know whether we handle your data, to see, correct, move or delete it, and to know who we share it with. Write to ${mail} to use them.`,
+          "Your information is stored in Germany and handled in the countries listed above, under law or contracts that protect it. Brazil and the European Union each recognise that the other protects personal data adequately.",
+          "You can complain to Brazil's [National Data Protection Authority (ANPD)](https://www.gov.br/anpd).",
+        ] },
         { id: "security", title: "Keeping your data safe", body: [
           "The site uses encrypted connections, staff see only what their role needs, and we log when staff open a customer's details for a call.",
           "**Your trip page opens for anyone who has its link.** It has no password, and it shows your trip and proof of payment, including your name. Share the link only with people you trust.",
@@ -140,7 +145,7 @@ export const en: LegalTexts = {
         ] },
         { id: "buying", title: "Buying from us", body: [
           "You must be at least 18 and give correct details. You can go back and change your order until you pay. The contract starts when your payment is confirmed. You can buy in English or Portuguese.",
-          "The price is shown before you pay, in euro, rand or Australian dollars, and includes any VAT. Stripe handles the payment. Your proof of payment is on your trip page, and you can [ask for your invoice](/invoice).",
+          "The price is shown before you pay, in euro, rand, Australian dollars or reais, and includes any VAT. If you pay in reais, your bank or card company may add Brazil's IOF tax, because we're outside Brazil. Stripe handles the payment. Your proof of payment is on your trip page, and you can [ask for your invoice](/invoice).",
           "A Blueprint is usually ready within minutes of payment, on your trip page. We open it once our email confirming your purchase has been sent. If that email can't be sent, your trip page lets you correct your address, and we keep trying. If we can't complete it automatically, we'll contact you to change the trip or refund you. Assisted Booking calls start once the Blueprint is ready.",
         ] },
         { id: "prices", title: "Prices and information in your Blueprint", body: [
@@ -198,8 +203,9 @@ export const en: LegalTexts = {
           "Consumers can take a dispute to an alternative dispute resolution body. For our address in Cascais, that is the [Lisbon Consumer Dispute Arbitration Centre](https://www.centroarbitragemlisboa.pt), Rua dos Douradores 116, 2.º, 1100-207 Lisbon. You can find others at [consumidor.gov.pt](https://www.consumidor.gov.pt).",
         ] },
         { id: "law", title: "Law and courts", body: [
-          "Portuguese law applies. If you're a consumer, you also keep the protection of the mandatory laws of the country you live in, such as South Africa's or Australia's consumer laws, and you can go to the courts there.",
+          "Portuguese law applies. If you're a consumer, you also keep the protection of the mandatory laws of the country you live in, such as the consumer laws of South Africa, Australia or Brazil, and you can go to the courts there.",
           "**In Australia**, the Australian Consumer Law gives consumers guarantees that nothing in these terms excludes or limits. Among other things, we must provide our service with due care and skill, and you may be entitled to a refund if there is a major problem with it.",
+          "**In Brazil**, the Consumer Protection Code (Código de Defesa do Consumidor) lets consumers withdraw from an online purchase within 7 days. Nothing in these terms excludes or limits the rights it gives you.",
         ] },
         { id: "changes", title: "Privacy and changes", body: [
           "Our [Privacy Policy](/privacy) and [Cookie Policy](/cookies) explain how we handle your data.",

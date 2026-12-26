@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 const parse = (origin: string, destination: string, over = {}) => {
   const currency = HOME_CURRENCY[findPlace(origin)?.country ?? "PT"] ?? "EUR";
-  return parseCheck({ origin, destination, departDate: "2027-05-10", days: 10, cabin: "economy", adults: 1, rooms: 1, budget: { EUR: 9000, ZAR: 180000, AUD: 15000 }[currency], currency, ...over });
+  return parseCheck({ origin, destination, departDate: "2027-05-10", days: 10, cabin: "economy", adults: 1, rooms: 1, budget: { EUR: 9000, ZAR: 180000, AUD: 15000, BRL: 54000 }[currency], currency, ...over });
 };
 const trip = (origin: string, destination: string, over = {}) => {
   const r = parse(origin, destination, over);
@@ -21,10 +21,12 @@ const trip = (origin: string, destination: string, over = {}) => {
 const names = (q: string, near?: string) => searchStarts(q, "en", near).map((p) => p.name);
 const hub = (home: string, far: string) => hubFor(findPlace(home)!, findPlace(far)!)?.code;
 
-it("lists the cities with an airport in the three countries, and no others", () => {
+it("lists the cities with an airport in the launch countries, and no others", () => {
   expect(names("", "ZA")).toEqual(expect.arrayContaining(["Johannesburg", "Durban", "Gqeberha (Port Elizabeth)", "Bloemfontein", "East London", "George", "Kimberley", "Upington", "Mthatha", "Polokwane", "Richards Bay", "Kathu (Sishen)", "Plettenberg Bay", "Margate"]));
   expect(names("", "PT")).toEqual(expect.arrayContaining(["Lisbon", "Porto", "Madeira (Funchal)", "Porto Santo (Madeira)", "Ponta Delgada (Azores)", "Pico (Azores)", "Flores (Azores)"]));
   expect(names("", "AU")).toEqual(expect.arrayContaining(["Sydney", "Hobart", "Darwin", "Cairns", "Canberra", "Kalgoorlie", "Wagga Wagga", "Sunshine Coast", "Broken Hill"]));
+  expect(names("", "BR")).toEqual(expect.arrayContaining(["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Fernando de Noronha", "Caxias do Sul", "Dourados"]));
+  expect(names("", "BR")).not.toEqual(expect.arrayContaining(["Sorocaba"]));
   for (const country of Object.keys(HOME_CURRENCY)) for (const p of searchStarts("", "en", country)) {
     expect(startFor(p.code)?.code, p.name).toBe(p.code);
     expect(p.country).toBe(country);
@@ -42,18 +44,20 @@ it("finds a departure city by old name, code, country or a town nearby", () => {
   expect([startFor("G964712")?.code, startFor("TYO")]).toEqual(["PBZ", undefined]);
 });
 
-it("refuses a start outside the three countries, in Portuguese too", () => {
+it("refuses a start outside the launch countries, in Portuguese too", () => {
   const r = parse("MAD", "TYO");
-  expect(r).toHaveProperty("error", expect.stringContaining("Portugal, South Africa or Australia"));
-  if ("error" in r) expect(sayer("pt")(r.error)).toBe("Por agora, as viagens começam em Portugal, na África do Sul ou na Austrália. Escolha uma cidade de partida da lista.");
+  expect(r).toHaveProperty("error", expect.stringContaining("Portugal, South Africa, Australia or Brazil"));
+  if ("error" in r) expect(sayer("pt")(r.error)).toBe("Por agora, as viagens começam em Portugal, na África do Sul, na Austrália ou no Brasil. Escolha uma cidade de partida da lista.");
 });
 
 it("connects smaller cities through a larger airport in their own country", () => {
   expect([hub("BFN", "LON"), hub("PLZ", "TYO"), hub("DUR", "LON"), hub("HOR", "PAR"), hub("CNS", "LON"), hub("HBA", "TYO"), hub("KGI", "DPS")]).toEqual(["JNB", "JNB", "JNB", "LIS", expect.stringMatching(/BNE|SYD|ADL|PER/), expect.stringMatching(/MEL|SYD/), "PER"]);
+  expect([hub("BSB", "LON"), hub("CGR", "TYO"), hub("CXJ", "LIS")]).toEqual([expect.stringMatching(/SAO|RIO/), "SAO", expect.stringMatching(/SAO|RIO/)]);
+  expect([hub("REC", "LIS"), hub("BSB", "LIS"), hub("SAO", "OPO"), hub("MAO", "BSB"), hub("CWB", "SAO")]).toEqual(Array(5).fill(undefined));
   expect([hub("JNB", "LON"), hub("BFN", "JNB"), hub("DUR", "CPT"), hub("DUR", "DXB"), hub("FAO", "LON"), hub("FNC", "PAR"), hub("LIS", "NYC")]).toEqual(Array(7).fill(undefined));
 });
 
-it.each(["DUR", "PLZ", "BFN", "UTN", "FNC", "HOR", "PXO", "CNS", "HBA", "DRW", "KGI"])("plans trips from %s, with the connection in the price and at least 90 minutes long", async (origin) => {
+it.each(["DUR", "PLZ", "BFN", "UTN", "FNC", "HOR", "PXO", "CNS", "HBA", "DRW", "KGI", "MAO", "CXJ", "FEN"])("plans trips from %s, with the connection in the price and at least 90 minutes long", async (origin) => {
   for (const destination of ["LON", "TYO"]) {
     const check = trip(origin, destination);
     const { options } = await solve(check, defaultDetails(check), "full");
