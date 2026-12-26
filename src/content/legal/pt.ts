@@ -7,7 +7,7 @@ const mail = `[${C.email}](mailto:${C.email})`;
 export const pt: LegalTexts = {
   updatedLabel: "Última atualização",
   contents: "Nesta página",
-  draft: "**Versão provisória.** Este texto ainda tem de ser revisto por advogados em Portugal, na África do Sul e na Austrália antes do lançamento.",
+  draft: "**Versão provisória.** Este texto ainda tem de ser revisto por advogados em Portugal, na África do Sul, na Austrália e no Brasil antes do lançamento.",
   pages: {
     privacy: {
       title: "Política de Privacidade",
@@ -50,7 +50,7 @@ export const pt: LegalTexts = {
           "Partilhamos com cada entidade apenas o que é necessário para a sua tarefa. As entidades envolvidas dependem da sua viagem e da sua encomenda.",
           { head: ["Quem", "Para quê", "O que recebe"], rows: [
             ["**Render** (EUA), com servidores em Frankfurt, na Alemanha, e **Cloudflare**, utilizada pela Render", "Alojar o site e guardar os seus dados", "Tudo o que está guardado no site e dados técnicos, como o seu endereço de internet"],
-            ["**Stripe**", "Receber pagamentos e fazer reembolsos", "O seu email, o valor, um número de encomenda e os dados do cartão e de faturação que escrever na página da Stripe. Consulte a [política de privacidade da Stripe](https://stripe.com/privacy)"],
+            ["**Stripe**", "Receber pagamentos e fazer reembolsos", "O seu email, o valor, um número de encomenda e os dados do cartão e de faturação que escrever na página da Stripe. Se pagar com Pix, também o seu CPF, e o pagamento é tratado pela Ebanx, parceira da Stripe. Consulte a [política de privacidade da Stripe](https://stripe.com/privacy)"],
             ["**Anthropic**", "IA para o plano dia a dia e as notas de entrada", "Os dados da viagem indicados acima, sem o seu nome nem os seus contactos"],
             ["**Duffel** (Reino Unido)", "Preços de voos", "Percurso, datas, classe, número de adultos e idades das crianças. Sem nomes nem contactos"],
             ["**Google Maps**", "Tempos de percurso", "Apenas nomes de cidades"],
@@ -102,6 +102,11 @@ export const pt: LegalTexts = {
           "As suas informações são guardadas na Alemanha e tratadas nos países indicados acima, ao abrigo de leis ou contratos que as protegem.",
           "Se não ficar satisfeito com a nossa resposta, pode apresentar queixa ao [Office of the Australian Information Commissioner](https://www.oaic.gov.au).",
         ] },
+        { id: "brazil", title: "Se estiver no Brasil", body: [
+          `Quando se aplica a Lei Geral de Proteção de Dados (LGPD) brasileira, somos o "controlador" e tem os direitos que ela lhe dá. Incluem saber se tratamos os seus dados, consultá-los, corrigi-los, transferi-los ou apagá-los, e saber com quem os partilhamos. Escreva para ${mail} para os exercer.`,
+          "As suas informações são guardadas na Alemanha e tratadas nos países indicados acima, ao abrigo de leis ou contratos que as protegem. O Brasil e a União Europeia reconhecem, cada um, que o outro protege adequadamente os dados pessoais.",
+          "Pode apresentar queixa à [Autoridade Nacional de Proteção de Dados (ANPD)](https://www.gov.br/anpd) do Brasil.",
+        ] },
         { id: "security", title: "Como protegemos os seus dados", body: [
           "O site utiliza ligações encriptadas, cada pessoa da equipa vê apenas o que a sua função exige, e fica registado quando alguém abre os dados de um cliente para fazer uma chamada.",
           "**A página da sua viagem abre a qualquer pessoa que tenha a ligação.** Não tem palavra-passe e mostra a sua viagem e o comprovativo de pagamento, incluindo o seu nome. Partilhe a ligação apenas com pessoas de confiança.",
@@ -137,7 +142,7 @@ export const pt: LegalTexts = {
         ] },
         { id: "buying", title: "Comprar os nossos serviços", body: [
           "Tem de ter pelo menos 18 anos e indicar dados corretos. Pode voltar atrás e alterar a encomenda até pagar. O contrato começa quando o seu pagamento é confirmado. Pode comprar em português ou em inglês.",
-          "O preço é apresentado antes de pagar, em euros, em rands ou em dólares australianos, e inclui o IVA aplicável. O pagamento é processado pela Stripe. O comprovativo de pagamento fica na página da sua viagem, e pode [pedir a sua fatura](/invoice).",
+          "O preço é apresentado antes de pagar, em euros, em rands, em dólares australianos ou em reais, e inclui o IVA aplicável. Se pagar em reais, o seu banco ou a empresa do seu cartão pode acrescentar o IOF, um imposto brasileiro, porque estamos fora do Brasil. O pagamento é processado pela Stripe. O comprovativo de pagamento fica na página da sua viagem, e pode [pedir a sua fatura](/invoice).",
           "Normalmente, o Blueprint fica pronto poucos minutos depois do pagamento, na página da sua viagem. Abrimo-lo depois de enviarmos o email que confirma a sua compra. Se não for possível enviar esse email, pode corrigir o seu endereço na página da sua viagem, e continuamos a tentar. Se não o conseguirmos concluir automaticamente, entraremos em contacto para alterar a viagem ou fazer o reembolso. As chamadas da Reserva Assistida começam quando o Blueprint estiver pronto.",
         ] },
         { id: "prices", title: "Preços e informações no seu Blueprint", body: [
@@ -195,8 +200,9 @@ export const pt: LegalTexts = {
           "Os consumidores podem recorrer a uma entidade de resolução alternativa de litígios. Para a nossa morada em Cascais, é o [Centro de Arbitragem de Conflitos de Consumo de Lisboa](https://www.centroarbitragemlisboa.pt), Rua dos Douradores, 116, 2.º, 1100-207 Lisboa. Encontra outras em [consumidor.gov.pt](https://www.consumidor.gov.pt).",
         ] },
         { id: "law", title: "Lei e tribunais", body: [
-          "Aplica-se a lei portuguesa. Se for consumidor, mantém também a proteção das leis imperativas do país onde vive, como as leis de defesa do consumidor da África do Sul ou da Austrália, e pode recorrer aos tribunais desse país.",
+          "Aplica-se a lei portuguesa. Se for consumidor, mantém também a proteção das leis imperativas do país onde vive, como as leis de defesa do consumidor da África do Sul, da Austrália ou do Brasil, e pode recorrer aos tribunais desse país.",
           "**Na Austrália**, a lei do consumidor (Australian Consumer Law) dá aos consumidores garantias que nada nestes termos exclui ou limita. Entre outras coisas, temos de prestar o serviço com o devido cuidado e competência, e pode ter direito a um reembolso se houver um problema grave.",
+          "**No Brasil**, o Código de Defesa do Consumidor permite aos consumidores desistir de uma compra feita pela internet no prazo de 7 dias. Nada nestes termos exclui ou limita os direitos que ele lhe dá.",
         ] },
         { id: "changes", title: "Privacidade e alterações", body: [
           "A nossa [Política de Privacidade](/privacy) e a nossa [Política de Cookies](/cookies) explicam como tratamos os seus dados.",

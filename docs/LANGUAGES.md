@@ -5,7 +5,7 @@ The public site is in English (UK) and European Portuguese. The admin area is in
 ## Which language a visitor gets
 
 1. **Their own choice.** Clicking EN or PT in the header is remembered for a year in a first-party cookie called `lang`. The cookie is only set by that click.
-2. **Their location.** On a first visit from an internet address in Portugal, English pages forward to Portuguese.
+2. **Their location.** On a first visit from an internet address in Portugal or Brazil, English pages forward to Portuguese.
 3. **English (UK)** for everyone else, including South Africa and addresses we can't place.
 
 The country comes from the same lookup as VAT (`src/lib/geo.ts`). It is not always right, for example with a VPN, which is why the switch is on every page.
@@ -46,4 +46,4 @@ Orders are stored in English and translated when shown, so staff read English an
 | planning fee | taxa de planeamento |
 | proof of payment | comprovativo de pagamento |
 
-Address the reader formally ("o seu", "pode") and use European spelling.
+Address the reader formally ("o seu", "pode") and use European spelling. Brazilians read the same European text for now: there is no Brazilian version. Only Stripe's page is in Brazilian Portuguese, for payments in reais.

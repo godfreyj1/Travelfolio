@@ -1,6 +1,6 @@
 import type { Lang } from "./i18n";
 
-export type Currency = "EUR" | "ZAR" | "AUD";
+export type Currency = "EUR" | "ZAR" | "AUD" | "BRL";
 export type Cabin = "economy" | "premium_economy" | "business" | "first";
 export type TradeoffPriority = "cabin" | "hotel" | "sightseeing";
 export type HolidayType = "cultural" | "beach" | "city" | "adventure" | "nature" | "food" | "family" | "relaxation";

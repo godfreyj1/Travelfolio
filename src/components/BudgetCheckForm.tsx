@@ -25,6 +25,10 @@ const HOME_BY_ZONE: Record<string, [code: string, name: string, country: string]
   "Africa/Johannesburg": ["JNB", "Johannesburg", "ZA"], "Atlantic/Madeira": ["FNC", "Madeira (Funchal)", "PT"], "Atlantic/Azores": ["PDL", "Ponta Delgada (Azores)", "PT"],
   "Australia/Sydney": ["SYD", "Sydney", "AU"], "Australia/Melbourne": ["MEL", "Melbourne", "AU"], "Australia/Brisbane": ["BNE", "Brisbane", "AU"], "Australia/Perth": ["PER", "Perth", "AU"],
   "Australia/Adelaide": ["ADL", "Adelaide", "AU"], "Australia/Hobart": ["HBA", "Hobart", "AU"], "Australia/Darwin": ["DRW", "Darwin", "AU"],
+  "America/Sao_Paulo": ["SAO", "São Paulo", "BR"], "America/Bahia": ["SSA", "Salvador", "BR"], "America/Recife": ["REC", "Recife", "BR"], "America/Fortaleza": ["FOR", "Fortaleza", "BR"],
+  "America/Maceio": ["MCZ", "Maceió", "BR"], "America/Belem": ["BEL", "Belém", "BR"], "America/Santarem": ["STM", "Santarém", "BR"], "America/Araguaina": ["PMW", "Palmas", "BR"], "America/Manaus": ["MAO", "Manaus", "BR"],
+  "America/Cuiaba": ["CGB", "Cuiabá", "BR"], "America/Campo_Grande": ["CGR", "Campo Grande", "BR"], "America/Porto_Velho": ["PVH", "Porto Velho", "BR"], "America/Rio_Branco": ["RBR", "Rio Branco", "BR"],
+  "America/Boa_Vista": ["BVB", "Boa Vista", "BR"], "America/Noronha": ["FEN", "Fernando de Noronha", "BR"],
 };
 
 const TRIP_TABS: Array<[TripType, string, string]> = [
@@ -170,7 +174,7 @@ export default function BudgetCheckForm() {
           <label className="label text-brand-dark" htmlFor="budget">{t("1. Your hard budget for the whole trip")}</label>
           <div className="flex gap-2">
             <select aria-label={t("Currency")} className="input max-w-32 flex-none" value={f.currency} onChange={(e) => set("currency", e.target.value as Currency)}>
-              <option value="EUR">EUR €</option><option value="ZAR">ZAR R</option><option value="AUD">AUD $</option>
+              <option value="EUR">EUR €</option><option value="ZAR">ZAR R</option><option value="AUD">AUD $</option><option value="BRL">BRL R$</option>
             </select>
             <NumberInput id="budget" min={1} className="input text-lg font-semibold" value={f.budget} onValue={(n) => set("budget", n)} />
           </div>
@@ -192,7 +196,7 @@ export default function BudgetCheckForm() {
         <div>
           <label className="label" htmlFor="origin">{t("From")}</label>
           <PlacePicker id="origin" start near={countryOf(f.origin)} shown={`${cityName(f.origin)} (${f.origin})`} onPick={onOrigin} />
-          <p className="mt-1 text-xs text-slate-500">{t("Any city with an airport in Portugal, South Africa or Australia. If there is no direct flight, we add the connection through a larger airport.")}</p>
+          <p className="mt-1 text-xs text-slate-500">{t("Any city with an airport in Portugal, South Africa, Australia or Brazil. If there is no direct flight, we add the connection through a larger airport.")}</p>
         </div>
         {f.tripType === "single" && (
           <div>

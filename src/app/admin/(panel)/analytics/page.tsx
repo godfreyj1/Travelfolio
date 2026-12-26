@@ -65,7 +65,7 @@ export default async function Analytics(props: PageProps<"/admin/analytics">) {
             ))}</tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-slate-500">Refunds count against the day of the original payment. Kept is after refunds but before Stripe&apos;s fees. Ad spend in another currency is converted at the site&apos;s FX_EUR_ZAR and FX_EUR_AUD rates.</p>
+        <p className="mt-2 text-xs text-slate-500">Refunds count against the day of the original payment. Kept is after refunds but before Stripe&apos;s fees. Ad spend in another currency is converted at the site&apos;s FX_EUR_ZAR, FX_EUR_AUD and FX_EUR_BRL rates.</p>
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -99,7 +99,7 @@ export default async function Analytics(props: PageProps<"/admin/analytics">) {
           <div><label className="label" htmlFor="ad-market">Market</label><select id="ad-market" name="market" className="input">{CURRENCIES.map((c) => <option key={c} value={c}>{MARKET_LABEL[c]}</option>)}</select></div>
           <div><label className="label" htmlFor="source">Source</label><input id="source" name="source" className="input" placeholder="meta" required /></div>
           <div><label className="label" htmlFor="ad-amount">Amount</label><input id="ad-amount" name="amount" inputMode="decimal" className="input" required /></div>
-          <div><label className="label" htmlFor="ad-currency">Paid in</label><select id="ad-currency" name="currency" className="input"><option>EUR</option><option>ZAR</option><option>AUD</option></select></div>
+          <div><label className="label" htmlFor="ad-currency">Paid in</label><select id="ad-currency" name="currency" className="input">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></div>
         </ActionForm>
         <ul className="mt-4 divide-y divide-slate-100 text-sm">
           {[...settings.adSpend].sort((x, y) => y.date.localeCompare(x.date)).map((s) => (

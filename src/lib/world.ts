@@ -144,9 +144,11 @@ export function placeChoice(code: string, lang: Lang): PlaceChoice | undefined {
 /**
  * Airports nobody can start a trip from here, although the airport data lists flights: mines and resorts with
  * charters only, small towns where we found no airline today, and the Portuguese regional line
- * (Bragança, Vila Real, Viseu, Portimão), which lands in Cascais and not at an airport with onward flights.
+ * (Bragança, Vila Real, Viseu, Portimão), which lands in Cascais and not at an airport with onward flights. In Brazil: airports that neither Azul, Gol nor LATAM
+ * serves (airportroutes.com, 26 December 2026), or only with the smallest planes.
  */
-const NO_START = new Set("CKW GYZ KQR LER MCV OLP OOD PXH HIS MHU OOM PTJ PUG MBD MZQ BGC VRL VSE PRM".split(" "));
+const NO_START = new Set(("CKW GYZ KQR LER MCV OLP OOD PXH HIS MHU OOM PTJ PUG MBD MZQ BGC VRL VSE PRM "
+  + "SOD CAW PGZ MVF AQA LAJ CAU PAV TUR TOW CFB UMU GUZ TJL PYT JPE VAL SRA FBE MNX SET UVI BVS CJZ OPP CEL GGF CAF RBB BAZ GGJ IRZ LBR TGQ").split(" "));
 const isStart = (r: Row) => r.country in HOME_CURRENCY && !r.gateway && Boolean(r.size) && !NO_START.has(r.code);
 
 /** Where someone living in this place would fly from: its own airport, or the nearest one that suits. Nothing outside the countries we sell in. */

@@ -7,10 +7,10 @@ import type { Currency } from "./types";
 
 export type Locale = "en" | "pt";
 
-/** English has no prefix. "en" rather than "en-GB" so it also matches searchers in South Africa and Australia. */
+/** English has no prefix. "en" rather than "en-GB" so it also matches searchers in South Africa and Australia, and "pt" so it matches Brazil as well as Portugal. */
 const LOCALES: Record<Locale, { prefix: string; hreflang: string; og: string }> = {
   en: { prefix: "", hreflang: "en", og: "en_GB" },
-  pt: { prefix: "/pt", hreflang: "pt-PT", og: "pt_PT" },
+  pt: { prefix: "/pt", hreflang: "pt", og: "pt_PT" },
 };
 
 /**

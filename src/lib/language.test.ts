@@ -27,9 +27,9 @@ const say = sayer("pt");
 
 describe("which language a visitor gets", () => {
   const visitor = { userAgent: "Mozilla/5.0 Chrome/130", referer: null, host: "travelfolio.com", fetchDest: "document", country: () => "ZA" as string | undefined };
-  it("sends a first visit from Portugal to Portuguese and everyone else to English", () => {
-    expect(preferPortuguese({ ...visitor, country: () => "PT" })).toBe(true);
-    for (const c of ["ZA", "GB", "BR", "US", undefined]) expect(preferPortuguese({ ...visitor, country: () => c })).toBe(false);
+  it("sends a first visit from Portugal or Brazil to Portuguese and everyone else to English", () => {
+    for (const c of ["PT", "BR"]) expect(preferPortuguese({ ...visitor, country: () => c })).toBe(true);
+    for (const c of ["ZA", "GB", "AU", "US", undefined]) expect(preferPortuguese({ ...visitor, country: () => c })).toBe(false);
   });
   it("puts the visitor's own choice above the location", () => {
     expect(preferPortuguese({ ...visitor, choice: "en", country: () => "PT" })).toBe(false);

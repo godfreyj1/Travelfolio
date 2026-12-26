@@ -150,6 +150,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
       </label>
       <div className="sm:col-span-2">
         <button className="btn w-full" disabled={busy}>{busy ? t("Redirecting to payment…") : t("Pay {amount} securely", { amount: fmt(tier === "assisted" && assistedFee !== null ? assistedFee : blueprintFee, currency) })}</button>
+        {currency === "BRL" && <p className="mt-2 text-xs text-slate-600">{t("Payments in reais go to a company outside Brazil, so your bank or card company may add Brazil's IOF tax (3.5% in December 2026) to this price.")}</p>}
         {err && <p role="alert" className="mt-2 text-sm text-rose-700">{err}</p>}
         {demoOffer && (
           <button type="button" className="btn-ghost mt-3 w-full" disabled={busy || !agree || !startNow} onClick={() => checkout(true)}>

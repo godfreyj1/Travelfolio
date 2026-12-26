@@ -58,9 +58,9 @@ export const PT_FORMS: Messages = {
   "Flexible (connections of 90 minutes or more)": "Flexível (escalas de 90 minutos ou mais)",
   "Do you need a hire car?": "Precisa de alugar carro?", "No": "Não", "Yes, include car hire in my budget": "Sim, incluir o aluguer no meu orçamento",
   "Type a city or country": "Escreva uma cidade ou um país", "Searching…": "A procurar…", "No place found. Try the nearest larger town, or the country.": "Não encontrámos esse local. Experimente a cidade maior mais próxima ou o país.",
-  "Trips start in Portugal, South Africa or Australia for now. Try the nearest larger town there.": "Por agora, as viagens começam em Portugal, na África do Sul ou na Austrália. Experimente a cidade maior mais próxima num destes países.",
+  "Trips start in Portugal, South Africa, Australia or Brazil for now. Try the nearest larger town there.": "Por agora, as viagens começam em Portugal, na África do Sul, na Austrália ou no Brasil. Experimente a cidade maior mais próxima num destes países.",
   "Nearest airport for {city}": "Aeroporto mais próximo de {city}", "connects in {city}": "escala em {city}",
-  "Any city with an airport in Portugal, South Africa or Australia. If there is no direct flight, we add the connection through a larger airport.": "Qualquer cidade com aeroporto em Portugal, na África do Sul ou na Austrália. Se não houver voo direto, juntamos a escala num aeroporto maior.",
+  "Any city with an airport in Portugal, South Africa, Australia or Brazil. If there is no direct flight, we add the connection through a larger airport.": "Qualquer cidade com aeroporto em Portugal, na África do Sul, na Austrália ou no Brasil. Se não houver voo direto, juntamos a escala num aeroporto maior.",
   "Hobart": "Hobart", "Ponta Delgada (Azores)": "Ponta Delgada (Açores)", "Darwin": "Darwin",
   "We couldn't load the cities. Check your connection and try again.": "Não foi possível carregar as cidades. Verifique a ligação à internet e tente novamente.",
   "Pick up": "Levantamento", "Drop off": "Devolução", "City": "Cidade", "Location": "Local", "Airport": "Aeroporto", "City centre": "Centro da cidade", "Date": "Data", "Time": "Hora",
@@ -122,6 +122,7 @@ export const PT_FORMS: Messages = {
   "once my Blueprint has been delivered.": "quando o meu Blueprint for entregue.", "once my guided booking is finished.": "quando a minha reserva orientada estiver concluída.",
   "Please don't write health details, passport numbers or card details here.": "Não escreva aqui dados de saúde, números de passaporte nem dados de cartões.",
   "Redirecting to payment…": "A encaminhar para o pagamento…", "Pay {amount} securely": "Pagar {amount} em segurança",
+  "Payments in reais go to a company outside Brazil, so your bank or card company may add Brazil's IOF tax (3.5% in December 2026) to this price.": "Os pagamentos em reais são feitos a uma empresa fora do Brasil, por isso o seu banco ou a empresa do seu cartão pode acrescentar a este preço o IOF, o imposto brasileiro sobre operações financeiras (3,5% em dezembro de 2026).",
   "Continue with a demo payment instead (no money moves)": "Continuar com um pagamento de demonstração (sem movimentar dinheiro)",
 
   // After payment and invoices

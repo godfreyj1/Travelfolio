@@ -10,10 +10,10 @@ Travelfolio can create an invoice in Primavera for every sale and a credit note 
 - If Primavera's total differs from what was paid, sending switches itself off.
 - Sales made while Settings had no VAT number, sales with another country's own VAT, and refunds of sales invoiced another way have to be done by hand. The Primavera list says so.
 
-## Sales in rand and Australian dollars
+## Sales in rand, Australian dollars and reais
 An invoice in another currency must show the exchange rate, and the taxable value and VAT in euros ([Portuguese accountants' association](https://occ.pt/pt-pt/noticias/fatura-em-moeda-estrangeira)). The law accepts the European Central Bank's latest rate ([CIVA art. 16](https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva16.aspx), no. 8). Travelfolio takes the last rate published on or before the day of payment, sends it with the document in the sale's currency, and writes the euro amounts in the notes.
 
-We couldn't confirm which way round Primavera writes a rate: rand for 1 euro, or euro for 1 rand. The wrong one would make every such invoice badly wrong, so sales in rand and Australian dollars wait until you choose in Settings. The choice covers both.
+We couldn't confirm which way round Primavera writes a rate: rand for 1 euro, or euro for 1 rand. The wrong one would make every such invoice badly wrong, so sales in rand, Australian dollars and reais wait until you choose in Settings. The choice covers all three.
 
 ## What we need from Primavera
 Ask whoever installed or supports it:
@@ -23,7 +23,7 @@ Ask whoever installed or supports it:
 3. **A user only for Travelfolio**, allowed to create sales documents and nothing else.
 4. **A test company** next to the real one, with the same codes.
 5. **Codes**: document types (`FR`, an invoice that is also the receipt, and `NC`, a credit note), a series only for Travelfolio, a general customer, the payment method, an article for each product, and VAT codes for Portuguese VAT, customers outside the EU and EU businesses. The accountant chooses the legal reason for invoices without VAT; it has to be set on those VAT codes in Primavera.
-6. **The ZAR and AUD currencies** in Primavera, and which way round it writes rates.
+6. **The ZAR, AUD and BRL currencies** in Primavera, and which way round it writes rates.
 
 ## Set up
 1. On Render → **Environment** (or in `.env.local`), set these. Never send them in chat.
@@ -44,5 +44,5 @@ Ask whoever installed or supports it:
    - the total, VAT, the reason for no VAT, and the buyer's details, also for a business
    - the ID in the reference, and the notes
    - a credit note: the right sign, and linked to its invoice
-   - a rand sale and an Australian dollar sale: the euro amounts are right
+   - a sale in rand, one in Australian dollars and one in reais: the euro amounts are right
 5. Choose the first day to send, tick **Send finished days automatically**, and save. Invoice earlier sales by hand. From then on, don't also import the Excel files.

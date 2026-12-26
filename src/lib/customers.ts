@@ -24,7 +24,7 @@ export async function listCustomers(): Promise<Customer[]> {
   for (const o of await listOrders()) {
     if (!o.details?.email) continue;
     const id = customerId(o.details.email);
-    const c = out.get(id) ?? { id, name: o.details.name, email: o.details.email, nationality: o.details.nationality, orders: [], paid: { EUR: 0, ZAR: 0, AUD: 0 } };
+    const c = out.get(id) ?? { id, name: o.details.name, email: o.details.email, nationality: o.details.nationality, orders: [], paid: { EUR: 0, ZAR: 0, AUD: 0, BRL: 0 } };
     c.orders.push(o);
     for (const p of ledger([o])) if (p.mode === "live") c.paid[p.currency] += p.amount - p.refunded;
     out.set(id, c);

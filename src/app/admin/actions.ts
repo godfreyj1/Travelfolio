@@ -267,7 +267,7 @@ export async function saveFees(f: FormData): Promise<Result> {
       };
       return { short: get("short"), long: get("long"), assisted: get("assisted") };
     };
-    const fees = { EUR: read("EUR"), ZAR: read("ZAR"), AUD: read("AUD") };
+    const fees = { EUR: read("EUR"), ZAR: read("ZAR"), AUD: read("AUD"), BRL: read("BRL") };
     const sellAssisted = f.get("sellAssisted") === "on";
     const before = (await getSettings()).sellAssisted;
     await changeSettings(() => ({ fees, sellAssisted }));
