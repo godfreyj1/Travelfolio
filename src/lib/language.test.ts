@@ -16,6 +16,7 @@ import { sayer } from "@/i18n/stored";
 import { draftItinerary } from "./ai";
 import { CALL_TIMES } from "./calls";
 import { fmt } from "./currency";
+import { termsLabel } from "./dates";
 import { barePath, href } from "./i18n";
 import { freeInsights, fullInsights } from "./insights";
 import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "./labels";
@@ -91,6 +92,8 @@ describe("Portuguese texts", () => {
   it("leave texts typed by staff as they are", () => {
     expect(say("Ask for the quiet side: room 12, please")).toBe("Ask for the quiet side: room 12, please");
     expect(sayer("en")("Peak season in Japan")).toBe("Peak season in Japan");
+    expect(sayer("en")("leaving on Tuesday 2027-04-13 is often cheaper than Monday 2027-04-12.")).toBe("leaving on Tuesday 13/04/2027 is often cheaper than Monday 12/04/2027.");
+    expect([termsLabel("2026-12-26"), termsLabel("2026-12-26.4")]).toEqual(["26/12/2026", "26/12/2026 (v4)"]);
   });
   it("use the right preposition and money format", () => {
     expect(say("Peak season in Japan")).toBe("Época alta no Japão");
@@ -98,7 +101,7 @@ describe("Portuguese texts", () => {
     expect(say("3-star hotel in Cape Town")).toBe("Hotel de 3 estrelas na Cidade do Cabo");
     expect(say("Leaving on a Tuesday could be cheaper")).toBe("Partir na terça-feira pode ficar mais barato");
     expect(say("Economy (e.g. VW Polo), manual: Tokyo airport 2027-02-20 12:00 → Rome city centre 2027-02-27 10:00"))
-      .toBe("Económico (p. ex., VW Polo), manual: aeroporto de Tóquio 2027-02-20 12:00 → centro de Roma 2027-02-27 10:00");
+      .toBe("Económico (p. ex., VW Polo), manual: aeroporto de Tóquio 20/02/2027 12:00 → centro de Roma 27/02/2027 10:00");
     expect(fmt(3200, "EUR", "pt").replace(/\s/g, " ")).toBe("3200 €");
   });
 });

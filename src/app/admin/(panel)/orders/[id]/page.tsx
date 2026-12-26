@@ -9,7 +9,7 @@ import ReviewPanel from "@/components/ReviewPanel";
 import { requirePage } from "@/lib/admin";
 import { readAudit } from "@/lib/audit";
 import { fmt } from "@/lib/currency";
-import { dateTime } from "@/lib/dates";
+import { dateTime, dayMonthYear } from "@/lib/dates";
 import { asLang, href } from "@/lib/i18n";
 import { can, listStaff, OWNER } from "@/lib/staff";
 import { estimateCar } from "@/lib/providers/cars";
@@ -33,7 +33,7 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
       <h1 className="text-2xl font-bold">Order <span className="font-mono">{o.id}</span></h1>
       <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600"><StatusBadge status={o.status} />{o.bookingRef ? ` Booking reference ${o.bookingRef} ·` : ""} Created {dateTime(o.createdAt)}{o.publishedAt ? ` · published ${dateTime(o.publishedAt)}` : ""}{o.attribution ? ` · came from ${o.attribution.source}${o.attribution.campaign ? `, ${o.attribution.campaign}` : ""}` : ""}</p>
       <div className="card grid gap-2 text-sm md:grid-cols-3">
-        <p><b>Trip:</b> {tripTitle(o.check)}, {o.check.departDate}, {o.check.days} days, ±{o.check.flexDays}d</p>
+        <p><b>Trip:</b> {tripTitle(o.check)}, {dayMonthYear(o.check.departDate)}, {o.check.days} days, ±{o.check.flexDays}d</p>
         <p><b>Cabin:</b> {o.check.cabin}{o.check.returnCabin ? ` / ${o.check.returnCabin}` : ""}</p>
         <p><b>Party:</b> {o.check.adults} adults, children {o.check.childAges.join(", ") || "none"}, {o.check.rooms} room(s)</p>
         <p><b>Language:</b> {o.lang === "br" ? "Portuguese (Brazil)" : o.lang === "pt" ? "Portuguese (Portugal)" : "English"}</p>

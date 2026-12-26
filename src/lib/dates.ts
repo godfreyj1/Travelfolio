@@ -21,8 +21,10 @@ export const noticeTime = (iso: string, lang: Lang) => `${NOTICE[lang].format(ne
 export const shortDay = (day: string) => SHORT.format(new Date(`${day}T00:00:00Z`));
 export const hoursSince = (iso: string) => Math.round((Date.now() - new Date(iso).getTime()) / 36e5);
 
-/** Brazilians write 13/04/2027; the other languages show 2027-04-13. A time after the date is kept. */
-export const dayMonthYear = (iso: string, lang: Lang) => (lang === "br" ? iso.replace(/^(\d{4})-(\d\d)-(\d\d)/, "$3/$2/$1") : iso);
+/** How people see a date in every language: "2027-04-13" becomes "13/04/2027", also inside a sentence. */
+export const dayMonthYear = (text: string) => text.replace(/(?<!\d)(\d{4})-(\d\d)-(\d\d)(?![\d-])/g, "$3/$2/$1");
+/** The version of the terms as people see it: "2026-12-26.4" becomes "26/12/2026 (v4)". */
+export const termsLabel = (version: string) => dayMonthYear(version).replace(/\.(\d+)$/, " (v$1)");
 
 /** YYYY-MM-DD, n days later. */
 export function addDays(date: string, n: number): string {
