@@ -43,13 +43,15 @@ Orders are stored in English and translated when shown, so staff read English an
 
 | English | Portugal | Brazil |
 | --- | --- | --- |
-| Blueprint | Blueprint | Blueprint |
+| Trip Blueprint, Blueprint | Plano de viagem | Plano de viagem |
 | Assisted Booking | Reserva Assistida | Reserva Assistida |
 | planning fee | taxa de planeamento | taxa de planejamento |
 | proof of payment | comprovativo de pagamento | comprovante de pagamento |
 | right to cancel | direito de livre resolução | direito de arrependimento |
 | Terms of Use | Termos de Utilização | Termos de Uso |
 | tax number | NIF | CPF, CNPJ ou outro número fiscal |
+
+A Brazilian reader did not know the word "Blueprint", so neither Portuguese version uses it. "Plano de viagem" is a product name, with a capital like "Reserva Assistida". Always write the whole phrase, so it is easy to replace if the name changes. The options inside it are "opção", not "plano", wherever both appear together.
 
 In Portugal, address the reader formally ("o seu", "pode"). In Brazil, use "você". The invoice stays "fatura" in Brazil, because it is a Portuguese invoice and not a Brazilian "nota fiscal".
 

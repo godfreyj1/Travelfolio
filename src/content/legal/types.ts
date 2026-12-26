@@ -12,7 +12,7 @@ export interface LegalTexts {
 }
 
 /** Change this whenever the text changes: the date, then .2, .3 and so on for more changes on one day. It is stored with each customer's agreement at checkout. */
-export const LEGAL_VERSION = "2026-12-26.2";
+export const LEGAL_VERSION = "2026-12-26.3";
 
 /** Set to true once lawyers for Portugal, South Africa, Australia and Brazil have approved the text. Removes the draft notice. */
 export const LAWYER_APPROVED = false;

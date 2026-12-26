@@ -103,6 +103,16 @@ describe("Portuguese texts", () => {
   });
 });
 
+describe("the product name in Portuguese", () => {
+  it("is Plano de viagem, never Blueprint", () => {
+    const p = { name: "Ana", tier: "blueprint" as const, trip: "x", price: "1", bookingRef: "TRV-1", orderedAt: "1", orderPath: "/order/1", startNow: true, product: "x", cancelledAt: "2", refund: "3" };
+    const seen = (["pt", "br"] as const).map((l) => [LEGAL[l], confirmationMail(l, p), copyMail(l, p), choiceMail(l, p), cancelledMail(l, p)]);
+    expect(JSON.stringify([PT, PT_SIGHTS, PT_STORED, BR].map((x) => Object.values(x)))).not.toMatch(/blueprint/i);
+    expect(JSON.stringify(seen)).not.toMatch(/blueprint/i);
+    expect([translator("pt")("Trip Blueprint"), translator("br")("Trip Blueprint")]).toEqual(["Plano de viagem", "Plano de viagem"]);
+  });
+});
+
 describe("Brazilian texts", () => {
   // Words only used in Portugal, or that mean something else in Brazil. A text missing from the br- files shows up here too.
   const EUROPEAN = /(?<!\p{L})(comboios?|autocarros?|telemóvel|morada|alojamento|aluguer|portagens|equipa|registo|registad[oa]s?|ficheiros?|encontrámos|verificámos|adaptámos|planea\p{L}+|comprovativo|contact\p{L}+|partilh\p{L}+|palavras?-passe|percentagem|connosco|consigo|deslocaç\p{L}+|bilhetes?|miradouros?|estância|condução|desporto|metro|portão|livre resolução|email|noutr[oa]|num|numa|utilizador\p{L}*|\p{L}*(ómic|ónic|énic|ónia|ónio)\p{L}*|a (criar|enviar|preparar|procurar|verificar|tentar|mostrar|funcionar|demorar|comprar)|Amesterdão|Banguecoque|Nova Iorque|Madrid|Moscovo)(?!\p{L})/iu;
