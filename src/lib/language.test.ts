@@ -141,6 +141,11 @@ describe("Brazilian texts", () => {
     expect(say("Peak season in Japan")).toBe("Alta temporada no Japão");
     expect(say("3-star hotel in Dubai")).toBe("Hotel de 3 estrelas em Dubai");
     expect(say("Train Amsterdam → Moscow")).toBe("Trem Amsterdã → Moscou");
+    expect(say("Currency: Yen (JPY). Plugs: Types A and B (100V). Tipping: Not expected; can cause confusion.")).toBe("A moeda local é o iene (JPY). As tomadas são dos tipos A e B (100 V). Gorjetas: não é costume, e isso pode até causar confusão.");
+    expect(say("Currency: Pound (GBP). Plugs: Type G.")).toBe("A moeda local é a libra (GBP). As tomadas são do tipo G.");
+    expect(say("Best-value months are usually Jan, Feb, Jun.")).toBe("Os meses mais econômicos costumam ser janeiro, fevereiro e junho.");
+    expect(say("Within your ±1-day flexibility, leaving on Tuesday 2027-04-13 is often cheaper than Monday 2027-04-12."))
+      .toBe("Considerando sua flexibilidade de 1 dia antes ou depois da data escolhida, embarcar na terça-feira, 13/04/2027, costuma sair mais barato do que na segunda-feira, 12/04/2027.");
     expect(fmt(3200, "EUR", "br").replace(/\s/g, " ")).toBe("€ 3.200");
     expect([placeChoice("AMS", "br")?.name, placeChoice("AMS", "pt")?.name]).toEqual(["Amsterdã", "Amesterdão"]);
     expect(searchPlaces("moscou", "br")[0]?.name).toBe("Moscou");

@@ -182,7 +182,7 @@ export default function BudgetCheckForm() {
         </div>
         <fieldset className="sm:col-span-2">
           <legend className="label">{t("2. Where to?")}</legend>
-          <div role="tablist" className="grid grid-cols-3 gap-2">
+          <div role="tablist" className={`grid gap-2 ${lang === "br" ? "sm:grid-cols-3" : "grid-cols-3"}`}>
             {TRIP_TABS.map(([k, l, sub]) => (
               <button type="button" role="tab" key={k} aria-selected={f.tripType === k} onClick={() => set("tripType", k)}
                 className={`rounded-xl border px-3 py-2 text-left text-sm ${f.tripType === k ? "border-brand bg-brand text-white" : "border-slate-300 bg-white hover:border-brand"}`}>
@@ -435,6 +435,7 @@ export default function BudgetCheckForm() {
               <li>{t("The lowest realistic total for this trip")}</li>
               <li>{t("Season and cheaper-date tips")}</li>
             </ul>
+            {lang === "br" && <p className="mt-3 font-semibold text-ink">{t("All in one place, simple and fast.")}</p>}
           </div>
         ) : (
           <div className="card">

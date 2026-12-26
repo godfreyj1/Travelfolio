@@ -140,4 +140,5 @@ export const PT_FORMS: Messages = {
   // Accepting a trade-off, sending the confirmation again, and the price recheck
   "Yes, decline and refund me": "Sim, recusar e receber o reembolso", "Accept and open my Blueprint": "Aceitar e abrir o meu Plano de viagem", "Decline and get a full refund": "Recusar e receber o reembolso total",
   "Your email address": "O seu endereço de email", "Send the confirmation again": "Enviar a confirmação de novo", "Recheck my prices": "Verificar os preços de novo", "Checking prices…": "A verificar os preços…",
+  "All in one place, simple and fast.": "Tudo num só lugar, de forma simples e rápida.",
 };

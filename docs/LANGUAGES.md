@@ -49,10 +49,14 @@ Orders are stored in English and translated when shown, so staff read English an
 | proof of payment | comprovativo de pagamento | comprovante de pagamento |
 | right to cancel | direito de livre resolução | direito de arrependimento |
 | Terms of Use | Termos de Utilização | Termos de Uso |
+| free budget check | verificação gratuita do orçamento | consulta gratuita de orçamento |
+| transfer | transfer | traslado |
+| travel insurance | seguro de viagem | seguro-viagem |
+| 2027-04-13 | 2027-04-13 | 13/04/2027 |
 | tax number | NIF | CPF, CNPJ ou outro número fiscal |
 
 A Brazilian reader did not know the word "Blueprint", so neither Portuguese version uses it. "Plano de viagem" is a product name, with a capital like "Reserva Assistida". Always write the whole phrase, so it is easy to replace if the name changes. The options inside it are "opção", not "plano", wherever both appear together.
 
 In Portugal, address the reader formally ("o seu", "pode"). In Brazil, use "você". The invoice stays "fatura" in Brazil, because it is a Portuguese invoice and not a Brazilian "nota fiscal".
 
-Both Portuguese versions were written by Claude. The Brazilian one (26 December 2026) has not been read by a Brazilian yet.
+Both Portuguese versions were written by Claude. A Brazilian reviewed the home page, the prices, the introduction to the sample and its tips (26 December 2026). The other forms, order pages, emails and policies have not been read by a Brazilian yet.
