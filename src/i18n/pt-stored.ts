@@ -143,4 +143,11 @@ export const PT_STORED: Messages = {
   "Enter your booking reference": "Indique a referência da reserva", "Enter the email address you booked with": "Indique o email que usou na compra",
   "We couldn't find a paid booking with that reference and email address.": "Não encontrámos uma reserva paga com essa referência e esse email.", "Check both and try again.": "Verifique os dois e tente novamente.",
   "No estimate data for {x}.": "Ainda não temos estimativas para {x}.", "Supported: see places.ts": "Escolha outro destino.",
+
+  // Unpaid trips: reminder and deletion
+  "This trip has expired.": "Esta viagem expirou.",
+  "Check your budget again to make a new one.": "Verifique de novo o seu orçamento para criar outra.",
+  "We can't set a reminder for this trip any more.": "Já não é possível pedir um lembrete para esta viagem.",
+  "This link isn't complete.": "Esta ligação está incompleta.",
+  "Open it again from the email, or write to us.": "Abra-a de novo a partir do email ou escreva-nos.",
 };

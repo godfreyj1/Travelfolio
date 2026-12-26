@@ -5,6 +5,7 @@ The site emails customers from info@travelfolio.agency through Xneelo:
 - **Your decision is needed**, when the closest plan needs a trade-off.
 - **Cancellation received**, when they cancel on `/cancel` or decline a trade-off.
 - **Link to the Blueprint**, when they ask for a copy.
+- **Reminder**, once, 24 hours after a trip was made, only if the visitor asked for it and hasn't paid. It has a link that stops all reminders to that address. At most three per address in 72 hours, and 100 an hour in total.
 
 **A Blueprint only opens once the purchase confirmation is sent** ([why](LEGAL.md)). That email is tried again every five minutes in the first hour. After that, and for the others, a failed email is tried again every three hours. Blueprint links are tried for 5 days; confirmations for as long as a Blueprint is held. The admin overview shows problems.
 
@@ -27,7 +28,7 @@ The site emails customers from info@travelfolio.agency through Xneelo:
 If the test says the certificate doesn't match, use the server name for `MAIL_HOST` instead of `smtp.travelfolio.agency`.
 
 ## Limits (read on 22 December 2026)
-- Xneelo's shared servers allow [500 recipients an hour](https://xneelo.co.za/help-centre/email/i-have-a-mailing-list-how-many-emails-can-i-send-out-on-my-web-hosting-account/), and can suspend an account that sends more. The site sends one to four emails per sale. Don't use this mailbox for newsletters.
+- Xneelo's shared servers allow [500 recipients an hour](https://xneelo.co.za/help-centre/email/i-have-a-mailing-list-how-many-emails-can-i-send-out-on-my-web-hosting-account/), and can suspend an account that sends more. The site sends one to four emails per sale, and the reminders above. Don't use this mailbox for newsletters.
 - Xneelo's settings are [port 465 with SSL, or 587](https://xneelo.co.za/help-centre/email/email-settings/). The site never sends without encryption, so 587 only works if the server offers it.
 - Render allows ports 465 and 587 [on paid services only](https://render.com/articles/can-i-send-email-over-smtp-from-render).
 

@@ -15,6 +15,8 @@ import { decideVat, tidyPlaces } from "./vat";
 import type { Currency, Order, Payment, PaymentAttempt, PaymentMode, Processor, Refund, RefundStatus } from "./types";
 
 const UNPAID = ["preview", "awaiting_payment"];
+/** No money ever came in. Refunded and cancelled orders were paid, so they never count. */
+export const isUnpaid = (o: Order) => UNPAID.includes(o.status) && !o.payments?.length && !o.refunds?.length && !o.cancellation;
 const round = (n: number) => Math.round(n * 100) / 100;
 
 function processorOfRef(ref: string): Processor {
@@ -112,6 +114,7 @@ export async function recordPayment(orderId: string, a: PaymentAttempt, c: Confi
     if (first) {
       // The customer may have opened several checkouts: keep what they actually paid for.
       Object.assign(o, { status: "paid", tier: a.tier, fee: { amount: a.amount, currency: a.currency }, paymentRef: a.ref, agreement: a.agreement ?? o.agreement, demoPayment: a.mode === "demo" });
+      delete o.reminder; // no longer needed
     }
     return { paid: true, first, receiptNo };
   });

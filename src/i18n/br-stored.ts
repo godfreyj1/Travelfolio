@@ -160,4 +160,10 @@ export const BR_STORED: Messages = {
   "Currency: {x}.": "A moeda local é {x|artigo}.",
   "Plugs: {x}.": "As tomadas são {x|tomada}.",
   "Keep receipts and ask the airline in writing.": "Guarde os comprovantes de gastos e formalize sua solicitação por escrito junto à companhia aérea.",
+
+  // Unpaid trips: reminder and deletion
+  "Check your budget again to make a new one.": "Verifique seu orçamento de novo para criar outra.",
+  "We can't set a reminder for this trip any more.": "Não é mais possível pedir um lembrete para esta viagem.",
+  "This link isn't complete.": "Este link está incompleto.",
+  "Open it again from the email, or write to us.": "Abra-o de novo pelo e-mail ou escreva para nós.",
 };

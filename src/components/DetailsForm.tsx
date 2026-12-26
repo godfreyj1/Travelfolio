@@ -11,7 +11,7 @@ import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 /** The chosen plan must stand out at a glance: visible button, blue edge and tint. */
 const planCard = (chosen: boolean) => `card cursor-pointer !p-4 ${chosen ? "!border-brand !bg-brand-soft ring-2 ring-brand/40" : "hover:!border-brand"}`;
 
-export default function DetailsForm({ orderId, currency, blueprintFee, assistedFee, direct, countries, callTimes }: { orderId: string; currency: Currency; blueprintFee: number; assistedFee: number | null; direct: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
+export default function DetailsForm({ offerReminder, orderId, currency, blueprintFee, assistedFee, direct, countries, callTimes }: { offerReminder: boolean; orderId: string; currency: Currency; blueprintFee: number; assistedFee: number | null; direct: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
   const { lang, t } = useLang();
   const fmt = (n: number, c: Currency) => money(n, c, lang);
   const [d, setD] = useState<BlueprintDetails>({
@@ -20,6 +20,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
   });
   const [tier, setTier] = useState<"blueprint" | "assisted">("blueprint");
   const [agree, setAgree] = useState(false);
+  const [remind, setRemind] = useState(false);
   const [startNow, setStartNow] = useState(false);
   const { busy, setBusy, post } = usePost();
   const [err, setErr] = useState<string | null>(null);
@@ -37,7 +38,7 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
   async function checkout(demo: boolean) {
     setBusy(true); setErr(null); setDemoOffer(false);
     const r = await post<{ url: string; demoAvailable: boolean }>(`/api/orders/${orderId}/checkout`,
-      { tier, demo, agree, startNow, lang, details: { ...d, phone: tier === "assisted" ? d.phone : undefined, secondNationality: d.secondNationality || undefined } }, 60);
+      { tier, demo, agree, startNow, remind, lang, details: { ...d, phone: tier === "assisted" ? d.phone : undefined, secondNationality: d.secondNationality || undefined } }, 60);
     if (!r.ok) { setErr(r.error); setDemoOffer(Boolean(r.data?.demoAvailable)); setBusy(false); return; }
     window.location.href = r.data.url;
   }
@@ -148,6 +149,10 @@ export default function DetailsForm({ orderId, currency, blueprintFee, assistedF
         <input type="checkbox" required checked={startNow} onChange={(e) => setStartNow(e.target.checked)} className="mt-0.5" />
         <span>{start} <a href={href(lang, "/terms#cancel")} target="_blank" className="underline">{right}</a> {ends}</span>
       </label>
+      {offerReminder && <label className="flex items-start gap-2 text-xs text-slate-600 sm:col-span-2">
+        <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="mt-0.5" />
+        <span>{t("Optional: if I don't finish paying, email me one reminder 24 hours after I made this trip.")}</span>
+      </label>}
       <div className="sm:col-span-2">
         <button className="btn w-full" disabled={busy}>{busy ? t("Redirecting to payment…") : t("Pay {amount} securely", { amount: fmt(tier === "assisted" && assistedFee !== null ? assistedFee : blueprintFee, currency) })}</button>
         {currency === "BRL" && <p className="mt-2 text-xs text-slate-600">{t("Payments in reais go to a company outside Brazil, so your bank or card company may add Brazil's IOF tax (3.5% in December 2026) to this price.")}</p>}

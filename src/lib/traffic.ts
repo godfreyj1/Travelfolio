@@ -2,15 +2,18 @@
  * Visitor and budget-check counts per day. Only totals are kept: no cookies,
  * IP addresses or anything that identifies a visitor.
  */
-import { today } from "./dates";
 import { mutateJson, readJson } from "./jsonfile";
-import type { Attribution, BudgetCheckInput, Currency, Verdict } from "./types";
+import { attemptsOf } from "./billing";
+import { dayOf, today } from "./dates";
+import type { Attribution, BudgetCheckInput, Currency, Order, Verdict } from "./types";
 
 export interface DayCounts {
   visits: Record<string, number>; // by source
   checks: Record<string, number>; // by "market|source"
   verdicts: Record<string, number>; // by "market|verdict"
   destinations: Record<string, number>; // by city code
+  previews?: Record<string, number>; // deleted unpaid trips, by "market|source"
+  checkouts?: Record<string, number>; // deleted unpaid trips that got as far as a checkout, by "live" or "test"
 }
 export type Traffic = Record<string, DayCounts>;
 
@@ -24,7 +27,7 @@ function bump(m: Record<string, number>, key: string, other: string) {
   m[k] = (typeof n === "number" ? n : 0) + 1;
 }
 
-const day = (t: Traffic) => (t[today()] ??= { visits: {}, checks: {}, verdicts: {}, destinations: {} });
+const day = (t: Traffic, d = today()) => (t[d] ??= { visits: {}, checks: {}, verdicts: {}, destinations: {} });
 
 export const readTraffic = () => readJson<Traffic>(FILE, {});
 
@@ -37,6 +40,18 @@ export const countCheck = (c: BudgetCheckInput, verdict: Verdict, a: Attribution
     bump(d.checks, `${market}|${a.source}`, `${market}|other`);
     bump(d.verdicts, `${market}|${verdict}`, `${market}|${verdict}`);
     for (const code of new Set(c.stops.map((s) => s.code))) bump(d.destinations, code, "other");
+  });
+
+/** Keeps the totals for the analytics page when unpaid trips are deleted. */
+export const countRemoved = (orders: Order[]) =>
+  mutateJson<Traffic, void>(FILE, {}, (t) => {
+    for (const o of orders) {
+      const d = day(t, dayOf(o.createdAt));
+      const market = o.check.currency;
+      bump((d.previews ??= {}), `${market}|${o.attribution?.source ?? "unknown"}`, `${market}|other`);
+      const first = attemptsOf(o)[0];
+      if (first) bump((day(t, dayOf(first.startedAt)).checkouts ??= {}), first.mode === "live" ? "live" : "test", "test");
+    }
   });
 
 /** Ad links use ?utm_source=meta&utm_campaign=... ; otherwise the referring site's name. */

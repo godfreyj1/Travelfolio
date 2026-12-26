@@ -7,12 +7,13 @@ import DetailsForm from "@/components/DetailsForm";
 import EmailCopyButton from "@/components/EmailCopyButton";
 import MaskedPreview from "@/components/MaskedPreview";
 import RecheckPanel from "@/components/RecheckPanel";
+import { ReminderForm } from "@/components/ReminderForms";
 import TradeoffChoice from "@/components/TradeoffChoice";
 import { translator } from "@/i18n";
-import { bookingRefOf } from "@/lib/billing";
+import { bookingRefOf, isUnpaid } from "@/lib/billing";
 import { rightToCancel } from "@/lib/cancel";
 import { fmt, planningFee } from "@/lib/currency";
-import { dateTime, dayMonthYear } from "@/lib/dates";
+import { dateTime, dayMonthYear, noticeTime } from "@/lib/dates";
 import { CALL_TIMES } from "@/lib/calls";
 import { COUNTRIES } from "@/lib/countries";
 import { isDelivered } from "@/lib/deliver";
@@ -21,6 +22,7 @@ import { HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
 import { CABIN_LABEL } from "@/lib/solver";
 import { getSettings } from "@/lib/settings";
 import { getOrder } from "@/lib/store";
+import { canAskReminder, isExpired, isReminderTime, keptUntil } from "@/lib/unpaid";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
 
 export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) {
@@ -35,6 +37,8 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
   const { fees, sellAssisted } = await getSettings();
   const blueprintFee = planningFee("blueprint", c.days, c.currency, fees);
   const delivered = isDelivered(order);
+  const expired = isExpired(order);
+  const askReminder = canAskReminder(order);
   const types = (c.holidayTypes ?? []).map((x) => label(HOLIDAY_TYPES, x, t)).join(", ");
 
   return (
@@ -51,15 +55,19 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
         <div className="space-y-10">
           {sp.payment === "failed" && <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800">{t("We couldn't confirm your payment, and you have not been charged. Please try again.")}</p>}
           {sp.payment === "checking" && <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{t("We couldn't reach the payment company to confirm your payment. If you paid, please don't pay again: refresh this page in a few minutes. Reference: {ref}", { ref: order.id })}</p>}
+          {expired ? <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{t("The 72 hours we keep an unpaid trip are over, so it will be deleted soon. If you've just paid, wait a few minutes and refresh this page.")} <Link href={href(lang, "/#check")} className="font-semibold underline">{t("Check my budget again")}</Link></p>
+            : isUnpaid(order) && <p className={`rounded-lg px-4 py-3 text-sm ${isReminderTime(order) ? "bg-amber-50 text-amber-900" : "bg-brand-soft text-slate-700"}`}>{isReminderTime(order) && <b>{t("Your trip is still waiting for you.")} </b>}{t("We keep this trip until {date}. If you haven't bought the Blueprint by then, we delete it with your details.", { date: noticeTime(keptUntil(order), lang) })}</p>}
           <section>
             <h2 className="mb-1 text-xl font-bold">{t("Your Blueprint preview")}</h2>
             <p className="mb-4 text-sm text-slate-600">{t("Here's how your budget splits across three options. Buy the Blueprint to unlock the exact flights, hotels, day-by-day plan and booking links.")}</p>
             <MaskedPreview lang={lang} check={c} options={order.options ?? []} insights={order.insights ?? []} />
           </section>
-          {Boolean(order.options?.length) && <section className="mx-auto max-w-3xl">
+          {Boolean(order.options?.length) && !expired && <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">{t("Unlock the full Blueprint")} · {fmt(blueprintFee, c.currency, lang)}</h2>
             <p className="mb-4 text-sm text-slate-600">{t("A few more details so we can price it exactly. If the closest plan needs a trade-off, you choose first: accept it, or get a full refund.")}</p>
-            <DetailsForm countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={sellAssisted ? planningFee("assisted", c.days, c.currency, fees) : null} direct={c.routing === "direct"} />
+            <DetailsForm offerReminder={askReminder && !order.reminder} countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={sellAssisted ? planningFee("assisted", c.days, c.currency, fees) : null} direct={c.routing === "direct"} />
+            {order.reminder && !order.reminder.sentAt && !isReminderTime(order) && <p role="status" className="mt-4 text-sm text-emerald-700">{t("We'll email you one reminder if you haven't bought this trip 24 hours after you made it.")}</p>}
+            {askReminder && !order.reminder && <ReminderForm orderId={order.id} />}
           </section>}
         </div>
       )}

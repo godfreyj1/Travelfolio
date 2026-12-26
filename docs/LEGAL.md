@@ -32,7 +32,13 @@ One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks D
 ## Known gaps
 - **Bounced emails.** "Sent" means that our mail server accepted the message. A wrong address at a real domain can bounce later, and the site doesn't notice: watch info@travelfolio.agency for bounces.
 - **Holidays.** The cancel deadline moves from a weekend to Monday, but public holidays aren't taken into account.
-- **Unpaid trips** are kept, with any name and email typed in, until someone asks for deletion. The privacy policy says so, but the GDPR expects a time limit.
+- **Reminders in South Africa.** See question 11.
+
+## Unpaid trips (`src/lib/unpaid.ts`)
+- **Deleted after 72 hours**, checked every hour, with any name and email typed in. Daily totals stay for the analytics page. Backups keep a copy for about 7 more days.
+- **Never while money can still arrive.** The site first asks Stripe about each checkout. It keeps the trip if one is open, paid or on its way (Pix can be slow), or if Stripe doesn't answer. If Stripe says a checkout was paid and we missed the notice, the site records the payment. A trip kept past five days shows on the admin overview.
+- **One reminder after 24 hours**, only for visitors who ask for it, with an unticked box at checkout or the form under it. We treat it as marketing, which needs prior consent in Portugal ([Garrigues on the CNPD's directive](https://www.garrigues.com/pt-PT/news/nova-diretriz-da-cnpd-marketing-direto-o-tem-mudar-na-forma-empresas-fazem-marketing)), and in general in South Africa ([DLA Piper](https://www.dlapiper.com/en/insights/publications/2025/01/data-protection-guidance-note-on-direct-marketing)) and Australia ([ACMA](https://www.acma.gov.au/avoid-sending-spam)). The exception for existing customers needs a sale. The email says who we are and how to stop. We read these pages on 26 December 2026; we didn't check Brazil's rules.
+- **Everyone else** sees on the trip page until when it is kept, highlighted after 24 hours.
 
 ## Questions for the lawyers
 0. Does our checkout consent, confirmed by email before delivery, validly end the 14-day right when the Blueprint is delivered, in every launch country? May we end the trade-off refund once the customer accepts, and leave later price rises out of it?
@@ -50,3 +56,4 @@ One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks D
     - Does [Decree 7.962/2013](https://planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm) need more on the site? It asks for the company's details in a prominent place, extra costs in the price (we mention the IOF tax beside the pay button), a contract summary, and withdrawal with the same tool as the purchase.
     - Does the LGPD apply to the Portuguese company, and does it then need a named person in charge (encarregado)? Brazil and the EU have recognised each other's data protection since January 2026 ([White & Case](https://www.whitecase.com/insight-alert/mutual-adequacy-between-eu-and-brazil-new-era-transatlantic-data-transfers)).
     - Is the Brazilian Portuguese version (`/br`) right, including "direito de arrependimento" for the 14-day right to cancel?
+11. **Reminder emails.** Is an unticked box, or typing an address into the reminder form, enough consent in Portugal, South Africa, Australia and Brazil? In South Africa, does one reminder that the visitor asked for make us a "direct marketer" who must register with the National Consumer Commission and check its opt-out registry under the 2026 regulations ([Fasken](https://www.fasken.com/en/knowledge/2026/09/a-step-in-the-right-direction-or-more-red-tape-for-direct-marketers))? They also ask for a contact number in each message, which our email doesn't have.

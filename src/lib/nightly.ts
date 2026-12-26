@@ -6,6 +6,7 @@ import { resumeDrafts } from "./pipeline";
 import { sendAutomatically } from "./primavera";
 import { getSettings } from "./settings";
 import { mutateOrders } from "./store";
+import { deleteExpired, sendReminders } from "./unpaid";
 import { tidyPlaces } from "./vat";
 
 /** Deletes personal data we no longer may keep, also when there are no new sales. */
@@ -27,5 +28,8 @@ export function startNightly(): void {
   };
   setTimeout(run, 60_000).unref();
   setInterval(run, 3 * 3_600_000).unref();
+  const unpaid = () => later(async () => { await sendReminders(); await deleteExpired(); });
+  setTimeout(unpaid, 2 * 60_000).unref();
+  setInterval(unpaid, 3_600_000).unref();
   setInterval(() => { later(() => retryConfirmations()); later(() => resumeDrafts()); }, 5 * 60_000).unref();
 }

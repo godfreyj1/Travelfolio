@@ -142,6 +142,29 @@ export async function verifyAttempt(orderId: string, a: PaymentAttempt): Promise
   return { paidAt: data.paid_at ?? undefined, processorFee: typeof data.fees === "number" ? data.fees / 100 : undefined };
 }
 
+/** closed: no money can come. open: the customer can still pay. money: paid, or a payment such as Pix may still arrive. */
+export type CheckoutState = "closed" | "open" | "money";
+
+/** Asks the processor what can still happen to a checkout. Throws when it can't tell. */
+export async function checkoutState(a: PaymentAttempt): Promise<CheckoutState> {
+  if (a.processor === "mock") return "closed";
+  try {
+    if (a.processor === "stripe") {
+      const s = await call("stripe", "GET", `/checkout/sessions/${encodeURIComponent(a.ref)}?expand[]=payment_intent`);
+      if (s.payment_status === "paid") return "money";
+      if (s.status === "expired") return "closed";
+      if (s.status === "open") return "open";
+      return ["canceled", "requires_payment_method"].includes(s.payment_intent?.status) ? "closed" : "money"; // a delayed payment that failed, or is still on its way
+    }
+    const { data } = await call("paystack", "GET", `/transaction/verify/${encodeURIComponent(a.ref)}`);
+    return ["abandoned", "failed", "reversed"].includes(data?.status) ? "closed" : "money";
+  } catch (e) {
+    // A test checkout can't hold money, and can't be looked up once the site uses other keys.
+    if (a.mode !== "live" && e instanceof ProcessorError) return "closed";
+    throw e;
+  }
+}
+
 const STRIPE_REFUND: Record<string, RefundStatus> = { succeeded: "processed", pending: "pending", requires_action: "pending", failed: "failed", canceled: "failed" };
 const PAYSTACK_REFUND: Record<string, RefundStatus> = { processed: "processed", pending: "pending", processing: "pending", "needs-attention": "check", failed: "failed" };
 export const refundStatus = (p: Processor, s: string): RefundStatus => (p === "stripe" ? STRIPE_REFUND : PAYSTACK_REFUND)[s] ?? "check";

@@ -1,5 +1,5 @@
 /** Things on the admin overview that need a person. */
-import { ledger } from "./billing";
+import { isUnpaid, ledger } from "./billing";
 import { refundDue } from "./cancel";
 import { fmtExact } from "./currency";
 import { mailProblem } from "./mail";
@@ -20,6 +20,7 @@ export function alerts(orders: Order[]): Alert[] {
   const out: Alert[] = [];
   for (const o of orders) {
     const say = (text: string, money = false) => out.push({ orderId: o.id, text, money });
+    if (isUnpaid(o) && hoursSince(o.createdAt) >= 120) say("Unpaid trip kept past its 72 hours, because a payment may still arrive or the payment company didn't answer. Check it there", true);
     // A cancelled order only needs its refund, which has its own line below.
     if (o.cancellation) { /* nothing to build */ }
     else if (isHeld(o)) say(`Blueprint ready but held: the confirmation email couldn't be sent${mailProblem() ? ` (${mailProblem()})` : ". Check the customer's address, or send it yourself and mark it on the order"}`);

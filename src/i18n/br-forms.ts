@@ -166,4 +166,11 @@ export const BR_FORMS: Messages = {
   "Trip length (days)": "Duração da viagem (em dias)",
   "All in one place, simple and fast.": "Tudo em um só lugar, de forma simples, rápida e sem complicação!",
   "Travel insurance": "Seguro-viagem",
+
+  // Unpaid trips: reminder and deletion
+  "Optional: if I don't finish paying, email me one reminder 24 hours after I made this trip.": "Opcional: se eu não concluir o pagamento, enviem um único lembrete por e-mail 24 horas depois que eu criei esta viagem.",
+  "Not ready to decide? We can email you one reminder, 24 hours after you made this trip.": "Ainda não decidiu? Podemos enviar um único lembrete por e-mail, 24 horas depois que você criou esta viagem.",
+  "We use your address only for this reminder, and delete it with the trip.": "Usamos seu e-mail apenas para este lembrete e o apagamos com a viagem.",
+  "Done. We won't send you any more reminders.": "Pronto. Não enviaremos mais lembretes a você.",
+  "Stop reminders": "Parar de receber lembretes",
 };
