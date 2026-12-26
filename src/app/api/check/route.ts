@@ -17,10 +17,11 @@ export async function POST(req: Request) {
   if ("error" in r) return Response.json({ error: say(r.error) }, { status: 400 });
   try {
     const result = await budgetCheck(r.check);
-    // Counting must never get in the way of the answer.
-    await countCheck(r.check, result.verdict, parseAttribution(body?.attribution)).catch((e) => console.error("[traffic]", e));
     const { fees } = await getSettings();
-    return Response.json({ ...result, message: say(result.message), insights: result.insights?.map((i) => ({ ...i, title: say(i.title), text: say(i.text) })), blueprintFee: planningFee("blueprint", r.check.days, r.check.currency, fees) });
+    const blueprintFee = planningFee("blueprint", r.check.days, r.check.currency, fees);
+    // Counting must never get in the way of the answer.
+    await countCheck(r.check, result.verdict, parseAttribution(body?.attribution), blueprintFee).catch((e) => console.error("[traffic]", e));
+    return Response.json({ ...result, message: say(result.message), insights: result.insights?.map((i) => ({ ...i, title: say(i.title), text: say(i.text) })), blueprintFee });
   } catch (e) {
     // The reason can name files or suppliers, so it stays in the log.
     console.error("[check]", e);

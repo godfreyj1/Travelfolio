@@ -52,8 +52,9 @@ Each sale gets its VAT from the customer's country, with the proof kept on the o
 - Real money, test-key payments and demo payments are never added together. Real proofs of payment are numbered `TF-YEAR-00001` onwards; test and demo ones have their own series.
 - Refunds count against the date of the original payment.
 - "Kept" is after refunds but before Stripe's fees, which are in the Stripe dashboard.
-- Rand, euro, Australian dollars and reais are shown separately. Only ad spend is converted, using the European Central Bank's latest rate, or `FX_EUR_ZAR`, `FX_EUR_AUD` and `FX_EUR_BRL` when they are set.
-- Visits are page loads, stored as daily totals without cookies or personal data.
+- Rand, euro, Australian dollars and reais are shown separately. Ad spend and the euro columns under Analytics are converted, using the European Central Bank's latest rate, or `FX_EUR_ZAR`, `FX_EUR_AUD` and `FX_EUR_BRL` when they are set.
+- Visits are page loads, stored as daily totals without cookies or personal data. A visit's market comes from the country of the visitor's internet address, which is looked up on our server and not kept. For checks and sales it's the country the trip starts from.
+- **Results at each price** counts the budget checks that showed a price and the sales that paid it. Change prices under Settings; the old and new price then get their own rows. Pick your own dates at the top of Analytics to compare periods. Visits per market and checks per price are counted since 26 December 2026; earlier ones can't be split.
 - Tag ad links with `?utm_source=meta&utm_campaign=name`, and enter ad spend with the same source name, to see the cost per sale.
 
 ## Privacy requests

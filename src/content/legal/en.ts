@@ -40,7 +40,7 @@ export const en: LegalTexts = {
             ["**Payment**: amount, date, payment reference, refunds, what you agreed to at checkout, your answer if we offer you a trade-off, and your notice if you cancel", "To confirm your purchase, prove what was agreed, keep our accounts and make refunds", "Contract and legal obligation"],
             ["**Proof of your country**: the country you give us, billing address, country of your card, and your internet (IP) address with the country it belongs to", "To charge the right VAT and prove it to the tax authorities", "Legal obligation"],
             ["**Technical data**: your internet address and basic request details", "To deliver the site, keep it secure, stop abuse and choose the language on a first visit", "Our legitimate interest in a safe site that works"],
-            ["**Visit counts**: daily totals of visits, budget checks, destinations, and the ad or website people came from", "To see what works. These are totals only, and don't identify anyone", "Not personal data once counted"],
+            ["**Visit counts**: daily totals of visits by country, budget checks, destinations, and the ad or website people came from", "To see what works. These are totals only, and don't identify anyone", "Not personal data once counted"],
           ] },
           "The details marked as required on our forms are needed to build your Blueprint, take payment or meet tax rules. Without them we can't sell you a Blueprint. The rest is optional.",
           "**Please don't write health details, passport numbers or card details in the notes.** If you tell us you need step-free access, we use that only to plan your trip.",
@@ -237,7 +237,7 @@ export const en: LegalTexts = {
           "When you follow a link to an airline, hotel or booking site, that site has its own cookies and asks for its own consent. It may record that you came from Travelfolio, so that we can be paid a commission.",
         ] },
         { id: "counting", title: "How we count visits", body: [
-          "We count visits, budget checks and the ad or website people came from as daily totals. We do this without cookies, without storing anything on your device and without keeping your internet address.",
+          "We count visits, budget checks and the ad or website people came from as daily totals. We do this without cookies, without storing anything on your device and without keeping your internet address. We look up which country it belongs to on our own server, and keep only the total for each market.",
         ] },
         { id: "control", title: "Your choices", body: [
           "You can delete or block cookies in your browser's settings. Travelfolio still works, but it won't remember your language, and a security check may appear more often.",
