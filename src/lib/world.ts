@@ -5,6 +5,8 @@
  */
 import { readFileSync } from "fs";
 import path from "path";
+import { BR_CITIES } from "@/i18n/br-cities";
+import { BR_FORMS } from "@/i18n/br-forms";
 import { PT_CITIES } from "@/i18n/pt-cities";
 import { PT_FORMS } from "@/i18n/pt-forms";
 import { countryName } from "./countries";
@@ -40,7 +42,8 @@ interface Row {
   size: string; // its airport: L(arge), M(edium), S(mall)
   land: number; // places with the same number can be reached without crossing the sea
   names: string; // every name, simplified, for the search
-  portuguese: string; // its Portuguese name, when it is the best-known place of that name
+  portuguese: string; // its name in Portugal, when it is the best-known place of that name
+  brazilian: string; // the same for Brazil
 }
 
 /** "São Tomé" -> "sao tome", so that people can type without accents. */
@@ -64,14 +67,15 @@ function world(): World {
     const own = curated.get(code);
     const city = own?.city ?? name;
     const portuguese = cityNames.has(city) ? "" : (own ? PT_FORMS[city] : PT_CITIES[city]) ?? "";
-    const names = [...new Set([city, name, portuguese, ...others.split(";")].filter(Boolean).map(simplify))];
-    const row: Row = { code, city, country, region, lat: Number(lat), lon: Number(lon), utc: Number(utc), gateway, size, land: Number(land), names: `|${names.join("|")}|`, portuguese };
+    const brazilian = cityNames.has(city) ? "" : (own ? BR_FORMS[city] : BR_CITIES[city]) ?? portuguese;
+    const names = [...new Set([city, name, portuguese, brazilian, ...others.split(";")].filter(Boolean).map(simplify))];
+    const row: Row = { code, city, country, region, lat: Number(lat), lon: Number(lon), utc: Number(utc), gateway, size, land: Number(land), names: `|${names.join("|")}|`, portuguese, brazilian };
     rows.push(row);
     byCode.set(code, row);
     cityNames.add(city);
     for (const a of airports.split(",")) if (a && !byCode.has(a)) byCode.set(a, row);
   }
-  const countries = [...new Set(rows.map((r) => r.country))].map((code) => ({ code, names: [countryName(code), countryName(code, "pt")].map(simplify) }));
+  const countries = [...new Set(rows.map((r) => r.country))].map((code) => ({ code, names: [countryName(code), countryName(code, "pt"), countryName(code, "br")].map(simplify) }));
   countries.find((c) => c.code === "GB")?.names.push("uk", "england", "inglaterra", "scotland", "escocia", "great britain");
   countries.find((c) => c.code === "US")?.names.push("usa", "eua", "america");
   countries.find((c) => c.code === "AE")?.names.push("uae");
@@ -131,7 +135,7 @@ export const searchName = (p: Place) => (p.general ? `${p.city}, ${countryName(p
 export const isCityName = (name: string) => world().cityNames.has(name) || PLACES.some((p) => p.city === name);
 
 const choice = (r: Row, lang: Lang): PlaceChoice => ({
-  code: r.code, name: (lang === "pt" && r.portuguese) || r.city, country: r.country,
+  code: r.code, name: (lang === "pt" ? r.portuguese : lang === "br" ? r.brazilian : "") || r.city, country: r.country,
   where: [r.region, countryName(r.country, lang)].filter(Boolean).join(", "),
 });
 
@@ -193,7 +197,7 @@ function match(row: Row, typed: string): number {
 }
 
 /**
- * Places for what a visitor typed: a city in either language, a country, both ("nara japan"),
+ * Places for what a visitor typed: a city in any of our languages, a country, both ("nara japan"),
  * or an airport code. With nothing typed: well-known places, in `near` (a country) if given.
  */
 export function searchPlaces(typed: string, lang: Lang, near?: string, limit = 30): PlaceChoice[] {

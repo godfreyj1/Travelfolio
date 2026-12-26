@@ -1,49 +1,56 @@
 # Languages
 
-The public site is in English (UK) and European Portuguese. The admin area is in English only.
+The public site is in English (UK), European Portuguese and Brazilian Portuguese. The admin area is in English only.
 
 ## Which language a visitor gets
 
-1. **Their own choice.** Clicking EN or PT in the header is remembered for a year in a first-party cookie called `lang`. The cookie is only set by that click.
-2. **Their location.** On a first visit from an internet address in Portugal or Brazil, English pages forward to Portuguese.
+1. **Their own choice.** Clicking EN, PT or BR in the header is remembered for a year in a first-party cookie called `lang`. The cookie is only set by that click.
+2. **Their location.** On a first visit from an internet address in Portugal, English pages forward to European Portuguese, and in Brazil to Brazilian Portuguese.
 3. **English (UK)** for everyone else, including South Africa and addresses we can't place.
 
 The country comes from the same lookup as VAT (`src/lib/geo.ts`). It is not always right, for example with a VPN, which is why the switch is on every page.
 
-We never forward search engines, links between our own pages, order pages, or anyone who opens a `/pt` address. That keeps both versions reachable from every country.
+We never forward search engines, links between our own pages, order pages, or anyone who opens a `/pt` or `/br` address. That keeps every version reachable from every country.
 
 ## Addresses
 
-| English | Portuguese |
-| --- | --- |
-| `/` | `/pt` |
-| `/sample` | `/pt/sample` |
-| `/order/[id]` | `/pt/order/[id]` |
+| English | Portugal | Brazil |
+| --- | --- | --- |
+| `/` | `/pt` | `/br` |
+| `/sample` | `/pt/sample` | `/br/sample` |
+| `/order/[id]` | `/pt/order/[id]` | `/br/order/[id]` |
 
-Every public page works the same way. Pages live in `src/app/[lang]/`, and `src/proxy.ts` maps `/sample` to the English one. Always build links with `href(lang, "/sample")`. When a page exists in Portuguese, list it as `["en", "pt"]` in `PUBLIC_PAGES` (`src/lib/seo.ts`), so search engines are told about both.
+Every public page works the same way. Pages live in `src/app/[lang]/`, and `src/proxy.ts` maps `/sample` to the English one. Always build links with `href(lang, "/sample")`. List each new page in `PUBLIC_PAGES` (`src/lib/seo.ts`) with the languages it exists in, so search engines are told about them.
 
 ## Adding or changing a text
 
 The English text is the key. If you change it, change the key too, or the page falls back to English.
 
-| Text | How to show it | Where the Portuguese goes |
+| Text | How to show it | Where the European Portuguese goes |
 | --- | --- | --- |
 | Forms and other browser parts | `const { t } = useLang()`, then `t("...")` | `src/i18n/pt-forms.ts` |
 | Server pages | `t = translator(lang)`, then `t("...")` | `src/i18n/pt-pages.ts` |
-| Texts kept on an order (options, tips, checks, errors) | `say = sayer(lang)`, then `say(text)` | `src/i18n/stored.ts` |
+| Texts kept on an order (options, tips, checks, errors) | `say = sayer(lang)`, then `say(text)` | `src/i18n/pt-stored.ts` |
 | Sights | `say(title)` | `src/i18n/pt-sights.ts` |
+
+The Brazilian text goes in the file of the same name starting with `br-` (`br-forms.ts` and so on). Those files hold only what differs: a text missing there shows in European Portuguese. City names Brazilians write differently are in `br-cities.ts`. Policies are in `src/content/legal/br.ts` and emails in `src/content/emails.ts`.
 
 Orders are stored in English and translated when shown, so staff read English and the customer can switch at any time. The exception is the day plan written by Claude: it is written in the language the customer ordered in and stays in it. Notes typed by staff are shown as typed.
 
-`src/lib/language.test.ts` fails if a `t("...")` text has no Portuguese, or if English is left in a planned trip.
+`src/lib/language.test.ts` fails if a `t("...")` text has no Portuguese, if English is left in a planned trip, or if a Brazilian text uses common European words such as "comboio" or "telemóvel".
 
 ## House words
 
-| English | Portuguese |
-| --- | --- |
-| Blueprint | Blueprint |
-| Assisted Booking | Reserva Assistida |
-| planning fee | taxa de planeamento |
-| proof of payment | comprovativo de pagamento |
+| English | Portugal | Brazil |
+| --- | --- | --- |
+| Blueprint | Blueprint | Blueprint |
+| Assisted Booking | Reserva Assistida | Reserva Assistida |
+| planning fee | taxa de planeamento | taxa de planejamento |
+| proof of payment | comprovativo de pagamento | comprovante de pagamento |
+| right to cancel | direito de livre resolução | direito de arrependimento |
+| Terms of Use | Termos de Utilização | Termos de Uso |
+| tax number | NIF | CPF, CNPJ ou outro número fiscal |
 
-Address the reader formally ("o seu", "pode") and use European spelling. Brazilians read the same European text for now: there is no Brazilian version. Only Stripe's page is in Brazilian Portuguese, for payments in reais.
+In Portugal, address the reader formally ("o seu", "pode"). In Brazil, use "você". The invoice stays "fatura" in Brazil, because it is a Portuguese invoice and not a Brazilian "nota fiscal".
+
+Both Portuguese versions were written by Claude. The Brazilian one (26 December 2026) has not been read by a Brazilian yet.

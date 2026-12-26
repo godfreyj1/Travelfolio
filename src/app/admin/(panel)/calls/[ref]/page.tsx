@@ -28,7 +28,7 @@ export default async function Call(props: PageProps<"/admin/calls/[ref]">) {
           <h2 className="text-lg font-bold">Customer</h2>
           <p className="text-base"><b>{d.name}</b></p>
           <p className="text-base">{d.phone ? <a className="font-semibold text-brand underline" href={`tel:${d.phone.replace(/[^+\d]/g, "")}`}>{d.phone}</a> : "No phone number. Tell your manager, who can ask the customer by email."}</p>
-          {o.lang === "pt" && <p><b>Ordered in Portuguese.</b> The customer may want to speak Portuguese.</p>}
+          {(o.lang === "pt" || o.lang === "br") && <p><b>Ordered in {o.lang === "br" ? "Brazilian" : "European"} Portuguese.</b> The customer may want to speak Portuguese.</p>}
           <p>{countryName(d.country)} · {CALL_TIMES[d.callTime ?? "any"]}, their time</p>
           <p>{o.check.adults} adult{o.check.adults > 1 ? "s" : ""}{o.check.childAges.length ? `, children aged ${o.check.childAges.join(", ")}` : ""} · {d.bags} checked bag{d.bags === 1 ? "" : "s"} each · {d.fareFlex === "changeable" ? "fares must be changeable" : "non-refundable fares are fine"}{d.ground.includes("step_free") ? " · needs step-free access" : ""}</p>
         </section>

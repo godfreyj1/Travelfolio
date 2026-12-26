@@ -29,15 +29,16 @@ const steps = [
 
 const blueprintPrice = (fees: typeof DEFAULT_FEES, c: Currency, lang: Lang) => `${fmtExact(fees[c].short, c, lang)} / ${fmtExact(fees[c].long, c, lang)}`;
 
-/** The same price in every currency but the euro, which is shown large. */
-const inOthers = (show: (c: Currency) => string) => CURRENCIES.filter((c) => c !== "EUR").map(show).join(" · ");
+/** The large price: reais on the Brazilian page, euros on the others. The rest follow in small print. */
+const mainCurrency = (lang: Lang): Currency => (lang === "br" ? "BRL" : "EUR");
+const prices = (lang: Lang, show: (c: Currency) => string) => ({ main: show(mainCurrency(lang)), others: CURRENCIES.filter((c) => c !== mainCurrency(lang)).map(show).join(" · ") });
 
 const tiersFor = (fees: typeof DEFAULT_FEES, lang: Lang, sellAssisted: boolean) => {
   const t = translator(lang);
   return [
-  { name: t("Free Budget Check"), eur: fmtExact(0, "EUR", lang), others: inOthers((c) => fmtExact(0, c, lang)), what: t("Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips."), how: t("Instant estimate") },
-  { name: t("Trip Blueprint"), eur: blueprintPrice(fees, "EUR", lang), others: inOthers((c) => blueprintPrice(fees, c, lang)), what: t("Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days."), how: t("Built and checked automatically in about a minute"), featured: true },
-  ...(sellAssisted ? [{ name: t("Assisted Booking"), eur: fmtExact(fees.EUR.assisted, "EUR", lang), others: inOthers((c) => fmtExact(fees[c].assisted, c, lang)), what: t("Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name."), how: t("Booking assistant by phone") }] : []),
+  { name: t("Free Budget Check"), ...prices(lang, (c) => fmtExact(0, c, lang)), what: t("Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips."), how: t("Instant estimate"), featured: false },
+  { name: t("Trip Blueprint"), ...prices(lang, (c) => blueprintPrice(fees, c, lang)), what: t("Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days."), how: t("Built and checked automatically in about a minute"), featured: true },
+  ...(sellAssisted ? [{ name: t("Assisted Booking"), ...prices(lang, (c) => fmtExact(fees[c].assisted, c, lang)), what: t("Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name."), how: t("Booking assistant by phone"), featured: false }] : []),
   ];
 };
 
@@ -103,7 +104,7 @@ function PriceCards({ fees, lang, sellAssisted }: { fees: typeof DEFAULT_FEES; l
       {tiersFor(fees, lang, sellAssisted).map((t) => (
         <div key={t.name} className={`card ${t.featured ? "border-brand ring-2 ring-brand/20" : ""}`}>
           <h3 className="font-semibold">{t.name}</h3>
-          <p className="mt-2 text-2xl font-bold text-brand">{t.eur}</p>
+          <p className="mt-2 text-2xl font-bold text-brand">{t.main}</p>
           <p className="text-sm text-slate-500">{t.others}</p>
           <p className="mt-3 text-sm text-slate-700">{t.what}</p>
           <p className="mt-3 text-xs uppercase tracking-wide text-slate-500">{t.how}</p>

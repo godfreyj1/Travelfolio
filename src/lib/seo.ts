@@ -3,14 +3,16 @@ import type { Metadata } from "next";
 import { COMPANY } from "./company";
 import { CURRENCIES, type FeeTable } from "./currency";
 import { publicUrl } from "./http";
+import { LANGS, type Lang } from "./i18n";
 import type { Currency } from "./types";
 
-export type Locale = "en" | "pt";
+export type Locale = Lang;
 
-/** English has no prefix. "en" rather than "en-GB" so it also matches searchers in South Africa and Australia, and "pt" so it matches Brazil as well as Portugal. */
+/** English has no prefix. "en" rather than "en-GB" so it also matches searchers in South Africa and Australia, and "pt" so it also matches Portuguese speakers outside Portugal and Brazil. */
 const LOCALES: Record<Locale, { prefix: string; hreflang: string; og: string }> = {
   en: { prefix: "", hreflang: "en", og: "en_GB" },
   pt: { prefix: "/pt", hreflang: "pt", og: "pt_PT" },
+  br: { prefix: "/br", hreflang: "pt-BR", og: "pt_BR" },
 };
 
 /**
@@ -18,13 +20,13 @@ const LOCALES: Record<Locale, { prefix: string; hreflang: string; og: string }> 
  * A page left out of this list isn't in the sitemap. Private pages are kept out of search in next.config.ts.
  */
 export const PUBLIC_PAGES: Record<string, Locale[]> = {
-  "/": ["en", "pt"],
-  "/sample": ["en", "pt"],
-  "/invoice": ["en", "pt"],
-  "/terms": ["en", "pt"],
-  "/privacy": ["en", "pt"],
-  "/cancel": ["en", "pt"],
-  "/cookies": ["en", "pt"],
+  "/": LANGS,
+  "/sample": LANGS,
+  "/invoice": LANGS,
+  "/terms": LANGS,
+  "/privacy": LANGS,
+  "/cancel": LANGS,
+  "/cookies": LANGS,
 };
 
 export const siteUrl = () => publicUrl() || "http://localhost:3000";

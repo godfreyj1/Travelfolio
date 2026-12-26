@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = { title: "Page not found · Página não encontrada · Travelfolio" };
 
-/** For addresses that don't exist. It can't know the visitor's language, so it uses both. */
+/** For addresses that don't exist. It can't know the visitor's language, so it uses English and Portuguese. */
 export default function GlobalNotFound() {
   return (
     <html lang="en-GB">

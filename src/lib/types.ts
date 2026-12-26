@@ -204,7 +204,7 @@ export interface ActivityOption {
   source: string;
 }
 
-/** One priced piece of a line. Kept free of words, so it can be shown in either language. */
+/** One priced piece of a line. Kept free of words, so it can be shown in every language. */
 export interface CostPart {
   kind: "arrival" | "departure" | "transit" | "insurance" | "meals" | "seats";
   city?: string; // city code
