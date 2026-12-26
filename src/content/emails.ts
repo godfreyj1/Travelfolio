@@ -117,3 +117,33 @@ export function cancelledMail(lang: Lang, p: { name: string; bookingRef: string;
       `Sold by ${seller(lang)}.`,
     ] };
 }
+
+/** Sent once, only to people who asked for it. Says who we are and how to stop, as marketing rules ask. */
+export function reminderMail(lang: Lang, p: { trip: string; orderPath: string; keptUntil: string; stopPath: string }): Mail {
+  return lang === "pt"
+    ? { subject: "O lembrete que pediu sobre a sua viagem · Travelfolio", blocks: [
+      "Olá.",
+      `Pediu-nos que lhe lembrássemos esta viagem: ${p.trip}. Ainda não comprou o Plano de viagem.`,
+      `[Abrir a sua viagem](${p.orderPath}). Guardamo-la até ${p.keptUntil}. Depois, apagamo-la com os seus dados. Os preços podem ter mudado entretanto.`,
+      "Se já não lhe interessa, não precisa de fazer nada. Este é o único lembrete sobre esta viagem.",
+      `[Não quero receber mais lembretes](${p.stopPath})`,
+      `Enviado por ${seller(lang)}.`,
+    ] }
+    : lang === "br"
+    ? { subject: "O lembrete que você pediu sobre sua viagem · Travelfolio", blocks: [
+      "Olá!",
+      `Você pediu que lembrássemos você desta viagem: ${p.trip}. Você ainda não comprou o Plano de viagem.`,
+      `[Abrir sua viagem](${p.orderPath}). Vamos guardá-la até ${p.keptUntil}. Depois disso, ela será apagada com seus dados. Os preços podem ter mudado nesse meio-tempo.`,
+      "Se não tiver mais interesse, você não precisa fazer nada. Este é o único lembrete sobre esta viagem.",
+      `[Não quero receber mais lembretes](${p.stopPath})`,
+      `Enviado por ${seller(lang)}.`,
+    ] }
+    : { subject: "The reminder you asked for about your trip · Travelfolio", blocks: [
+      "Hello,",
+      `You asked us to remind you about this trip: ${p.trip}. You haven't bought the Blueprint yet.`,
+      `[Open your trip](${p.orderPath}). We keep it until ${p.keptUntil}. After that we delete it with your details. Prices may have changed in the meantime.`,
+      "If you're no longer interested, you don't need to do anything. This is the only reminder about this trip.",
+      `[Stop reminders to this address](${p.stopPath})`,
+      `Sent by ${seller(lang)}.`,
+    ] };
+}

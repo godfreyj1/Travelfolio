@@ -31,6 +31,7 @@ export const br: LegalTexts = {
           { head: ["Dados", "Para que usamos", "Base legal (GDPR)"], rows: [
             ["**Sua viagem**: cidades, datas, orçamento, classe, nível do hotel, número de adultos, idade das crianças, tipo de viagem, motivo da viagem, opções de aluguel de carro e idade do motorista principal", "Verificar seu orçamento e criar seu Plano de viagem", "Procedimentos preliminares ao contrato, a seu pedido, e contrato"],
             ["**Sua identificação**: nome, e-mail, nacionalidade do passaporte (e uma segunda, se você informar), país onde mora, idioma, preferências de viagem e observações que você escrever", "Criar seu Plano de viagem, preparar notas de entrada para sua nacionalidade e entrar em contato sobre sua compra", "Contrato"],
+            ["**Lembrete**: seu e-mail, se você pedir que lembremos você de uma viagem que ainda não comprou", "Enviar um único e-mail 24 horas depois que você criar a viagem. Um link no e-mail encerra todos os lembretes", "Seu consentimento, que você pode retirar a qualquer momento"],
             ["**Somente na Reserva Assistida**: número de telefone, melhor horário para ligar e anotações das nossas ligações", "Ligar para você e orientar suas reservas", "Contrato"],
             ["**Dados da fatura**: nome, endereço e número fiscal para a fatura, se você informar", "Emitir sua fatura. Um número de IVA da UE também é verificado no serviço VIES da UE", "Obrigação legal"],
             ["**Pagamento**: valor, data, referência do pagamento, reembolsos, o que você aceitou no pagamento, sua resposta se propusermos uma concessão e sua comunicação, se cancelar", "Confirmar sua compra, provar o que foi combinado, manter nossa contabilidade e fazer reembolsos", "Contrato e obrigação legal"],
@@ -73,9 +74,11 @@ export const br: LegalTexts = {
         ] },
         { id: "retention", title: "Por quanto tempo guardamos", body: [
           { head: ["Dados", "Por quanto tempo"], rows: [
-            ["Viagens e Planos de viagem, pagos ou não, com os dados que você informou", "Até você pedir que os apaguemos, para que seu link continue funcionando"],
+            ["Viagens que você não pagou, com os dados que informou e o lembrete, se pediu um", "Apagadas 72 horas depois que você criar a viagem. Se um pagamento ainda estiver aberto ou a caminho, esperamos até ele terminar"],
+            ["Planos de viagem que você pagou, com os dados que informou", "Até você pedir que os apaguemos, para que seu link continue funcionando"],
+            ["Seu pedido para não receber mais lembretes", "Até você pedir que o retiremos. Guardamos seu e-mail em código, e não o próprio endereço"],
             ["Número de telefone e anotações das ligações", "Apagados 180 dias depois de concluída sua reserva assistida"],
-            ["Prova do seu país, se você começou a pagar mas não concluiu", "Apagada após 7 dias"],
+            ["Prova do seu país, se você começou a pagar mas não concluiu", "Apagada com a viagem e, no máximo, após 7 dias"],
             ["Prova do seu país, se você pagou", "Dez anos civis completos após a venda, e depois é apagada"],
             ["Registros de pagamentos e faturas", "Pelo menos dez anos, por exigência da lei fiscal"],
             ["Cópias de segurança", "Cerca de 7 dias, por isso os dados apagados podem continuar nelas durante esse tempo"],

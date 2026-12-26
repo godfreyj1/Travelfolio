@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LEGAL } from "@/content/legal";
-import { cancelledMail, choiceMail, confirmationMail, copyMail } from "@/content/emails";
+import { cancelledMail, choiceMail, confirmationMail, copyMail, reminderMail } from "@/content/emails";
 import { translator } from "@/i18n";
 import { BR_FORMS } from "@/i18n/br-forms";
 import { BR_PAGES } from "@/i18n/br-pages";
@@ -109,7 +109,7 @@ describe("Portuguese texts", () => {
 describe("the product name in Portuguese", () => {
   it("is Plano de viagem, never Blueprint", () => {
     const p = { name: "Ana", tier: "blueprint" as const, trip: "x", price: "1", bookingRef: "TRV-1", orderedAt: "1", orderPath: "/order/1", startNow: true, product: "x", cancelledAt: "2", refund: "3" };
-    const seen = (["pt", "br"] as const).map((l) => [LEGAL[l], confirmationMail(l, p), copyMail(l, p), choiceMail(l, p), cancelledMail(l, p)]);
+    const seen = (["pt", "br"] as const).map((l) => [LEGAL[l], confirmationMail(l, p), copyMail(l, p), choiceMail(l, p), cancelledMail(l, p), reminderMail(l, { ...p, keptUntil: "x", stopPath: "/x" })]);
     expect(JSON.stringify([PT, PT_SIGHTS, PT_STORED, BR].map((x) => Object.values(x)))).not.toMatch(/blueprint/i);
     expect(JSON.stringify(seen)).not.toMatch(/blueprint/i);
     expect([translator("pt")("Trip Blueprint"), translator("br")("Trip Blueprint")]).toEqual(["Plano de viagem", "Plano de viagem"]);
@@ -129,7 +129,7 @@ describe("Brazilian texts", () => {
   });
   it("cover the legal pages and emails, with the same sections and links as English", () => {
     const p = { name: "Ana", tier: "blueprint" as const, trip: "x", price: "R$ 149", bookingRef: "TRV-1", orderedAt: "1", orderPath: "/order/1", startNow: true, product: "x", cancelledAt: "2", refund: "3" };
-    const mails = [confirmationMail("br", p), copyMail("br", p), choiceMail("br", p), cancelledMail("br", p)];
+    const mails = [confirmationMail("br", p), copyMail("br", p), choiceMail("br", p), cancelledMail("br", p), reminderMail("br", { ...p, keptUntil: "x", stopPath: "/x" })];
     const official = /Conservatória do Registo Comercial/g; // the office's own name
     expect([...words(LEGAL.br), ...words(mails)].map((s) => s.replace(official, "")).filter((s) => EUROPEAN.test(s))).toEqual([]);
     const links = (x: unknown) => words(x).join(" ").match(/\]\([^)]+\)/g)!.sort();

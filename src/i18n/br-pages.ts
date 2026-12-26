@@ -149,4 +149,14 @@ export const BR_PAGES: Messages = {
   "Money, watch-outs and what to do if plans change": "Dicas sobre dinheiro, cuidados e o que fazer se os planos mudarem",
   "{short} for trips of up to 7 days. {long} for trips of 8 days or more.": "{short} para viagens de até 7 dias. {long} para viagens de 8 dias ou mais.",
   "Up to 7 days / 8+ days.": "Até 7 dias / 8 dias ou mais.",
+
+  // Unpaid trips: reminder and deletion
+  "We won't send trip reminders to your email address again, even if someone asks for one. You'll still get emails about anything you buy.": "Não enviaremos mais lembretes de viagens para seu e-mail, mesmo que alguém peça um. Você continuará recebendo os e-mails sobre o que comprar.",
+  "Trips that aren't paid for are deleted after 72 hours. You can check your budget again for free.": "As viagens que não são pagas são apagadas após 72 horas. Você pode verificar seu orçamento de novo, de graça.",
+  "If you paid for this trip, write to us with your booking reference:": "Se você pagou por esta viagem, escreva para nós com a referência da reserva:",
+  "The 72 hours we keep an unpaid trip are over, so it will be deleted soon. If you've just paid, wait a few minutes and refresh this page.": "Já passaram as 72 horas em que guardamos uma viagem não paga, por isso ela será apagada em breve. Se você acabou de pagar, espere alguns minutos e atualize esta página.",
+  "Check my budget again": "Verificar meu orçamento de novo",
+  "Your trip is still waiting for you.": "Sua viagem continua esperando por você.",
+  "We keep this trip until {date}. If you haven't bought the Blueprint by then, we delete it with your details.": "Guardamos esta viagem até {date}. Se você não comprar o Plano de viagem até lá, ela será apagada com seus dados.",
+  "We'll email you one reminder if you haven't bought this trip 24 hours after you made it.": "Enviaremos um único lembrete por e-mail se você não tiver comprado esta viagem 24 horas depois de criá-la.",
 };

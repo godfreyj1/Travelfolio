@@ -34,6 +34,7 @@ export const en: LegalTexts = {
           { head: ["Data", "Why we use it", "Legal basis (GDPR)"], rows: [
             ["**Your trip**: cities, dates, budget, cabin, hotel level, number of adults, children's ages, type of holiday, reason for travel, hire car choices and the main driver's age", "To check your budget and build your Blueprint", "Steps you ask for before a contract, and the contract"],
             ["**You**: name, email, passport nationality (and a second one if you add it), country you live in, language, travel preferences, notes you write", "To build your Blueprint, prepare entry notes for your nationality and contact you about your order", "Contract"],
+            ["**Reminder**: your email address, if you ask us to remind you about a trip you haven't bought", "To send you one email 24 hours after you made the trip. A link in it stops all reminders", "Your consent, which you can withdraw at any time"],
             ["**Assisted Booking only**: phone number, best time to call, notes of our calls", "To call you and guide you through booking", "Contract"],
             ["**Invoice details**: billing name, address and tax number, if you give them", "To issue your invoice. An EU VAT number is also checked in the EU's VIES service", "Legal obligation"],
             ["**Payment**: amount, date, payment reference, refunds, what you agreed to at checkout, your answer if we offer you a trade-off, and your notice if you cancel", "To confirm your purchase, prove what was agreed, keep our accounts and make refunds", "Contract and legal obligation"],
@@ -76,9 +77,11 @@ export const en: LegalTexts = {
         ] },
         { id: "retention", title: "How long we keep it", body: [
           { head: ["Data", "How long"], rows: [
-            ["Trips and Blueprints, paid or not, with the details you entered", "Until you ask us to delete them, so that your link keeps working"],
+            ["Trips you haven't paid for, with the details you entered and any reminder", "Deleted 72 hours after you made the trip. If a payment is still open or on its way, we wait until it has ended"],
+            ["Blueprints you paid for, with the details you entered", "Until you ask us to delete them, so that your link keeps working"],
+            ["Your request to get no more reminders", "Until you ask us to remove it. We keep a coded form of your address, not the address itself"],
             ["Phone number and call notes", "Deleted 180 days after your assisted booking is finished"],
-            ["Proof of your country, if you started to pay but didn't", "Deleted after 7 days"],
+            ["Proof of your country, if you started to pay but didn't", "Deleted with the trip, and after 7 days at the latest"],
             ["Proof of your country, if you paid", "Ten full calendar years after the sale, then deleted"],
             ["Payment and invoice records", "At least ten years, because tax law requires it"],
             ["Backup copies", "About 7 days, so deleted data can remain in them for that time"],

@@ -141,4 +141,12 @@ export const PT_FORMS: Messages = {
   "Yes, decline and refund me": "Sim, recusar e receber o reembolso", "Accept and open my Blueprint": "Aceitar e abrir o meu Plano de viagem", "Decline and get a full refund": "Recusar e receber o reembolso total",
   "Your email address": "O seu endereço de email", "Send the confirmation again": "Enviar a confirmação de novo", "Recheck my prices": "Verificar os preços de novo", "Checking prices…": "A verificar os preços…",
   "All in one place, simple and fast.": "Tudo num só lugar, de forma simples e rápida.",
+
+  // Unpaid trips: reminder and deletion
+  "Optional: if I don't finish paying, email me one reminder 24 hours after I made this trip.": "Opcional: se eu não concluir o pagamento, enviem-me um único lembrete por email 24 horas depois de eu ter criado esta viagem.",
+  "Not ready to decide? We can email you one reminder, 24 hours after you made this trip.": "Ainda não decidiu? Podemos enviar-lhe um único lembrete por email, 24 horas depois de ter criado esta viagem.",
+  "Remind me": "Quero o lembrete",
+  "We use your address only for this reminder, and delete it with the trip.": "Usamos o seu email apenas para este lembrete e apagamo-lo com a viagem.",
+  "Done. We won't send you any more reminders.": "Feito. Não lhe enviaremos mais lembretes.",
+  "Stop reminders": "Parar os lembretes",
 };

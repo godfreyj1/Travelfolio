@@ -53,6 +53,7 @@ export async function eraseCustomer(id: string): Promise<number> {
       o.details = { ...o.details!, name: "Erased", email: "", nationality: "", secondNationality: undefined, country: "", business: undefined, notes: undefined, billing: undefined, phone: undefined, callTime: undefined };
       if (o.call) o.call = { ...o.call, log: [], doneAt: o.call.doneAt ?? new Date().toISOString() };
       delete o.emailRequestedAt;
+      delete o.reminder;
       delete o.reviewerNotes;
       delete o.entry; // written for the traveller's nationality
     }

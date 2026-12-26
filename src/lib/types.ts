@@ -313,6 +313,7 @@ export interface Order {
   publishedAt?: string;
   demoPayment?: boolean;
   emailRequestedAt?: string;
+  reminder?: { email: string; askedAt: string; sentAt?: string }; // only when the customer asked for one; removed once they pay
   emailSentAt?: string;
   assignedTo?: string; // staff id
   attribution?: Attribution;

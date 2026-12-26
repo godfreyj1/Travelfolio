@@ -1,14 +1,15 @@
 /** The emails about one order. Each is sent once; one that fails is tried again by the nightly job. */
-import { cancelledMail, choiceMail, confirmationMail, copyMail } from "@/content/emails";
+import { cancelledMail, choiceMail, confirmationMail, copyMail, reminderMail } from "@/content/emails";
 import { translator } from "@/i18n";
 import { audit } from "./audit";
-import { bookingRefOf, paymentsOf } from "./billing";
+import { bookingRefOf, isUnpaid, paymentsOf } from "./billing";
 import { fmtExact } from "./currency";
 import { noticeTime } from "./dates";
 import { releaseAt } from "./deliver";
 import { asLang } from "./i18n";
 import { serial } from "./jsonfile";
 import { mailProblem, plainText, sendMail, type Mail } from "./mail";
+import { addressCode } from "./no-reminders";
 import { tierName } from "./payments";
 import { getOrder, listOrders, updateOrder } from "./store";
 import { tripTitle } from "./trip";
@@ -25,12 +26,12 @@ export const needsChoiceMail = (o: Order) => Boolean(o.status === "needs_choice"
 export const needsCopy = (o: Order) => Boolean(o.emailRequestedAt && !o.emailSentAt && o.details?.email && o.status === "published");
 
 /** Sends one email if it is still needed. One at a time per order, so two triggers can't send it twice. */
-function once(id: string, what: string, needed: (o: Order) => boolean, make: (o: Order) => Mail, done: (o: Order, at: string) => Partial<Order>): Promise<boolean> {
+function once(id: string, what: string, needed: (o: Order) => boolean, make: (o: Order) => Mail, done: (o: Order, at: string) => Partial<Order>, to = (o: Order) => o.details!.email): Promise<boolean> {
   return serial(`mail-${id}`, async () => {
     const o = await getOrder(id);
     if (mailProblem() || !o || !needed(o)) return false;
     try {
-      await sendMail(o.details!.email, make(o), asLang(o.lang));
+      await sendMail(to(o), make(o), asLang(o.lang));
     } catch (e) {
       console.error("[mail]", what, id, (e as Error).message.replace(/\S+@\S+/g, "(email)"));
       return false;
@@ -75,6 +76,12 @@ export const sendCancelNotice = (id: string) => once(id, "cancellation received"
     cancelledAt: noticeTime(c.at, lang), refund: fmtExact(c.amount, c.currency, lang), declined: o.tradeoff?.answer === "declined",
   });
 }, (o, at) => (o.cancellation ? { cancellation: { ...o.cancellation, acknowledgedAt: at } } : {}));
+
+/** The one reminder about a trip that isn't paid for. Whether it is due is decided in unpaid.ts. */
+export const sendReminder = (id: string, keptUntil: string) => once(id, "reminder about an unpaid trip", (o) => Boolean(o.reminder && !o.reminder.sentAt && isUnpaid(o)), (o) => {
+  const lang = asLang(o.lang);
+  return reminderMail(lang, { trip: tripTitle(o.check, translator(lang)), orderPath: path(o), keptUntil: noticeTime(keptUntil, lang), stopPath: `/stop-reminders?k=${addressCode(o.reminder!.email)}` });
+}, (o, at) => (o.reminder ? { reminder: { ...o.reminder, sentAt: at } } : {}), (o) => o.reminder!.email);
 
 /** Paid and ready, but the confirmation email hasn't gone out. */
 export const isHeld = (o: Order) => o.status === "drafted" && !o.cancellation;

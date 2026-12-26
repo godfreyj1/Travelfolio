@@ -15,6 +15,7 @@ import { asLang, isLang } from "@/lib/i18n";
 import { publicUrl } from "@/lib/http";
 import { allow, clientIp, visitorKey } from "@/lib/ratelimit";
 import { getOrder, updateOrder } from "@/lib/store";
+import { canAskReminder, isExpired } from "@/lib/unpaid";
 import { checkEuVat, HOME } from "@/lib/vat";
 import { inEu } from "@/lib/countries";
 import type { Agreement, CustomerPlace } from "@/lib/types";
@@ -28,6 +29,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
   const say = sayer(lang);
   if (!order) return Response.json({ error: say("Order not found") }, { status: 404 });
   if (order.status !== "preview" && order.status !== "awaiting_payment") return Response.json({ error: say("Order already paid") }, { status: 409 });
+  if (isExpired(order)) return Response.json({ error: say("This trip has expired. Check your budget again to make a new one.") }, { status: 410 });
   if (!allow(`checkout:${visitorKey(req)}`, 30, 15 * 60_000)) return Response.json({ error: say("Too many tries. Wait 15 minutes and try again.") }, { status: 429 });
   if (!order.options?.length) return Response.json({ error: say("We couldn't find flights for this trip, so there is nothing to buy yet. Go back and change the trip.") }, { status: 409 });
   if (dateOutOfRange(order.check.departDate)) return Response.json({ error: say(DATE_RANGE) }, { status: 409 });
@@ -48,7 +50,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/orders/[id]/che
     blueprintFee: planningFee("blueprint", order.check.days, order.check.currency, fees),
   };
   const updated = (await updateOrder(id, (o) => (["preview", "awaiting_payment"].includes(o.status)
-    ? { attempts: attemptsOf(o), details: details.data, agreement, tier, fee, lang, status: "awaiting_payment" }
+    ? { attempts: attemptsOf(o), details: details.data, agreement, tier, fee, lang, status: "awaiting_payment", ...(body?.remind === true && canAskReminder(o) ? { reminder: { email: details.data.email, askedAt: new Date().toISOString() } } : {}) }
     : {})))!;
   if (updated.status !== "awaiting_payment") return Response.json({ error: say("Order already paid") }, { status: 409 });
   const { country, business, billing } = details.data;

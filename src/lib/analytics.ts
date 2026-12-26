@@ -43,6 +43,10 @@ export function analyse(orders: Order[], traffic: Traffic, adSpend: AdSpend[], r
   const checksBySource = counter();
   const verdicts = counter();
   const destinations = counter();
+  // Unpaid trips are deleted after 72 hours; their totals stay.
+  const goneByMarket = counter();
+  const goneBySource = counter();
+  let goneCheckouts = 0;
   for (const [day, c] of Object.entries(traffic)) {
     if (!inside(day)) continue;
     for (const [k, n] of Object.entries(c.visits)) add(visits, k, n);
@@ -53,6 +57,12 @@ export function analyse(orders: Order[], traffic: Traffic, adSpend: AdSpend[], r
     }
     for (const [k, n] of Object.entries(c.verdicts)) add(verdicts, k.split("|")[1], n);
     for (const [k, n] of Object.entries(c.destinations)) add(destinations, k, n);
+    for (const [k, n] of Object.entries(c.previews ?? {})) {
+      const [market, source] = k.split("|");
+      add(goneByMarket, market, n);
+      add(goneBySource, source, n);
+    }
+    goneCheckouts += c.checkouts?.[live ? "live" : "test"] ?? 0;
   }
 
   const previews = orders.filter((o) => inside(dayOf(o.createdAt)));
@@ -67,16 +77,16 @@ export function analyse(orders: Order[], traffic: Traffic, adSpend: AdSpend[], r
     const sold = sales.filter((r) => r.currency === m).length;
     const spend = sum(ads.filter((a) => a.market === m).map((a) => toCurrency(a.amount, a.currency, m)));
     return {
-      market: m, checks: checks[m] ?? 0, previews: previews.filter((o) => o.check.currency === m).length, sold,
+      market: m, checks: checks[m] ?? 0, previews: previews.filter((o) => o.check.currency === m).length + (goneByMarket[m] ?? 0), sold,
       gross: sum(mine.map((r) => r.amount)), refunded: sum(mine.map((r) => r.refunded)), net: sum(mine.map((r) => r.net)),
       spend, costPerSale: spend && sold ? spend / sold : null,
     };
   });
 
-  const sources = [...new Set([...Object.keys(visits), ...Object.keys(checksBySource), ...previews.map((o) => sourceOf(o.id)), ...sales.map((s) => sourceOf(s.orderId)), ...ads.map((a) => a.source)])]
+  const sources = [...new Set([...Object.keys(visits), ...Object.keys(checksBySource), ...Object.keys(goneBySource), ...previews.map((o) => sourceOf(o.id)), ...sales.map((s) => sourceOf(s.orderId)), ...ads.map((a) => a.source)])]
     .map((source) => ({
       source, visits: visits[source] ?? 0, checks: checksBySource[source] ?? 0,
-      previews: previews.filter((o) => sourceOf(o.id) === source).length,
+      previews: previews.filter((o) => sourceOf(o.id) === source).length + (goneBySource[source] ?? 0),
       sold: sales.filter((s) => sourceOf(s.orderId) === source).length,
       spendEur: sum(ads.filter((a) => a.source === source).map((a) => toCurrency(a.amount, a.currency, "EUR"))),
     }))
@@ -85,8 +95,8 @@ export function analyse(orders: Order[], traffic: Traffic, adSpend: AdSpend[], r
   return {
     range, markets, sources,
     funnel: [
-      ["Visits", sum(Object.values(visits))], ["Budget checks", sum(Object.values(checks))], ["Blueprint previews", previews.length],
-      ["Checkouts started", checkouts.length], ["Paid", sales.length], ["Published", published.length],
+      ["Visits", sum(Object.values(visits))], ["Budget checks", sum(Object.values(checks))], ["Blueprint previews", previews.length + sum(Object.values(goneByMarket))],
+      ["Checkouts started", checkouts.length + goneCheckouts], ["Paid", sales.length], ["Published", published.length],
     ] as Array<[string, number]>,
     sold: sales.length,
     refundedSales: sales.filter((s) => s.refunded > 0).length,

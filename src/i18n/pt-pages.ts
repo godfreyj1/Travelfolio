@@ -150,4 +150,15 @@ export const PT_PAGES: Messages = {
   "How we checked this Blueprint": "Como verificámos este Plano de viagem", "Checked automatically on {date}.": "Verificado automaticamente em {date}.",
   "Checked": "Verificado", "Live price": "Preço em tempo real", "Estimate": "Estimativa", "Problem": "Problema",
   "Flights found": "Voos encontrados", "Budget arithmetic": "Contas do orçamento", "Hard budget cap": "Limite do orçamento", "Connections": "Escalas", "Direct flights": "Voos diretos", "Hotel from arrival": "Hotel desde a chegada", "Every night covered": "Todas as noites incluídas", "Car hire dates": "Datas do aluguer", "Hotels": "Hotéis", "Entry & visa rules": "Regras de entrada e vistos",
+
+  // Unpaid trips: reminder and deletion
+  "We won't send trip reminders to your email address again, even if someone asks for one. You'll still get emails about anything you buy.": "Não voltaremos a enviar lembretes de viagens para o seu email, mesmo que alguém peça um. Continuará a receber os emails sobre o que comprar.",
+  "We don't have this trip": "Não temos esta viagem",
+  "Trips that aren't paid for are deleted after 72 hours. You can check your budget again for free.": "As viagens que não são pagas são apagadas ao fim de 72 horas. Pode voltar a verificar o seu orçamento gratuitamente.",
+  "If you paid for this trip, write to us with your booking reference:": "Se pagou esta viagem, escreva-nos e indique a referência da reserva:",
+  "The 72 hours we keep an unpaid trip are over, so it will be deleted soon. If you've just paid, wait a few minutes and refresh this page.": "Já passaram as 72 horas durante as quais guardamos uma viagem não paga, pelo que será apagada em breve. Se acabou de pagar, aguarde alguns minutos e atualize esta página.",
+  "Check my budget again": "Verificar de novo o meu orçamento",
+  "Your trip is still waiting for you.": "A sua viagem continua à sua espera.",
+  "We keep this trip until {date}. If you haven't bought the Blueprint by then, we delete it with your details.": "Guardamos esta viagem até {date}. Se até lá não comprar o Plano de viagem, apagamo-la com os seus dados.",
+  "We'll email you one reminder if you haven't bought this trip 24 hours after you made it.": "Enviamos-lhe um único lembrete por email se não tiver comprado esta viagem 24 horas depois de a criar.",
 };

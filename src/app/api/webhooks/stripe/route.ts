@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { applyRefundNotice, confirmPayment, findByPaymentRef, paymentsOf } from "@/lib/billing";
+import { audit } from "@/lib/audit";
 import { bodyText } from "@/lib/body";
 import { refundStatus, stripeSigned } from "@/lib/payments";
 import { draftSafely } from "@/lib/pipeline";
@@ -19,6 +20,10 @@ export async function POST(req: Request) {
     if (order) {
       const { first } = await confirmPayment(order.id, String(x.id));
       if (first) after(() => draftSafely(order.id));
+    } else if (x.metadata?.order_id && x.payment_status === "paid") {
+      // Should never happen: trips are only deleted once their checkouts are closed. A person has to refund this in Stripe.
+      console.error("[webhook] payment for a trip we no longer have", x.id);
+      await audit("system", `Stripe reports a payment (${x.id}) for a trip that is no longer stored. Refund it in Stripe`);
     }
   } else if (typeof event.type === "string" && event.type.startsWith("refund.") && x.payment_intent) {
     for (const o of await listOrders()) {
