@@ -19,15 +19,10 @@ export function legSearchLink(from: string, to: string, date: string, cabin: Cab
   return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
 }
 
-/** Google Flights search for one-way, return or multi-city trips. */
-export function flightSearchLink(legs: Array<{ from: string; to: string; date: string }>, cabin: Cabin, adults: number) {
-  let q: string;
-  if (legs.length === 2 && legs[0].from === legs[1].to && legs[0].to === legs[1].from) {
-    q = `Flights from ${legs[0].from} to ${legs[0].to} on ${legs[0].date} returning ${legs[1].date}`;
-  } else {
-    q = `Multi-city flights ${legs.map((l) => `${l.from} to ${l.to} on ${l.date}`).join(", ")}`;
-  }
-  return `https://www.google.com/travel/flights?q=${encodeURIComponent(`${q} ${cabinWord[cabin]} ${adults} adults`)}`;
+/** A return trip on Google Flights, pre-filled the same way. */
+export function flightSearchLink(from: string, to: string, out: string, back: string, cabin: Cabin, adults: number) {
+  const q = `Flights from ${from} to ${to} on ${out} returning ${back} ${cabinWord[cabin]} ${adults} adult${adults > 1 ? "s" : ""}`;
+  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
 }
 
 /** Ways to get between two cities (train, bus, flight) with operators to book. */
@@ -36,6 +31,7 @@ export function railSearchLink(from: string, to: string) {
   return `https://www.rome2rio.com/map/${slug(from)}/${slug(to)}`;
 }
 
+/** Pass 0 stars when searching for one hotel by name: a star filter could hide it. */
 export function hotelSearchLink(city: string, checkin: string, checkout: string, adults: number, rooms: number, stars: number) {
   const p = new URLSearchParams({
     ss: city,
@@ -43,8 +39,8 @@ export function hotelSearchLink(city: string, checkin: string, checkout: string,
     checkout,
     group_adults: String(adults),
     no_rooms: String(rooms),
-    nflt: `class=${stars}`,
   });
+  if (stars) p.set("nflt", `class=${stars}`);
   if (process.env.BOOKING_AFFILIATE_ID) p.set("aid", process.env.BOOKING_AFFILIATE_ID);
   return `https://www.booking.com/searchresults.html?${p.toString()}`;
 }
@@ -58,6 +54,11 @@ export function activitySearchLink(city: string, title: string) {
 export function transitLink(from: string, to: string) {
   const p = new URLSearchParams({ api: "1", origin: from, destination: to, travelmode: "transit" });
   return `https://www.google.com/maps/dir/?${p.toString()}`;
+}
+
+/** Stations and stops around a hotel or city centre. */
+export function stationsLink(near: string) {
+  return `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `train and metro stations near ${near}` }).toString()}`;
 }
 
 /** Car hire comparison. Add a broker affiliate (e.g. Rentalcars, DiscoverCars) with a deep link before launch. */

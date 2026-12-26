@@ -3,7 +3,9 @@ import { sayer } from "@/i18n/stored";
 import { fmt } from "@/lib/currency";
 import type { Lang, Translate } from "@/lib/i18n";
 import { CABIN_LABEL } from "@/lib/solver";
-import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PartCheck, PlanOption } from "@/lib/types";
+import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PartCheck, PlanLine, PlanOption } from "@/lib/types";
+import { flightLinkText, hopLink, itemsOf, type Item } from "@/lib/breakdown";
+import { flightLinks, isTestFlight } from "@/lib/providers/flight-links";
 import CheckList from "./CheckList";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
 import InsightList from "./InsightList";
@@ -16,6 +18,26 @@ const CATS: Array<[PlanOption["lines"][number]["category"], string]> = [
   ["flights", "Flights + bags"], ["lodging", "Lodging (taxes incl.)"], ["intercity", "Between cities"], ["car", "Car hire"], ["transport", "Airport & local transport"],
   ["sightseeing", "Sightseeing & timed tickets"], ["extras", "Extras you included"], ["buffer", "Contingency & FX buffer"],
 ];
+
+const LINK = "text-xs font-semibold text-brand underline";
+
+/** Each part of an amount on its own row, with its price and its own link. */
+function Items({ items, money, free }: { items: Item[]; money: (n: number) => string; free: string }) {
+  return (
+    <ul className="mt-2 space-y-2">
+      {items.map((x, i) => (
+        <li key={i} className="border-t border-slate-100 pt-2 text-xs text-slate-600">
+          <span className="flex justify-between gap-3">
+            <span className="font-semibold text-slate-700">{x.label}</span>
+            {x.amount !== undefined && <span className="shrink-0 font-mono">{x.amount ? money(x.amount) : free}</span>}
+          </span>
+          {x.note && <span className="block">{x.note}</span>}
+          {x.link && <a href={x.link.url} target="_blank" rel="noopener noreferrer sponsored" className={LINK}>{x.link.text}</a>}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function summary(checks: PartCheck[], t: Translate) {
   const priced = checks.filter((c) => c.status === "live" || c.status === "estimate");
@@ -41,9 +63,11 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
   const legs = recommended?.flight.legs ?? [];
   // A flight is "named" only when a live supplier gave real airlines and flight numbers.
   const named = Boolean(recommended && !recommended.flight.source.startsWith("estimate") && legs.some((l) => l.flights?.length));
-  // Google fills one-way and return searches from text but not multi-city, so those get one link per leg.
-  const isReturn = legs.length === 2 && legs[0].from === legs[1].to && legs[0].to === legs[1].from;
-  const perLegLinks = legs.length > 1 && !isReturn;
+  const test = Boolean(recommended && isTestFlight(recommended.flight));
+  const links = recommended ? flightLinks(check, recommended.flight) : [];
+  const words = { t, say, money };
+  const transportLine = recommended?.lines.find((l) => l.category === "transport");
+  const transport = transportLine && itemsOf(check, recommended, transportLine, words);
   const cats = CATS.filter(([cat]) => options.some((o) => o.lines.some((l) => l.category === cat)));
   const route = routeLine(check, t);
 
@@ -76,12 +100,15 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
                 <tr key={cat} className="border-t align-top">
                   <th className="p-3 text-left font-semibold">{t(name)}</th>
                   {options.map((o) => {
-                    const l = o.lines.find((x) => x.category === cat) ?? { amount: 0, detail: "Not included", url: undefined };
+                    const l: PlanLine = o.lines.find((x) => x.category === cat) ?? { amount: 0, detail: "Not included", category: cat, label: name } satisfies PlanLine;
+                    const items = itemsOf(check, o, l, words);
                     return (
                       <td key={o.key} className="p-3">
                         <span className="font-mono font-semibold">{money(l.amount)}</span>
-                        {l.detail && <span className="block text-xs text-slate-600">{say(l.detail)}</span>}
-                        {l.url && <a href={l.url} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t("Book / check price")}</a>}
+                        {cat === "flights" && isTestFlight(o.flight) && <span className="block text-xs font-semibold text-amber-800">{t("Test flights, not on sale")}</span>}
+                        {items && <Items items={items} money={money} free={t("Free")} />}
+                        {!items && l.detail && <span className="block text-xs text-slate-600">{say(l.detail)}</span>}
+                        {!items && l.url && <a href={l.url} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t("Book / check price")}</a>}
                       </td>
                     );
                   })}
@@ -131,11 +158,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
                   ) : (
                     <span className="block text-xs text-slate-500">{say(l.summary)}</span>
                   )}
-                  {perLegLinks && l.searchUrl && (
-                    <a href={l.searchUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">
-                      {l.flights?.length ? t("Find {flights}", { flights: l.flights.map((f) => f.flightNumber).join(" + ") }) : t("Find this flight")}
-                    </a>
-                  )}
+                  {links.filter((x) => links.length > 1 && x.legs.includes(l)).map((x) => <a key={x.url} href={x.url} target="_blank" rel="noopener noreferrer" className={LINK}>{flightLinkText(x, recommended.flight, t)}</a>)}
                 </li>
               ))}
             </ol>
@@ -143,15 +166,16 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
               {t("Checked bags included: {n}", { n: recommended.flight.bagsIncluded })} · {t("extra bag ≈ {amount} per flight", { amount: money(recommended.flight.bagFeeEach) })} ·{" "}
               {recommended.flight.refundable ? t("refundable") : t("non-refundable, change fees apply")}
             </p>
-            {named && (
-              <p className="mt-1 text-xs text-slate-500">
-                {t("The search opens pre-filled with your route and dates. Pick the flight numbers above, then book with the airline or the agent Google lists.")}
-              </p>
+            {test ? (
+              <p className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-900">{t("These are test flights from our supplier, not flights on sale. No airline or search site will show them. The link searches the same route and dates.")}</p>
+            ) : named && (
+              <p className="mt-1 text-xs text-slate-500">{t("The search opens filled in with your airports, dates and travellers. Pick the flight numbers above, then book with the airline or an agent Google lists.")}</p>
             )}
-            {!perLegLinks && <a href={recommended.flight.bookingUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-brand underline">{t(named ? "Find these flights" : "Open flight search")}</a>}
+            {links.length === 1 && <a href={links[0].url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-brand underline">{flightLinkText(links[0], recommended.flight, t)}</a>}
           </div>
           <div className="card">
             <h3 className="font-semibold">{t("Stays & getting around")}</h3>
+            {recommended.hotels[0]?.checkin > check.departDate && <p className="mt-2 text-xs text-slate-500">{t("You land on {date}, so your first hotel night is that night. Any night before it is spent travelling.", { date: recommended.hotels[0].checkin })}</p>}
             <ul className="mt-2 space-y-2">
               {recommended.hotels.map((h) => (
                 <li key={h.city + h.checkin} className="text-sm text-slate-600">
@@ -176,7 +200,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
                 {recommended.hops.map((h, i) => (
                   <li key={i} className="text-sm text-slate-600">
                     {h.date}: {say(h.label)}, {t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}, ≈ {money(h.price)}{" "}
-                    {h.bookingUrl && <a href={h.bookingUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">{t("Compare options")}</a>}
+                    {hopLink(check, h) && <a href={hopLink(check, h)} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">{t("Compare options")}</a>}
                   </li>
                 ))}
               </ul>
@@ -189,7 +213,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
             )}
             <p className="mt-3 border-t pt-3 text-sm">{say(recommended.transfer.label)}</p>
             <p className="text-sm text-slate-600">{t("Estimated airport to hotel: ~{n} minutes", { n: recommended.transfer.minutes })}</p>
-            {recommended.transfer.bookingUrl && (
+            {transport ? <Items items={transport} money={money} free={t("Free")} /> : recommended.transfer.bookingUrl && (
               <a href={recommended.transfer.bookingUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm font-semibold text-brand underline">{t("Route on map")}</a>
             )}
           </div>

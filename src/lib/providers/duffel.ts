@@ -3,7 +3,7 @@
  * and to name the exact flights (airline, flight number, operating airline)
  * in the paid Blueprint. Not used for booking: we never book through Duffel, because a Duffel order is paid from
  * our own balance, which would mean holding customer travel funds. The
- * customer books via the public search link instead.
+ * customer books on the link from flight-links.ts instead.
  *
  * Request shape and the v2 header were confirmed with a test token
  * (2026-12-22). Test tokens return offers with live_mode false, including
@@ -13,7 +13,6 @@
  */
 import { convert } from "../currency";
 import type { Cabin, FlightLeg, FlightOption, FlightSegment, LegTimes } from "../types";
-import { flightSearchLink, legSearchLink } from "./links";
 import { findPlace } from "../world";
 import type { FlightProvider, SearchContext, Slice } from "./types";
 
@@ -163,14 +162,12 @@ export async function repriceFlight(ctx: SearchContext, was: FlightOption): Prom
 export const duffelFlights: FlightProvider = {
   name: "duffel",
   async search(ctx, slices) {
-    const link = flightSearchLink(slices.map((s) => ({ from: s.from, to: s.to, date: s.date })), slices[0].cabin, ctx.check.adults);
     const bagFee = convert(60, ctx.check.currency); // estimate; real fee is shown at airline checkout
     const req = (list: Slice[]) => list.map((s) => ({ origin: s.from, destination: s.to, departure_date: s.date }));
     const leg = (o: DuffelOffer, sl: { segments: DuffelSegment[] }, s: Slice, extra = ""): FlightLeg => ({
       from: s.from, to: s.to, cabin: s.cabin, summary: `${describe(sl).text}${extra}`, times: times(sl),
       ...homeConnection(sl, s, ctx.check.origin),
       flights: segmentsOf(sl, o.owner),
-      searchUrl: legSearchLink(s.from, s.to, s.date, s.cabin, ctx.check.adults),
     });
 
     // One request when every leg is in the same cabin (Duffel takes one cabin per request).
@@ -187,7 +184,7 @@ export const duffelFlights: FlightProvider = {
             stops: Math.max(...legs.map((l) => l.times.stops)),
             bagsIncluded: checkedBags(o), bagFeeEach: bagFee,
             refundable: Boolean(o.conditions?.refund_before_departure?.allowed),
-            price, bookingUrl: link, source: sourceOf([o]),
+            price, source: sourceOf([o]),
           };
         })
         .filter((x): x is FlightOption => x !== null)
@@ -209,7 +206,7 @@ export const duffelFlights: FlightProvider = {
         cabinOut: slices[0].cabin, cabinBack: slices[slices.length - 1].cabin,
         stops: Math.max(...legs.map((l) => l.times.stops)),
         bagsIncluded: Math.min(...pick.map((x) => checkedBags(x.o))), bagFeeEach: bagFee,
-        refundable: false, price: pick.reduce((a, x) => a + x.p!, 0), bookingUrl: link, source: sourceOf(pick.map((x) => x.o)),
+        refundable: false, price: pick.reduce((a, x) => a + x.p!, 0), source: sourceOf(pick.map((x) => x.o)),
       });
     }
     return result;
