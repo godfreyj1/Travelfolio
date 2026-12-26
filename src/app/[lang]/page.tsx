@@ -37,9 +37,9 @@ const prices = (lang: Lang, show: (c: Currency) => string) => ({ main: show(main
 const tiersFor = (fees: typeof DEFAULT_FEES, lang: Lang, sellAssisted: boolean) => {
   const t = translator(lang);
   return [
-  { name: t("Free Budget Check"), ...prices(lang, (c) => fmtExact(0, c, lang)), what: t("Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips."), how: t("Instant estimate") },
+  { name: t("Free Budget Check"), ...prices(lang, (c) => fmtExact(0, c, lang)), what: t("Feasibility verdict for your city, route or country, days, cabin class and cap, plus a category split, season and cheaper-date tips."), how: t("Instant estimate"), featured: false },
   { name: t("Trip Blueprint"), ...prices(lang, (c) => blueprintPrice(fees, c, lang)), what: t("Flights in your cabin, a stay in each city, travel between cities, transfers, day-by-day plan, 2 trade-off options, money and disruption notes, and direct booking links. Up to 7 days / 8+ days."), how: t("Built and checked automatically in about a minute"), featured: true },
-  ...(sellAssisted ? [{ name: t("Assisted Booking"), ...prices(lang, (c) => fmtExact(fees[c].assisted, c, lang)), what: t("Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name."), how: t("Booking assistant by phone") }] : []),
+  ...(sellAssisted ? [{ name: t("Assisted Booking"), ...prices(lang, (c) => fmtExact(fees[c].assisted, c, lang)), what: t("Everything in the Blueprint, plus a phone call to guide you through booking, using your own card, in your name."), how: t("Booking assistant by phone"), featured: false }] : []),
   ];
 };
 
