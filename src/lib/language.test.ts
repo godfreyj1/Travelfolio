@@ -1,10 +1,17 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { LEGAL } from "@/content/legal";
+import { cancelledMail, choiceMail, confirmationMail, copyMail } from "@/content/emails";
 import { translator } from "@/i18n";
+import { BR_FORMS } from "@/i18n/br-forms";
+import { BR_PAGES } from "@/i18n/br-pages";
+import { BR_SIGHTS } from "@/i18n/br-sights";
+import { BR_STORED } from "@/i18n/br-stored";
 import { PT_FORMS } from "@/i18n/pt-forms";
 import { PT_PAGES } from "@/i18n/pt-pages";
 import { PT_SIGHTS } from "@/i18n/pt-sights";
+import { PT_STORED } from "@/i18n/pt-stored";
 import { sayer } from "@/i18n/stored";
 import { draftItinerary } from "./ai";
 import { CALL_TIMES } from "./calls";
@@ -12,44 +19,49 @@ import { fmt } from "./currency";
 import { barePath, href } from "./i18n";
 import { freeInsights, fullInsights } from "./insights";
 import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "./labels";
-import { preferPortuguese, routeFor } from "./language-choice";
+import { preferredLang, routeFor } from "./language-choice";
 import { defaultDetails } from "./pipeline";
 import { COUNTRY_TRIPS, countryInfo, PLACES } from "./places";
 import { budgetCheck, CABIN_LABEL, solve } from "./solver";
 import { legSummary } from "./timefmt";
 import { normalizeCheck, patternLabel, routeLine, tripTitle } from "./trip";
 import { NEEDS, verifyBlueprint } from "./verify";
+import { placeChoice, searchPlaces } from "./world";
 import type { BudgetCheckInput } from "./types";
 
+const BR = { ...BR_FORMS, ...BR_PAGES, ...BR_SIGHTS, ...BR_STORED };
 const PT = { ...PT_FORMS, ...PT_PAGES };
-const t = translator("pt");
 const say = sayer("pt");
 
 describe("which language a visitor gets", () => {
   const visitor = { userAgent: "Mozilla/5.0 Chrome/130", referer: null, host: "travelfolio.com", fetchDest: "document", country: () => "ZA" as string | undefined };
-  it("sends a first visit from Portugal or Brazil to Portuguese and everyone else to English", () => {
-    for (const c of ["PT", "BR"]) expect(preferPortuguese({ ...visitor, country: () => c })).toBe(true);
-    for (const c of ["ZA", "GB", "AU", "US", undefined]) expect(preferPortuguese({ ...visitor, country: () => c })).toBe(false);
+  it("sends a first visit from Portugal or Brazil to that country's Portuguese and everyone else to English", () => {
+    expect([preferredLang({ ...visitor, country: () => "PT" }), preferredLang({ ...visitor, country: () => "BR" })]).toEqual(["pt", "br"]);
+    for (const c of ["ZA", "GB", "AU", "US", undefined]) expect(preferredLang({ ...visitor, country: () => c })).toBe("en");
   });
   it("puts the visitor's own choice above the location", () => {
-    expect(preferPortuguese({ ...visitor, choice: "en", country: () => "PT" })).toBe(false);
-    expect(preferPortuguese({ ...visitor, choice: "pt" })).toBe(true);
+    expect(preferredLang({ ...visitor, choice: "en", country: () => "PT" })).toBe("en");
+    expect(preferredLang({ ...visitor, choice: "pt" })).toBe("pt");
+    expect(preferredLang({ ...visitor, choice: "br", country: () => "PT" })).toBe("br");
+    expect(preferredLang({ ...visitor, choice: "xx" })).toBe("en");
   });
   it("never moves search engines, or people following a link on our own pages", () => {
-    expect(preferPortuguese({ ...visitor, country: () => "PT", userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" })).toBe(false);
-    expect(preferPortuguese({ ...visitor, country: () => "PT", referer: "https://travelfolio.com/pt" })).toBe(false);
-    expect(preferPortuguese({ ...visitor, country: () => "PT", referer: "https://www.google.pt/" })).toBe(true);
+    expect(preferredLang({ ...visitor, country: () => "PT", userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" })).toBe("en");
+    expect(preferredLang({ ...visitor, country: () => "PT", referer: "https://travelfolio.com/pt" })).toBe("en");
+    expect(preferredLang({ ...visitor, country: () => "PT", referer: "https://www.google.pt/" })).toBe("pt");
   });
   it("gives each page one address per language", () => {
-    const yes = () => true, no = () => false;
+    const yes = () => "pt" as const, no = () => "en" as const, br = () => "br" as const;
     expect(routeFor("/", no)).toEqual({ kind: "rewrite", path: "/en" });
     expect(routeFor("/sample", yes)).toEqual({ kind: "redirect", path: "/pt/sample", permanent: false });
+    expect([routeFor("/sample", br), routeFor("/", br)]).toEqual([{ kind: "redirect", path: "/br/sample", permanent: false }, { kind: "redirect", path: "/br", permanent: false }]);
+    expect(routeFor("/br/sample", yes)).toEqual({ kind: "next" });
     expect(routeFor("/pt/sample", no)).toEqual({ kind: "next" });
     expect(routeFor("/en/sample", yes)).toEqual({ kind: "redirect", path: "/sample", permanent: true });
     expect(routeFor("/order/abc", yes)).toEqual({ kind: "rewrite", path: "/en/order/abc" });
     expect(routeFor("/order/abc/return", yes)).toEqual({ kind: "next" });
     expect([href("pt", "/"), href("pt", "/#check"), href("pt", "/terms"), href("en", "/terms")]).toEqual(["/pt", "/pt#check", "/pt/terms", "/terms"]);
-    expect([barePath("/pt"), barePath("/en/terms"), barePath("/ptolemy")]).toEqual(["/", "/terms", "/ptolemy"]);
+    expect([barePath("/pt"), barePath("/en/terms"), barePath("/br/terms"), barePath("/brasil"), barePath("/ptolemy")]).toEqual(["/", "/terms", "/terms", "/brasil", "/ptolemy"]);
   });
 });
 
@@ -91,6 +103,40 @@ describe("Portuguese texts", () => {
   });
 });
 
+describe("Brazilian texts", () => {
+  // Words only used in Portugal, or that mean something else in Brazil. A text missing from the br- files shows up here too.
+  const EUROPEAN = /(?<!\p{L})(comboios?|autocarros?|telemóvel|morada|alojamento|aluguer|portagens|equipa|registo|registad[oa]s?|ficheiros?|encontrámos|verificámos|adaptámos|planea\p{L}+|comprovativo|contact\p{L}+|partilh\p{L}+|palavras?-passe|percentagem|connosco|consigo|deslocaç\p{L}+|bilhetes?|miradouros?|estância|condução|desporto|metro|portão|livre resolução|email|noutr[oa]|num|numa|utilizador\p{L}*|\p{L}*(ómic|ónic|énic|ónia|ónio)\p{L}*|a (criar|enviar|preparar|procurar|verificar|tentar|mostrar|funcionar|demorar|comprar)|Amesterdão|Banguecoque|Nova Iorque|Madrid|Moscovo)(?!\p{L})/iu;
+  const words = (x: unknown): string[] => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).flatMap(words) : []);
+  it("have no European wording, and use every {value}", () => {
+    const names = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort().join();
+    const all = { ...PT, ...PT_SIGHTS, ...PT_STORED, ...BR };
+    expect(Object.values(all).filter((s) => EUROPEAN.test(s.replace(/\{[^}]*\}/g, "")))).toEqual([]);
+    expect(Object.entries(all).filter(([en, br]) => names(en) !== names(br)).map(([en]) => en)).toEqual([]);
+    expect(Object.keys(BR).filter((k) => !Object.hasOwn({ ...PT, ...PT_SIGHTS, ...PT_STORED }, k))).toEqual([]);
+  });
+  it("cover the legal pages and emails, with the same sections and links as English", () => {
+    const p = { name: "Ana", tier: "blueprint" as const, trip: "x", price: "R$ 149", bookingRef: "TRV-1", orderedAt: "1", orderPath: "/order/1", startNow: true, product: "x", cancelledAt: "2", refund: "3" };
+    const mails = [confirmationMail("br", p), copyMail("br", p), choiceMail("br", p), cancelledMail("br", p)];
+    const official = /Conservatória do Registo Comercial/g; // the office's own name
+    expect([...words(LEGAL.br), ...words(mails)].map((s) => s.replace(official, "")).filter((s) => EUROPEAN.test(s))).toEqual([]);
+    const links = (x: unknown) => words(x).join(" ").match(/\]\([^)]+\)/g)!.sort();
+    const shape = (l: typeof LEGAL.br) => Object.values(l.pages).map((d) => [d.intro.length, d.sections.map((s) => [s.id, s.body.map((b) => (typeof b === "string" ? 0 : "list" in b ? b.list.length : b.rows.length))])]);
+    for (const l of ["en", "pt"] as const) {
+      expect(shape(LEGAL.br)).toEqual(shape(LEGAL[l]));
+      expect(links(LEGAL.br)).toEqual(links(LEGAL[l]));
+    }
+  });
+  it("use Brazilian names, articles and money", () => {
+    const say = sayer("br");
+    expect(say("Peak season in Japan")).toBe("Alta temporada no Japão");
+    expect(say("3-star hotel in Dubai")).toBe("Hotel de 3 estrelas em Dubai");
+    expect(say("Train Amsterdam → Moscow")).toBe("Trem Amsterdã → Moscou");
+    expect(fmt(3200, "EUR", "br").replace(/\s/g, " ")).toBe("€ 3.200");
+    expect([placeChoice("AMS", "br")?.name, placeChoice("AMS", "pt")?.name]).toEqual(["Amsterdã", "Amesterdão"]);
+    expect(searchPlaces("moscou", "br")[0]?.name).toBe("Moscou");
+  });
+});
+
 const base: BudgetCheckInput = {
   origin: "LIS", destination: "TYO", tripType: "single", stops: [], flightPattern: "open_jaw", extras: { insurance: true, dailySpend: true, seats: true },
   departDate: "2027-04-12", days: 9, flexDays: 3, cabin: "economy", adults: 2, childAges: [6], rooms: 1, budget: 60000, currency: "EUR", hotelStars: 3, routing: "flexible", holidayTypes: [], reason: "holiday",
@@ -100,7 +146,8 @@ const car = (city: string, back: string, automatic: boolean): BudgetCheckInput["
   carClass: "economy", transmission: automatic ? "automatic" : "manual", driverAge: 22, extras: { childSeats: 1, gps: true, additionalDriver: true, fullCover: true },
 });
 
-describe("a whole trip in Portuguese", () => {
+describe.each(["pt", "br"] as const)("a whole trip in Portuguese (%s)", (lang) => {
+  const t = translator(lang), say = sayer(lang);
   // Words that only appear when a text, or part of one, was left in English.
   const ENGLISH = /(?<!\p{L})(the|and|of|to|from|with|your|you|in|on|at|days?|nights?|ahead|airport|centre|stops?|flights?|train|trip|tour|book|price|fee|return|estimate|around|museum|type|types)(?!\p{L})/iu;
   const trips: BudgetCheckInput[] = [
@@ -132,7 +179,7 @@ describe("a whole trip in Portuguese", () => {
       for (const d of draft.days) [d.title, d.morning, d.afternoon, d.evening, ...d.advanceBooking].forEach(see);
       for (const o of options) {
         [o.title, o.flight.carrier, o.transfer.label, o.car?.label, o.car?.breakdown, ...o.lines.map((l) => l.detail), ...o.hotels.flatMap((h) => [h.name, h.area, h.proximity]), ...o.hops.map((h) => h.label), ...o.flight.legs.map((l) => l.summary)].forEach(see);
-        for (const l of o.flight.legs) expect(legSummary(l.times, true, "pt", t)).not.toMatch(ENGLISH);
+        for (const l of o.flight.legs) expect(legSummary(l.times, true, lang, t)).not.toMatch(ENGLISH);
       }
       expect(`${tripTitle(check, t)} ${routeLine(check, t)} ${patternLabel(check, t)}`).not.toMatch(ENGLISH);
     }

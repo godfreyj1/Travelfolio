@@ -75,7 +75,7 @@ export async function startCheckout(order: Order, baseUrl: string, demo = false)
       mode: "payment",
       success_url: `${ret}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: page,
-      locale: lang === "en" ? "en-GB" : fee.currency === "BRL" ? "pt-BR" : "pt",
+      locale: lang === "en" ? "en-GB" : lang === "br" || fee.currency === "BRL" ? "pt-BR" : "pt",
       client_reference_id: order.id,
       "metadata[order_id]": order.id,
       billing_address_collection: "required", // proof of the customer's country for VAT

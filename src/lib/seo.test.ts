@@ -27,6 +27,8 @@ it("links the languages of a page only once it has more than one", () => {
     languages: { en: "https://example.com/", pt: "https://example.com/pt", "x-default": "https://example.com/" },
   });
   expect(sitemap().map((p) => p.url)).toContain("https://example.com/pt");
+  PUBLIC_PAGES["/"] = ["en", "pt", "br"];
+  expect(pageMeta("/", { title: "t", description: "d" }, "br").alternates).toMatchObject({ canonical: "https://example.com/br", languages: { "pt-BR": "https://example.com/br" } });
 });
 
 it("never lists private pages", () => {

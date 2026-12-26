@@ -2,12 +2,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { countryOfIp } from "@/lib/geo";
 import { LANG_COOKIE } from "@/lib/i18n";
-import { preferPortuguese, routeFor } from "@/lib/language-choice";
+import { preferredLang, routeFor } from "@/lib/language-choice";
 import { forwardedIp } from "@/lib/ratelimit";
 
 export function proxy(req: NextRequest) {
   const h = req.headers;
-  const to = routeFor(req.nextUrl.pathname, () => (req.method === "GET" || req.method === "HEAD") && preferPortuguese({
+  const to = routeFor(req.nextUrl.pathname, () => req.method !== "GET" && req.method !== "HEAD" ? "en" : preferredLang({
     choice: req.cookies.get(LANG_COOKIE)?.value,
     userAgent: h.get("user-agent"),
     referer: h.get("referer"),

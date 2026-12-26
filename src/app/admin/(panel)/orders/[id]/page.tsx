@@ -36,7 +36,7 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
         <p><b>Trip:</b> {tripTitle(o.check)}, {o.check.departDate}, {o.check.days} days, ±{o.check.flexDays}d</p>
         <p><b>Cabin:</b> {o.check.cabin}{o.check.returnCabin ? ` / ${o.check.returnCabin}` : ""}</p>
         <p><b>Party:</b> {o.check.adults} adults, children {o.check.childAges.join(", ") || "none"}, {o.check.rooms} room(s)</p>
-        <p><b>Language:</b> {o.lang === "pt" ? "Portuguese" : "English"}</p>
+        <p><b>Language:</b> {o.lang === "br" ? "Portuguese (Brazil)" : o.lang === "pt" ? "Portuguese (Portugal)" : "English"}</p>
         <p><b>Cap:</b> {fmt(o.check.budget, o.check.currency)}</p>
         <p><b>Hotel level:</b> {o.check.hotelStars}★ · <b>Routing:</b> {o.check.routing}</p>
         <p><b>Holiday:</b> {(o.check.holidayTypes ?? []).join(", ") || "not given"} · <b>Reason:</b> {o.check.reason}</p>

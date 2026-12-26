@@ -1,6 +1,6 @@
 # Legal pages
 
-`/privacy`, `/terms` and `/cookies`, and the same under `/pt`. This isn't legal advice: lawyers for Portugal, South Africa, Australia and Brazil have to approve the text before launch.
+`/privacy`, `/terms` and `/cookies`, and the same under `/pt` and `/br`. This isn't legal advice: lawyers for Portugal, South Africa, Australia and Brazil have to approve the text before launch.
 
 ## Changing the text
 - The text is in `src/content/legal/en.ts` and `pt.ts`. Change both; a test checks that they have the same sections.
@@ -49,4 +49,4 @@ One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks D
     - Article 49 of the Consumer Protection Code lets consumers withdraw within 7 days of an online purchase. We found no exception for digital content that has been delivered. Does losing the right on delivery, agreed at checkout, hold in Brazil? If not, a Brazilian customer could read the Blueprint and still get the fee back within 7 days. The terms promise the rights in the Code without settling this.
     - Does [Decree 7.962/2013](https://planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm) need more on the site? It asks for the company's details in a prominent place, extra costs in the price (we mention the IOF tax beside the pay button), a contract summary, and withdrawal with the same tool as the purchase.
     - Does the LGPD apply to the Portuguese company, and does it then need a named person in charge (encarregado)? Brazil and the EU have recognised each other's data protection since January 2026 ([White & Case](https://www.whitecase.com/insight-alert/mutual-adequacy-between-eu-and-brazil-new-era-transatlantic-data-transfers)).
-    - Is the text good enough in European Portuguese, or do Brazilian consumers need a Brazilian version?
+    - Is the Brazilian Portuguese version (`/br`) right, including "direito de arrependimento" for the 14-day right to cancel?

@@ -30,7 +30,7 @@ export function toEur(amount: number, from: Currency): number {
 }
 
 /** Rand always looks the way South Africans write it, and reais on Portuguese pages the way Brazilians do; the others follow the page's language. In English, Australian dollars show as A$, so nobody takes them for US dollars. */
-const numberLocale = (currency: Currency, lang: Lang) => (currency === "ZAR" ? "en-ZA" : lang === "en" ? "en-IE" : currency === "BRL" ? "pt-BR" : "pt-PT");
+const numberLocale = (currency: Currency, lang: Lang) => (currency === "ZAR" ? "en-ZA" : lang === "en" ? "en-IE" : lang === "br" || currency === "BRL" ? "pt-BR" : "pt-PT");
 
 export function fmt(amount: number, currency: Currency, lang: Lang = "en"): string {
   return new Intl.NumberFormat(numberLocale(currency, lang), {
