@@ -29,7 +29,6 @@ const steps = [
 
 const blueprintPrice = (fees: typeof DEFAULT_FEES, c: Currency, lang: Lang) => `${fmtExact(fees[c].short, c, lang)} / ${fmtExact(fees[c].long, c, lang)}`;
 
-/** The same price in every currency but the euro, which is shown large. */
 /** The large price: reais on the Brazilian page, euros on the others. The rest follow in small print. */
 const mainCurrency = (lang: Lang): Currency => (lang === "br" ? "BRL" : "EUR");
 const prices = (lang: Lang, show: (c: Currency) => string) => ({ main: show(mainCurrency(lang)), others: CURRENCIES.filter((c) => c !== mainCurrency(lang)).map(show).join(" · ") });
