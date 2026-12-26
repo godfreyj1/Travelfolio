@@ -80,8 +80,8 @@ export const PT_FORMS: Messages = {
   "Season and cheaper-date tips": "Dicas sobre a época e as datas mais baratas",
   "Flights": "Voos", "Lodging": "Alojamento", "Between cities": "Entre cidades", "Car hire": "Aluguer de carro", "Local transport": "Transportes locais", "Sightseeing": "Visitas", "Extras": "Extras", "FX & fee buffer": "Margem para câmbio e taxas",
   "Estimated total": "Total estimado", "Lowest possible version": "Versão mais barata possível",
-  "Estimate only. Next, preview your Blueprint free before you decide to buy it ({amount}).": "É apenas uma estimativa. A seguir, pode pré-visualizar o seu Blueprint gratuitamente antes de decidir se o compra ({amount}).",
-  "See my Blueprint preview (free)": "Ver a pré-visualização do meu Blueprint (grátis)",
+  "Estimate only. Next, preview your Blueprint free before you decide to buy it ({amount}).": "É apenas uma estimativa. A seguir, pode pré-visualizar o seu Plano de viagem gratuitamente antes de decidir se o compra ({amount}).",
+  "See my Blueprint preview (free)": "Ver a pré-visualização do meu Plano de viagem (grátis)",
 
   // Details and payment
   "Full name": "Nome completo", "Email (for your proof of payment)": "Email (para o comprovativo de pagamento)",
@@ -97,11 +97,11 @@ export const PT_FORMS: Messages = {
   "Add a company name or tax number to the invoice (optional)": "Acrescentar o nome da empresa ou o NIF à fatura (opcional)",
   "Add these now if you need them: an invoice often can't be changed once it's issued.": "Se precisar destes dados, acrescente-os agora: depois de emitida, muitas vezes a fatura já não pode ser alterada.",
   "I'm buying for a business (its tax or VAT number is needed)": "Estou a comprar para uma empresa (é necessário o NIF ou o número de IVA)",
-  "Choose your plan": "Escolha o seu plano", "Trip Blueprint": "Blueprint de viagem", "Assisted Booking": "Reserva Assistida",
-  "Full plan with direct booking links, ready in about a minute.": "Plano completo com ligações diretas para reservar, pronto em cerca de um minuto.",
-  "Blueprint plus a phone call to guide you through booking, on your own card.": "Blueprint e uma chamada telefónica para o orientar nas reservas, com o seu próprio cartão.",
+  "Choose your plan": "Escolha o serviço", "Trip Blueprint": "Plano de viagem", "Assisted Booking": "Reserva Assistida",
+  "Full plan with direct booking links, ready in about a minute.": "Voos, hotéis e roteiro dia a dia, com ligações diretas para reservar. Pronto em cerca de um minuto.",
+  "Blueprint plus a phone call to guide you through booking, on your own card.": "Plano de viagem e uma chamada telefónica para o orientar nas reservas, com o seu próprio cartão.",
   "Phone number, with country code": "Número de telefone, com o indicativo do país", "Best time to call, your local time": "Melhor altura para ligar, na sua hora local",
-  "Our booking assistants work from a call centre in South Africa. They see your name, phone number and trip plan, and will never ask for card details, passwords or PINs.": "Os nossos assistentes de reservas trabalham num centro de atendimento na África do Sul. Têm acesso ao seu nome, número de telefone e plano de viagem, e nunca lhe pedirão dados do cartão, palavras-passe ou PIN.",
+  "Our booking assistants work from a call centre in South Africa. They see your name, phone number and trip plan, and will never ask for card details, passwords or PINs.": "Os nossos assistentes de reservas trabalham num centro de atendimento na África do Sul. Têm acesso ao seu nome, número de telefone e Plano de viagem, e nunca lhe pedirão dados do cartão, palavras-passe ou PIN.",
   "I understand Travelfolio sells a planning service, not a travel package. I book and pay suppliers myself. I agree to the": "Compreendo que a Travelfolio vende um serviço de planeamento e não uma viagem organizada. As reservas e os pagamentos aos fornecedores são feitos por mim. Aceito os",
   // Cancelling
   "Your purchase is cancelled.": "A sua compra foi cancelada.", "You've already cancelled this purchase.": "Já cancelou esta compra.",
@@ -113,13 +113,13 @@ export const PT_FORMS: Messages = {
   "If something is wrong with your purchase, or you disagree, write to": "Se houver algum problema com a sua compra, ou se não concordar, escreva para",
   "Back": "Voltar", "Continue": "Continuar", "Check and confirm": "Verificar e confirmar",
   "I, {name}, cancel my contract for the purchase with booking reference {ref}. Send the confirmation to {email}.": "Eu, {name}, comunico que resolvo o contrato relativo à compra com a referência {ref}. Enviem a confirmação para {email}.",
-  "Refund: {amount}": "Reembolso: {amount}", "Your Blueprint has already been delivered, so we keep its price and refund the rest.": "O seu Blueprint já foi entregue, por isso ficamos com o respetivo preço e reembolsamos o restante.",
-  "Your Blueprint will no longer be available.": "O seu Blueprint deixará de estar disponível.", "Confirm cancellation": "Confirmar o cancelamento",
+  "Refund: {amount}": "Reembolso: {amount}", "Your Blueprint has already been delivered, so we keep its price and refund the rest.": "O seu Plano de viagem já foi entregue, por isso ficamos com o respetivo preço e reembolsamos o restante.",
+  "Your Blueprint will no longer be available.": "O seu Plano de viagem deixará de estar disponível.", "Confirm cancellation": "Confirmar o cancelamento",
   "Nothing is cancelled until you confirm on the next step.": "Nada é cancelado até confirmar no passo seguinte.",
 
   "Terms of Use": "Termos de Utilização", "and have read the": "e li a", "Privacy Policy": "Política de Privacidade",
   "Please start straight away. I understand that I lose my": "Peço que comecem de imediato. Compreendo que perco o", "14-day right to cancel": "direito de livre resolução de 14 dias",
-  "once my Blueprint has been delivered.": "quando o meu Blueprint for entregue.", "once my guided booking is finished.": "quando a minha reserva orientada estiver concluída.",
+  "once my Blueprint has been delivered.": "quando o meu Plano de viagem for entregue.", "once my guided booking is finished.": "quando a minha reserva orientada estiver concluída.",
   "Please don't write health details, passport numbers or card details here.": "Não escreva aqui dados de saúde, números de passaporte nem dados de cartões.",
   "Redirecting to payment…": "A encaminhar para o pagamento…", "Pay {amount} securely": "Pagar {amount} em segurança",
   "Payments in reais go to a company outside Brazil, so your bank or card company may add Brazil's IOF tax (3.5% in December 2026) to this price.": "Os pagamentos em reais são feitos a uma empresa fora do Brasil, por isso o seu banco ou a empresa do seu cartão pode acrescentar a este preço o IOF, o imposto brasileiro sobre operações financeiras (3,5% em dezembro de 2026).",
@@ -127,7 +127,7 @@ export const PT_FORMS: Messages = {
 
   // After payment and invoices
   "We'll email a copy to {email}.": "Vamos enviar uma cópia para {email}.", "We'll email you a copy.": "Vamos enviar-lhe uma cópia por email.",
-  "Email me a copy of this Blueprint": "Enviar-me uma cópia deste Blueprint por email", "That didn't work. Please try again.": "Não foi possível. Tente novamente.",
+  "Email me a copy of this Blueprint": "Enviar-me uma cópia deste Plano de viagem por email", "That didn't work. Please try again.": "Não foi possível. Tente novamente.",
   "We've got your request.": "Recebemos o seu pedido.", "We'll email the invoice to the address you booked with.": "Vamos enviar a fatura para o email que usou na compra.",
   "Booking reference": "Referência da reserva", "It's on your trip page and your proof of payment.": "Está na página da sua viagem e no comprovativo de pagamento.",
   "Email you booked with": "Email que usou na compra",
@@ -138,6 +138,6 @@ export const PT_FORMS: Messages = {
   "Sending…": "A enviar…", "Send me my invoice": "Enviar a minha fatura", "Print or save as PDF": "Imprimir ou guardar em PDF",
 
   // Accepting a trade-off, sending the confirmation again, and the price recheck
-  "Yes, decline and refund me": "Sim, recusar e receber o reembolso", "Accept and open my Blueprint": "Aceitar e abrir o meu Blueprint", "Decline and get a full refund": "Recusar e receber o reembolso total",
+  "Yes, decline and refund me": "Sim, recusar e receber o reembolso", "Accept and open my Blueprint": "Aceitar e abrir o meu Plano de viagem", "Decline and get a full refund": "Recusar e receber o reembolso total",
   "Your email address": "O seu endereço de email", "Send the confirmation again": "Enviar a confirmação de novo", "Recheck my prices": "Verificar os preços de novo", "Checking prices…": "A verificar os preços…",
 };
