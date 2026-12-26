@@ -36,7 +36,7 @@ it("never lists private pages", () => {
 it("gives Google the same prices as the site, in every currency", () => {
   const p = schemaPrices(DEFAULT_FEES);
   const { offers } = serviceSchema([{ name: "Short", description: "", prices: p.short }], "d");
-  expect(offers.map((o) => [o.price, o.priceCurrency])).toEqual([[490, "ZAR"], [29, "EUR"], [49, "AUD"], [179, "BRL"]]);
+  expect(offers.map((o) => [o.price, o.priceCurrency])).toEqual([[490, "ZAR"], [29, "EUR"], [49, "AUD"], [149, "BRL"]]);
 });
 
 it("has the images the metadata points at", () => {

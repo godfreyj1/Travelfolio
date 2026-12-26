@@ -54,12 +54,12 @@ export interface FeeTable {
   assisted: number;
 }
 
-/** Planning fees: euro and rand from the business case, section 4; Australian dollars and reais set near the euro prices. The admin settings page can change them. */
+/** Planning fees: euro and rand from the business case, section 4; Australian dollars set near the euro prices, reais near the rand prices (Godfrey, 26 December 2026). The admin settings page can change them. */
 export const DEFAULT_FEES: Record<Currency, FeeTable> = {
   EUR: { short: 29, long: 49, assisted: 79 },
   ZAR: { short: 490, long: 850, assisted: 1350 },
   AUD: { short: 49, long: 79, assisted: 129 },
-  BRL: { short: 179, long: 299, assisted: 479 },
+  BRL: { short: 149, long: 269, assisted: 429 },
 };
 
 export function planningFee(tier: "blueprint" | "assisted", days: number, currency: Currency, fees = DEFAULT_FEES): number {

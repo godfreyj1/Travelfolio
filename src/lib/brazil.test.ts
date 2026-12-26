@@ -11,8 +11,8 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 const plain = (s: string) => s.replace(/\s/g, " ");
 
 it("prices in reais, written the Brazilian way on Portuguese pages", () => {
-  expect([planningFee("blueprint", 7, "BRL"), planningFee("blueprint", 8, "BRL"), planningFee("assisted", 8, "BRL")]).toEqual([179, 299, 479]);
-  expect(plain(fmtExact(179, "BRL"))).toBe("R$179");
+  expect([planningFee("blueprint", 7, "BRL"), planningFee("blueprint", 8, "BRL"), planningFee("assisted", 8, "BRL")]).toEqual([149, 269, 429]);
+  expect(plain(fmtExact(149, "BRL"))).toBe("R$149");
   expect(plain(fmt(12000, "BRL", "pt"))).toBe("R$ 12.000");
 });
 
@@ -37,11 +37,11 @@ it("asks Stripe for reais in Brazilian Portuguese, and leaves it to offer Pix", 
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
   const sent: URLSearchParams[] = [];
   vi.stubGlobal("fetch", async (_: string, init: RequestInit) => { sent.push(init.body as URLSearchParams); return Response.json({ id: "cs_1", url: "https://stripe.test" }); });
-  const order = (currency: string, lang: Lang) => ({ id: "a", tier: "blueprint", lang, fee: { amount: 179, currency } }) as unknown as Order;
+  const order = (currency: string, lang: Lang) => ({ id: "a", tier: "blueprint", lang, fee: { amount: 149, currency } }) as unknown as Order;
   await startCheckout(order("BRL", "pt"), "https://example.com");
   await startCheckout(order("EUR", "pt"), "https://example.com");
   await startCheckout(order("BRL", "en"), "https://example.com");
   expect(sent.map((b) => b.get("locale"))).toEqual(["pt-BR", "pt", "en-GB"]);
-  expect([sent[0].get("line_items[0][price_data][currency]"), sent[0].get("line_items[0][price_data][unit_amount]")]).toEqual(["brl", "17900"]);
+  expect([sent[0].get("line_items[0][price_data][currency]"), sent[0].get("line_items[0][price_data][unit_amount]")]).toEqual(["brl", "14900"]);
   expect([...sent[0].keys()].some((k) => k.startsWith("payment_method"))).toBe(false);
 });
