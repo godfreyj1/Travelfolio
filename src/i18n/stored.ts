@@ -78,7 +78,6 @@ function translatorOf(lang: Portuguese) {
     if (isCityName(text)) return text;
     const amount = money(text);
     if (amount) return amount;
-    if (/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(text)) return dayMonthYear(text, lang);
     const list = text.split(", ");
     if (list.length > 1 && !/, (manual|automatic)\b/.test(text)) { // the gearbox belongs to the car, not to a list
       const all = list.map(known);
@@ -122,4 +121,5 @@ function translatorOf(lang: Portuguese) {
 const SAY: Record<Lang, (text: string) => string> = { en: (text) => plain(text), pt: translatorOf("pt"), br: translatorOf("br") };
 
 /** Shows planner texts in the reader's language. */
-export const sayer = (lang: Lang) => SAY[lang];
+const SHOWN: Record<Lang, (text: string) => string> = { en: (text) => dayMonthYear(SAY.en(text)), pt: (text) => dayMonthYear(SAY.pt(text)), br: (text) => dayMonthYear(SAY.br(text)) };
+export const sayer = (lang: Lang) => SHOWN[lang];

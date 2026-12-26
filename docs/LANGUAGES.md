@@ -52,10 +52,11 @@ Orders are stored in English and translated when shown, so staff read English an
 | free budget check | verificação gratuita do orçamento | consulta gratuita de orçamento |
 | transfer | transfer | traslado |
 | travel insurance | seguro de viagem | seguro-viagem |
-| 2027-04-13 | 2027-04-13 | 13/04/2027 |
 | tax number | NIF | CPF, CNPJ ou outro número fiscal |
 
 A Brazilian reader did not know the word "Blueprint", so neither Portuguese version uses it. "Plano de viagem" is a product name, with a capital like "Reserva Assistida". Always write the whole phrase, so it is easy to replace if the name changes. The options inside it are "opção", not "plano", wherever both appear together.
+
+Customers see dates as day/month/year in every language (13/04/2027), through `dayMonthYear` in `src/lib/dates.ts` or `say(text)`. Orders and links keep 2027-04-13.
 
 In Portugal, address the reader formally ("o seu", "pode"). In Brazil, use "você". The invoice stays "fatura" in Brazil, because it is a Portuguese invoice and not a Brazilian "nota fiscal".
 

@@ -3,7 +3,7 @@ import { claimCall } from "@/app/admin/actions";
 import ActionForm from "@/components/admin/ActionForm";
 import { requirePage } from "@/lib/admin";
 import { callLists, type CallRow } from "@/lib/calls";
-import { hoursSince } from "@/lib/dates";
+import { dayMonthYear, hoursSince } from "@/lib/dates";
 
 function Table({ rows, empty, mode }: { rows: CallRow[]; empty: string; mode: "waiting" | "taken" | "finished" }) {
   return (
@@ -15,7 +15,7 @@ function Table({ rows, empty, mode }: { rows: CallRow[]; empty: string; mode: "w
           {rows.map((r) => (
             <tr key={r.ref}>
               <td className="whitespace-nowrap font-mono">{mode === "taken" ? <Link prefetch={false} className="text-brand underline" href={`/admin/calls/${encodeURIComponent(r.ref)}`}>{r.ref}</Link> : r.ref}{r.test && <span className="ml-2 rounded bg-violet-100 px-2 py-0.5 font-sans text-xs text-violet-800">Test</span>}</td>
-              <td>{r.trip}<p className="text-slate-600">Departs {r.departs}</p></td>
+              <td>{r.trip}<p className="text-slate-600">Departs {dayMonthYear(r.departs)}</p></td>
               <td>{r.country}</td>
               <td>{r.when}</td>
               <td className={`whitespace-nowrap ${mode !== "finished" && hoursSince(r.since) >= 24 ? "font-bold text-rose-700" : ""}`}>{mode === "finished" ? r.agent : `${hoursSince(r.since)} h`}{mode === "taken" && !r.mine && <p className="font-normal text-slate-600">{r.agent}</p>}</td>
