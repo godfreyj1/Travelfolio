@@ -4,19 +4,20 @@
  * traveller's hard cap, reserving an FX/fee buffer, and produces the three
  * columns of the Trip Blueprint (Balanced, Option A, Option B).
  */
-import { bufferRate, convert } from "./currency";
-import { dailySpendEur, sightTags } from "./places";
-import { findPlace } from "./world";
+import { extrasFor, transportParts } from "./costs";
+import { bufferRate } from "./currency";
+import { sightTags } from "./places";
 import * as live from "./providers";
 import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from "./providers/mock";
 import type { SearchContext } from "./providers/types";
 import { tripHub } from "./hubs";
 import { freeInsights } from "./insights";
+import { flightLinks } from "./providers/flight-links";
 import { estimateCar } from "./providers/cars";
 import { addDays, contextFor, hopsFor, slicesFor } from "./trip";
 import type {
   ActivityOption, BlueprintDetails, HolidayType, BudgetCheckInput, BudgetCheckResult, Cabin,
-  CarOption, FlightOption, HopOption, HotelOption, PlanLine, PlanOption, TransferOption,
+  CarOption, CostPart, FlightOption, HopOption, HotelOption, PlanLine, PlanOption, TransferOption,
 } from "./types";
 
 export { addDays, contextFor } from "./trip";
@@ -50,7 +51,7 @@ interface Combo {
   flightCost: number;
   hopsCost: number;
   carCost: number;
-  extras: { amount: number; parts: string[] };
+  extras: { amount: number; parts: CostPart[] };
   sub: number;
   buffer: number;
   total: number;
@@ -62,39 +63,19 @@ interface Profile {
   w: { cabin: number; hotel: number; sights: number };
 }
 
-const people = (ctx: SearchContext) => ctx.check.adults + ctx.check.childAges.length;
+const EXTRA_LABEL: Partial<Record<CostPart["kind"], string>> = { insurance: "travel insurance allowance", meals: "meals & spending money", seats: "seat selection" };
+/** One amount per kind of extra; the cities are in the parts. */
+const extrasText = (parts: CostPart[]) => [...new Set(parts.map((p) => p.kind))]
+  .map((k) => `${EXTRA_LABEL[k]} ${parts.filter((p) => p.kind === k).reduce((s, p) => s + p.amount, 0)}`).join(" · ");
 
-function extrasFor(ctx: SearchContext, f: FlightOption, flightCost: number, lodging: number, hopsCost: number) {
-  const x = ctx.check.extras;
-  const parts: string[] = [];
-  let amount = 0;
-  if (x?.insurance) {
-    const v = Math.round((flightCost + lodging + hopsCost) * 0.05);
-    amount += v;
-    parts.push(`travel insurance allowance ${v}`);
-  }
-  if (x?.dailySpend) {
-    const v = ctx.itinerary.reduce((s, st, i) => {
-      const p = findPlace(st.code);
-      return s + (p ? convert(dailySpendEur(p), ctx.check.currency) * (st.nights + (i === 0 ? 1 : 0)) * people(ctx) : 0);
-    }, 0);
-    amount += v;
-    parts.push(`meals & spending money ${v}`);
-  }
-  if (x?.seats) {
-    const paidLegs = f.legs.filter((l) => l.cabin === "economy" || l.cabin === "premium_economy").length;
-    const v = convert(20 * paidLegs * people(ctx), ctx.check.currency);
-    if (v) { amount += v; parts.push(`seat selection ${v}`); }
-  }
-  return { amount, parts };
-}
+const people = (ctx: SearchContext) => ctx.check.adults + ctx.check.childAges.length;
 
 function cost(ctx: SearchContext, f: FlightOption, stay: Stay, hopsCost: number, carCost: number, t: TransferOption, acts: ActivityOption[]): Combo {
   const wantBags = ctx.bags ?? 1;
   const extraBags = Math.max(0, wantBags - f.bagsIncluded) * people(ctx) * f.legs.length;
   const flightCost = f.price + extraBags * f.bagFeeEach;
   const actsCost = acts.reduce((s, a) => s + a.price, 0);
-  const extras = extrasFor(ctx, f, flightCost, stay.lodging, hopsCost);
+  const extras = extrasFor(ctx.check, f, flightCost + stay.lodging + hopsCost);
   const sub = flightCost + stay.lodging + hopsCost + carCost + t.price + actsCost + extras.amount;
   const buffer = Math.round(sub * bufferRate(ctx.check.currency));
   return { flight: f, stay, transfer: t, acts, flightCost, hopsCost, carCost, extras, sub, buffer, total: sub + buffer };
@@ -120,7 +101,7 @@ function toPlan(c: Combo, p: Profile, ctx: SearchContext, hops: HopOption[], car
   const nights = c.stay.hotels.reduce((s, h) => s + h.nights, 0);
   const lines: PlanLine[] = [
     { category: "flights", label: `Flights (${c.flight.legs.length}) + ${bags} checked bag${bags === 1 ? "" : "s"}`, amount: c.flightCost,
-      detail: `${cabinTxt} · ${c.flight.legs.map((l) => `${l.from}→${l.to}`).join(", ")} · ${c.flight.carrier}`, url: c.flight.bookingUrl },
+      detail: `${cabinTxt} · ${c.flight.legs.map((l) => `${l.from}→${l.to}`).join(", ")} · ${c.flight.carrier}`, url: flightLinks(ctx.check, c.flight)[0].url },
     { category: "lodging", label: `Lodging (${nights} nights${multi ? `, ${c.stay.hotels.length} cities` : ""}, taxes incl.)`, amount: c.stay.lodging,
       detail: c.stay.hotels.map((h) => `${h.city}: ${h.stars}★, ${h.proximity}`).join(" · "), url: c.stay.hotels[0].bookingUrl },
   ];
@@ -132,12 +113,12 @@ function toPlan(c: Combo, p: Profile, ctx: SearchContext, hops: HopOption[], car
     lines.push({ category: "car", label: `Car hire (${car.days} day${car.days > 1 ? "s" : ""})`, amount: c.carCost, detail: `${car.label} · ${car.breakdown}`, url: car.bookingUrl });
   }
   lines.push(
-    { category: "transport", label: "Airport & local transport", amount: c.transfer.price, detail: c.transfer.label, url: c.transfer.bookingUrl },
+    { category: "transport", label: "Airport & local transport", amount: c.transfer.price, detail: c.transfer.label, url: c.transfer.bookingUrl, parts: transportParts(ctx.check, c.transfer) },
     { category: "sightseeing", label: "Sightseeing & timed tickets", amount: c.acts.reduce((s, a) => s + a.price, 0),
       detail: c.acts.length ? c.acts.map((a) => (multi ? `${a.title} (${a.city})` : a.title)).join(", ") : "Free walks, parks and markets" },
   );
   if (c.extras.amount) {
-    lines.push({ category: "extras", label: "Extras you asked us to include", amount: c.extras.amount, detail: c.extras.parts.join(" · ") });
+    lines.push({ category: "extras", label: "Extras you asked us to include", amount: c.extras.amount, detail: extrasText(c.extras.parts), parts: c.extras.parts });
   }
   lines.push({ category: "buffer", label: `Contingency & FX buffer (${Math.round(bufferRate(ctx.check.currency) * 100)}%)`, amount: c.buffer,
     detail: "Held back for fare/FX drift before checkout" });

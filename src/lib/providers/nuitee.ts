@@ -78,7 +78,7 @@ export function hotelLink(h: NuiteeHotel, city: string, stop: StopPlan, ctx: Sea
     const p = new URLSearchParams({ checkin: stop.checkin, checkout: stop.checkout, occupancies: occ, currency: ctx.check.currency, language: "en" });
     return `${wl}/hotels/${encodeURIComponent(h.id)}?${p.toString()}`;
   }
-  return hotelSearchLink(`${h.name}, ${city}`, stop.checkin, stop.checkout, ctx.check.adults, ctx.check.rooms, h.stars ?? 0);
+  return hotelSearchLink(`${h.name}, ${city}`, stop.checkin, stop.checkout, ctx.check.adults, ctx.check.rooms, 0);
 }
 
 const km = (a: { latitude?: number; longitude?: number }, lat: number, lon: number) => {

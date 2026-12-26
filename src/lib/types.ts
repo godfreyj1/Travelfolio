@@ -114,8 +114,6 @@ export interface FlightLeg {
   via?: string;
   /** The actual flights on this leg, when a live supplier named them. Hidden in the free preview. */
   flights?: FlightSegment[];
-  /** Search for this one leg, pre-filled with route, date, cabin and travellers. */
-  searchUrl?: string;
 }
 
 /** One flight within a leg, e.g. TAP Air Portugal TP 1234, LIS 07:40 → FRA 11:20. */
@@ -140,8 +138,7 @@ export interface FlightOption {
   bagsIncluded: number;
   bagFeeEach: number;
   refundable: boolean;
-  price: number; // total for all travellers, before extra bags
-  bookingUrl: string;
+  price: number; // total for all travellers, before extra bags. Links: providers/flight-links.ts
   source: string;
 }
 
@@ -207,12 +204,24 @@ export interface ActivityOption {
   source: string;
 }
 
+/** One priced piece of a line. Kept free of words, so it can be shown in either language. */
+export interface CostPart {
+  kind: "arrival" | "departure" | "transit" | "insurance" | "meals" | "seats";
+  city?: string; // city code
+  days?: number;
+  flights?: number; // seats: how many flights are charged
+  private?: boolean; // arrival and departure: a car with driver instead of train or bus
+  amount: number;
+}
+
 export interface PlanLine {
   category: "flights" | "lodging" | "intercity" | "car" | "transport" | "sightseeing" | "extras" | "buffer";
   label: string;
   amount: number;
   detail?: string;
   url?: string;
+  parts?: CostPart[]; // transport and extras; they add up to amount
+  edited?: boolean; // changed by staff, whose own words are then shown instead of the breakdown
 }
 
 export interface PlanOption {

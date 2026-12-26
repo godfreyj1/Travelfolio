@@ -9,7 +9,8 @@ import { hubFor } from "../hubs";
 import { SEASON_FACTOR, distanceKm, seasonOf, sightTags, type Place } from "../places";
 import type { ActivityOption, Cabin, FlightLeg, FlightOption, HopOption, HotelOption, LegTimes, TransferOption } from "../types";
 import { bigAirport, findPlace, goodRail, sameLand, searchName } from "../world";
-import { activitySearchLink, flightSearchLink, legSearchLink, hotelSearchLink, railSearchLink, transitLink } from "./links";
+import { activitySearchLink, hotelSearchLink, legSearchLink, railSearchLink, transitLink } from "./links";
+import { transportEur } from "../costs";
 import type { ActivityProvider, FlightProvider, HopProvider, HotelProvider, SearchContext, TransferProvider } from "./types";
 
 const CABIN_MULT: Record<Cabin, number> = { economy: 1, premium_economy: 1.7, business: 3.4, first: 6 };
@@ -72,8 +73,6 @@ export const mockFlights: FlightProvider = {
     const pax = travellers(ctx);
     const variants = LONG_HAUL.filter((v) => ctx.maxStops === undefined || v.stops <= ctx.maxStops);
     const first = placeOrThrow(slices[0].from);
-    const dest = placeOrThrow(slices[0].to);
-    const link = flightSearchLink(slices.map((s) => ({ from: s.from, to: s.to, date: s.date })), slices[0].cabin, ctx.check.adults);
     const out: FlightOption[] = [];
     for (const v of variants) {
       let price = 0;
@@ -100,8 +99,7 @@ export const mockFlights: FlightProvider = {
         price += (oneWayEconomyEur(from, to) * CABIN_MULT[s.cabin] * mult + (hub ? oneWayEconomyEur(out ? a : b, hub) : 0)) * season * pax;
         const depart = i === 0 ? v.depart : s.longHaul ? (v.depart + 13 * 60) % 1440 : 9 * 60 + 30;
         const stopTxt = stops === 0 ? "nonstop" : `${stops} stop${stops > 1 ? "s" : ""}, ${conns.map(fmtConn).join(" + ")} connection${conns.length > 1 ? "s" : ""}`;
-        return { from: s.from, to: s.to, cabin: s.cabin, summary: `${a.city} → ${b.city}, ${stopTxt}`, times: legTimes(a, b, s.date, depart, stops, conns, hub ? km + distanceKm(out ? a : b, hub) : km), ...(hub ? { via: hub.code } : {}),
-          searchUrl: legSearchLink(s.from, s.to, s.date, s.cabin, ctx.check.adults) };
+        return { from: s.from, to: s.to, cabin: s.cabin, summary: `${a.city} → ${b.city}, ${stopTxt}`, times: legTimes(a, b, s.date, depart, stops, conns, hub ? km + distanceKm(out ? a : b, hub) : km), ...(hub ? { via: hub.code } : {}) };
       });
       if (!ok) continue;
       const premium = slices[0].cabin !== "economy" || slices[slices.length - 1].cabin !== "economy";
@@ -116,11 +114,9 @@ export const mockFlights: FlightProvider = {
         bagFeeEach: convert(v.stops === 0 ? 70 : 60, ctx.check.currency),
         refundable: false,
         price: convert(price, ctx.check.currency),
-        bookingUrl: link,
         source: "estimate",
       });
     }
-    void dest;
     return out;
   },
 };
@@ -167,18 +163,10 @@ export const mockHotels: HotelProvider = {
 export const mockTransfers: TransferProvider = {
   name: "estimate",
   async search(ctx) {
-    const n = people(ctx);
     const c = ctx.check.currency;
     const stops = ctx.itinerary.map((s) => ({ p: placeOrThrow(s.code), nights: s.nights }));
     const days = ctx.check.days;
-    const transit = stops.reduce((sum, s, i) => sum + s.p.transitPerDay * (s.nights + (i === 0 ? 1 : 0)) * n, 0);
-    // Airport runs: prices in places.ts are per person for a return trip to the airport.
-    const pat = ctx.check.flightPattern;
-    const last = stops.length - 1;
-    const share = (i: number) =>
-      pat === "return" ? (i === 0 ? 1 : 0) : pat === "open_jaw" ? (i === 0 || i === last ? 0.5 : 0) : (i === 0 || i === last ? (last === 0 ? 1 : 0.5) : 1);
-    const pub = stops.reduce((sum, s, i) => sum + s.p.airportTransferPublic * n * share(i), 0);
-    const priv = stops.reduce((sum, s, i) => sum + s.p.airportTransferPrivate * Math.ceil(n / 3) * share(i), 0);
+    const { transit, pub, priv } = transportEur(ctx.check);
     const cityNames = stops.map((s) => s.p.city).join(", ");
     const first = stops[0].p;
     return [
@@ -228,7 +216,7 @@ export const mockHops: HopProvider = {
       label: `Short flight ${a.city} → ${b.city}`,
       price: convert(oneWayEconomyEur(a, b) * n * 1.1, c),
       minutes: Math.round((km / 750) * 60 + 150),
-      bookingUrl: flightSearchLink([{ from: a.airportCode ?? a.code, to: b.airportCode ?? b.code, date }], "economy", ctx.check.adults),
+      bookingUrl: legSearchLink(a.airportCode ?? a.code, b.airportCode ?? b.code, date, "economy", ctx.check.adults),
     };
   },
 };

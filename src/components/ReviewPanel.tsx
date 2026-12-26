@@ -16,7 +16,7 @@ export default function ReviewPanel({ order }: { order: Order }) {
   function editLine(oi: number, li: number, field: "amount" | "detail" | "url", value: string) {
     setOptions((prev) => prev.map((o, i) => {
       if (i !== oi) return o;
-      const lines = o.lines.map((l, j) => (j === li ? { ...l, [field]: field === "amount" ? Number(value) : value } : l));
+      const lines = o.lines.map((l, j) => (j === li ? { ...l, [field]: field === "amount" ? Number(value) : value, edited: true } : l));
       const total = lines.reduce((s, l) => s + l.amount, 0);
       return { ...o, lines, total, underCapBy: cap - total };
     }));
