@@ -4,7 +4,7 @@ import PrintButton from "@/components/PrintButton";
 import { translator } from "@/i18n";
 import { bookingRefOf, paymentsOf } from "@/lib/billing";
 import { fmtExact } from "@/lib/currency";
-import { dateTime } from "@/lib/dates";
+import { dateTime, dayMonthYear } from "@/lib/dates";
 import { asLang, href } from "@/lib/i18n";
 import { tierName } from "@/lib/payments";
 import { getSettings, sellerNow } from "@/lib/settings";
@@ -41,7 +41,7 @@ export default async function Receipt(props: PageProps<"/[lang]/order/[id]/recei
             {p.customerName && <p className="mt-5"><span className="text-slate-600">{t("Paid by")}</span> {p.customerName}</p>}
             <table className="mt-5 w-full">
               <tbody>
-                <tr className="border-y border-slate-200"><td className="py-3">1 × {t(tierName(p.tier))}<br /><span className="text-slate-600">{tripTitle(order.check, t)}, {t("{n} days from {date}", { n: order.check.days, date: order.check.departDate })}</span></td><td className="py-3 text-right align-top tabular-nums">{fmtExact(p.amount, p.currency, lang)}</td></tr>
+                <tr className="border-y border-slate-200"><td className="py-3">1 × {t(tierName(p.tier))}<br /><span className="text-slate-600">{tripTitle(order.check, t)}, {t("{n} days from {date}", { n: order.check.days, date: dayMonthYear(order.check.departDate, lang) })}</span></td><td className="py-3 text-right align-top tabular-nums">{fmtExact(p.amount, p.currency, lang)}</td></tr>
                 <tr className="font-semibold"><td className="pt-3">{t("Total paid")}</td><td className="pt-3 text-right tabular-nums">{fmtExact(p.amount, p.currency, lang)}</td></tr>
                 {refunds.map((r) => <tr key={r.id}><td className="pt-2">{t("Refund")}, {dateTime(r.at, lang)}{r.status === "pending" ? ` ${t("(on its way)")}` : ""}</td><td className="pt-2 text-right tabular-nums">-{fmtExact(r.amount, r.currency, lang)}</td></tr>)}
               </tbody>

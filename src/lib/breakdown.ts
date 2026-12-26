@@ -82,7 +82,7 @@ export function itemsOf(check: BudgetCheckInput, o: PlanOption, line: PlanLine, 
     case "lodging":
       items = o.hotels.map((h) => ({
         label: `${t(h.city)}: ${h.address ? `${h.name} (${h.stars}★)` : say(h.name)}`,
-        note: `${t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: h.checkin })} · ${say(h.proximity)}`,
+        note: `${t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: say(h.checkin) })} · ${say(h.proximity)}`,
         amount: (h.nightly + h.taxesPerNight) * h.nights * h.rooms,
         link: { text: t(h.address ? "Book this hotel" : "Find hotels"), url: h.bookingUrl },
       }));
@@ -90,7 +90,7 @@ export function itemsOf(check: BudgetCheckInput, o: PlanOption, line: PlanLine, 
     case "intercity":
       items = o.hops.map((h) => {
         const url = hopLink(check, h);
-        return { label: say(h.label), note: `${h.date} · ${t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}`, amount: h.price, ...(url ? { link: { text: t("Compare options"), url } } : {}) };
+        return { label: say(h.label), note: `${say(h.date)} · ${t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}`, amount: h.price, ...(url ? { link: { text: t("Compare options"), url } } : {}) };
       });
       break;
     case "sightseeing":

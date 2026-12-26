@@ -134,7 +134,7 @@ export const br: LegalTexts = {
         { id: "service", title: "O que vendemos", body: [
           "Vendemos planejamento de viagens, não viagens.",
           { list: [
-            "**Verificação gratuita do orçamento**: uma estimativa na hora que indica se a viagem cabe no seu orçamento.",
+            "**Consulta gratuita de orçamento**: uma estimativa na hora que indica se a viagem cabe no seu orçamento.",
             "**Plano de viagem**: um documento online com opções de voos, hospedagem, transporte e atividades, um roteiro dia a dia, custos e links para reservar.",
             "**Reserva Assistida**: um Plano de viagem e uma ligação telefônica em que um assistente orienta você enquanto faz as reservas. Pode não estar sempre à venda. Quando estiver, aparece no momento do pagamento.",
           ] },

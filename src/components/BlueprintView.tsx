@@ -1,5 +1,6 @@
 import { translator } from "@/i18n";
 import { sayer } from "@/i18n/stored";
+import { dayMonthYear } from "@/lib/dates";
 import { fmt } from "@/lib/currency";
 import type { Lang, Translate } from "@/lib/i18n";
 import { CABIN_LABEL } from "@/lib/solver";
@@ -76,7 +77,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
       <div className="card bg-brand-soft/50">
         <p className="text-sm text-slate-600">
           {t(check.adults > 1 ? "{n} adults" : "{n} adult", { n: check.adults })}{check.childAges.length ? ` + ${t(check.childAges.length > 1 ? "{n} children" : "{n} child", { n: check.childAges.length })}` : ""} ·{" "}
-          {tripTitle(check, t)} · {t("{n} nights", { n: check.days - 1 })} / {t("{n} days", { n: check.days })} · {cabin} · {patternLabel(check, t)} · {t("departs")} {check.departDate}
+          {tripTitle(check, t)} · {t("{n} nights", { n: check.days - 1 })} / {t("{n} days", { n: check.days })} · {cabin} · {patternLabel(check, t)} · {t("departs")} {dayMonthYear(check.departDate, lang)}
         </p>
         {route && <p className="mt-1 text-sm font-semibold text-slate-700">{t("Route:")} {route}</p>}
         <p className="mt-1 text-lg font-semibold">{t("Hard budget ceiling:")} {money(check.budget)}</p>
@@ -175,11 +176,11 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
           </div>
           <div className="card">
             <h3 className="font-semibold">{t("Stays & getting around")}</h3>
-            {recommended.hotels[0]?.checkin > check.departDate && <p className="mt-2 text-xs text-slate-500">{t("You land on {date}, so your first hotel night is that night. Any night before it is spent travelling.", { date: recommended.hotels[0].checkin })}</p>}
+            {recommended.hotels[0]?.checkin > check.departDate && <p className="mt-2 text-xs text-slate-500">{t("You land on {date}, so your first hotel night is that night. Any night before it is spent travelling.", { date: dayMonthYear(recommended.hotels[0].checkin, lang) })}</p>}
             <ul className="mt-2 space-y-2">
               {recommended.hotels.map((h) => (
                 <li key={h.city + h.checkin} className="text-sm text-slate-600">
-                  <b>{t(h.city)}</b>, {t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: h.checkin })}:{" "}
+                  <b>{t(h.city)}</b>, {t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: dayMonthYear(h.checkin, lang) })}:{" "}
                   {h.address ? (
                     <>
                       <b>{h.name}</b> ({h.stars}★), {h.address}.{h.board ? ` ${h.board}.` : ""}{" "}
@@ -199,7 +200,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
               <ul className="mt-3 space-y-1 border-t pt-3">
                 {recommended.hops.map((h, i) => (
                   <li key={i} className="text-sm text-slate-600">
-                    {h.date}: {say(h.label)}, {t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}, ≈ {money(h.price)}{" "}
+                    {dayMonthYear(h.date, lang)}: {say(h.label)}, {t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}, ≈ {money(h.price)}{" "}
                     {hopLink(check, h) && <a href={hopLink(check, h)} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">{t("Compare options")}</a>}
                   </li>
                 ))}

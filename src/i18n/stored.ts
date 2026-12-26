@@ -5,6 +5,7 @@
  * A text that isn't listed here, such as one a colleague typed, is shown as it is.
  */
 import { fmt } from "@/lib/currency";
+import { dayMonthYear } from "@/lib/dates";
 import { plain, type Lang, type Messages } from "@/lib/i18n";
 import { isCityName } from "@/lib/world";
 import { BR_CITIES } from "./br-cities";
@@ -62,6 +63,11 @@ function translatorOf(lang: Portuguese) {
     em: (p) => article(p, "em", "n"),
     de: (p) => article(p, "de", "d"),
     dia: (d) => `${/^(sábado|domingo)$/.test(d) ? "no" : "na"} ${d}`,
+    // Brazilian only: "3 dias", "o iene (JPY)", "dos tipos A e B", "janeiro, fevereiro e junho".
+    dias: (n) => `${n} ${n === "1" ? "dia" : "dias"}`,
+    artigo: (x) => `${/^(libra|lira|rupia)/.test(x) ? "a" : "o"} ${x}`,
+    tomada: (x) => `${x.startsWith("tipos") ? "dos" : "do"} ${x}`,
+    lista: (x) => x.replace(/, ([^,]+)$/, " e $1"),
     car: (_, en) => CARS[lang][en] ?? en,
   };
   const money = (s: string) => (/^€[\d,]+$/.test(s) ? fmt(Number(s.slice(1).replace(/,/g, "")), "EUR", lang) : undefined);
@@ -72,6 +78,7 @@ function translatorOf(lang: Portuguese) {
     if (isCityName(text)) return text;
     const amount = money(text);
     if (amount) return amount;
+    if (/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/.test(text)) return dayMonthYear(text, lang);
     const list = text.split(", ");
     if (list.length > 1 && !/, (manual|automatic)\b/.test(text)) { // the gearbox belongs to the car, not to a list
       const all = list.map(known);

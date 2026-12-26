@@ -12,7 +12,7 @@ import { translator } from "@/i18n";
 import { bookingRefOf } from "@/lib/billing";
 import { rightToCancel } from "@/lib/cancel";
 import { fmt, planningFee } from "@/lib/currency";
-import { dateTime } from "@/lib/dates";
+import { dateTime, dayMonthYear } from "@/lib/dates";
 import { CALL_TIMES } from "@/lib/calls";
 import { COUNTRIES } from "@/lib/countries";
 import { isDelivered } from "@/lib/deliver";
@@ -43,7 +43,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
       <h1 className="text-3xl font-bold">{tripTitle(c, t)}</h1>
       {route && <p className="mt-1 text-sm font-semibold text-slate-700">{route}</p>}
       <p className="mt-1 mb-6 text-sm text-slate-600">
-        {t("{n} days from {date}", { n: c.days, date: c.departDate })} · {t(CABIN_LABEL[c.cabin])} · {patternLabel(c, t)} · {t(c.routing === "direct" ? "direct flights only" : "flexible routing")} · {t("{n}-star stay", { n: c.hotelStars })} ·{" "}
+        {t("{n} days from {date}", { n: c.days, date: dayMonthYear(c.departDate, lang) })} · {t(CABIN_LABEL[c.cabin])} · {patternLabel(c, t)} · {t(c.routing === "direct" ? "direct flights only" : "flexible routing")} · {t("{n}-star stay", { n: c.hotelStars })} ·{" "}
         {t(c.adults > 1 ? "{n} adults" : "{n} adult", { n: c.adults })} · {label(REASONS, c.reason ?? "holiday", t)}{types ? ` · ${types}` : ""} · {t("cap {amount}", { amount: fmt(c.budget, c.currency, lang) })}
       </p>
 
