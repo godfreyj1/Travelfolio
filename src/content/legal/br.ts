@@ -37,7 +37,7 @@ export const br: LegalTexts = {
             ["**Pagamento**: valor, data, referência do pagamento, reembolsos, o que você aceitou no pagamento, sua resposta se propusermos uma concessão e sua comunicação, se cancelar", "Confirmar sua compra, provar o que foi combinado, manter nossa contabilidade e fazer reembolsos", "Contrato e obrigação legal"],
             ["**Prova do seu país**: o país que você informa, o endereço de cobrança, o país do seu cartão e seu endereço de internet (IP), com o país a que pertence", "Cobrar o IVA correto e comprová-lo às autoridades fiscais", "Obrigação legal"],
             ["**Dados técnicos**: seu endereço de internet e dados básicos de cada acesso", "Mostrar o site, mantê-lo seguro, impedir abusos e escolher o idioma na primeira visita", "Nosso interesse legítimo em ter um site seguro e funcionando"],
-            ["**Contagem de visitas**: totais diários de visitas, verificações de orçamento, destinos e o anúncio ou site de origem", "Entender o que funciona. São apenas totais e não identificam ninguém", "Depois de contados, não são dados pessoais"],
+            ["**Contagem de visitas**: totais diários de visitas por país, verificações de orçamento, destinos e o anúncio ou site de origem", "Entender o que funciona. São apenas totais e não identificam ninguém", "Depois de contados, não são dados pessoais"],
           ] },
           "Os dados marcados como obrigatórios nos nossos formulários são necessários para criar seu Plano de viagem, receber o pagamento ou cumprir regras fiscais. Sem eles, não podemos vender um Plano de viagem a você. Os demais são opcionais.",
           "**Não escreva nas observações dados de saúde, números de passaporte nem dados de cartão.** Se você nos disser que precisa de acesso sem degraus, usamos essa informação apenas para planejar sua viagem.",
@@ -234,7 +234,7 @@ export const br: LegalTexts = {
           "Quando você segue um link para uma companhia aérea, um hotel ou um site de reservas, esse site tem seus próprios cookies e pede seu próprio consentimento. Ele pode registrar que você veio da Travelfolio, para que possamos receber uma comissão.",
         ] },
         { id: "counting", title: "Como contamos as visitas", body: [
-          "Contamos as visitas, as verificações de orçamento e o anúncio ou site de origem como totais diários. Fazemos isso sem cookies, sem guardar nada no seu dispositivo e sem conservar seu endereço de internet.",
+          "Contamos as visitas, as verificações de orçamento e o anúncio ou site de origem como totais diários. Fazemos isso sem cookies, sem guardar nada no seu dispositivo e sem conservar seu endereço de internet. Verificamos em nosso próprio servidor a que país ele pertence e guardamos apenas o total de cada mercado.",
         ] },
         { id: "control", title: "Suas escolhas", body: [
           "Você pode apagar ou bloquear os cookies nas configurações do seu navegador. A Travelfolio continua funcionando, mas não lembra seu idioma, e pode aparecer uma verificação de segurança com mais frequência.",
