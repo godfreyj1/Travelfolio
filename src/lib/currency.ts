@@ -59,9 +59,9 @@ export interface FeeTable {
   assisted: number;
 }
 
-/** Planning fees, VAT included. Rand from the business case, section 4; euro raised so that about €45 of the long Blueprint is left after 23% VAT; Australian dollars set near the earlier euro prices, reais near the rand prices (Godfrey, 26 December 2026). The admin settings page can change them. */
+/** Planning fees: euro and rand from the business case, section 4; Australian dollars set near the euro prices, reais near the rand prices (Godfrey, 26 December 2026). The admin settings page can change them. */
 export const DEFAULT_FEES: Record<Currency, FeeTable> = {
-  EUR: { short: 33, long: 56, assisted: 90 },
+  EUR: { short: 29, long: 49, assisted: 79 },
   ZAR: { short: 490, long: 850, assisted: 1350 },
   AUD: { short: 49, long: 79, assisted: 129 },
   BRL: { short: 149, long: 269, assisted: 429 },

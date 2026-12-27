@@ -36,7 +36,7 @@ Send the key as `Authorization: Bearer <INVOICING_API_KEY>`. Anyone with the key
   "date": "2027-01-31", "timeZone": "Europe/Lisbon", "test": false,
   "sales": [{
     "id": "TF-2027-00012", "bookingReference": "TRV-7K4M9Q", "paidOn": "2027-01-31", "description": "Travelfolio Trip Blueprint",
-    "quantity": 1, "currency": "EUR", "total": 56, "vatRate": 23, "net": 45.53, "vat": 10.47,
+    "quantity": 1, "currency": "EUR", "total": 49, "vatRate": 23, "net": 39.84, "vat": 9.16,
     "customerName": "Example Lda", "customerEmail": "customer@example.com", "customerTaxNumber": "", "customerAddress": "", "customerCountry": "PT", "customerIsBusiness": false,
     "vatTreatment": "portugal", "vatReason": "Customer in Portugal.", "vatNeedsChecking": false,
     "addressCountry": "PT", "internetCountry": "PT", "cardCountry": "PT", "euVatNumberCheck": "",
@@ -44,7 +44,7 @@ Send the key as `Authorization: Bearer <INVOICING_API_KEY>`. Anyone with the key
   }],
   "refunds": [{
     "id": "tfr-...", "saleId": "TF-2027-00003", "bookingReference": "TRV-F882TQ", "refundedOn": "2027-01-31",
-    "currency": "EUR", "total": 33, "vatRate": 23, "net": 26.83, "vat": 6.17, "vatTreatment": "portugal", "reason": "No trip fits the budget"
+    "currency": "EUR", "total": 29, "vatRate": 23, "net": 23.58, "vat": 5.42, "vatTreatment": "portugal", "reason": "No trip fits the budget"
   }]
 }
 ```

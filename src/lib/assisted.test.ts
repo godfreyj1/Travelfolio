@@ -24,5 +24,5 @@ it("doesn't sell Assisted Booking until it's switched on in Settings", async () 
   expect((await getOrder("o1"))!.status).toBe("preview");
   await changeSettings(() => ({ sellAssisted: true }));
   expect((await buy("pt")).status).toBe(200);
-  expect(await getOrder("o1")).toMatchObject({ tier: "assisted", fee: { amount: 90, currency: "EUR" } });
+  expect(await getOrder("o1")).toMatchObject({ tier: "assisted", fee: { amount: 79, currency: "EUR" } });
 });
