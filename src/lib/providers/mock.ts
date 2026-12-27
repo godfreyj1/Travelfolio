@@ -179,7 +179,7 @@ export const mockTransfers: TransferProvider = {
   },
 };
 
-/** Between cities: train/coach when close, a short flight when far or a ferry across a short stretch of sea. */
+/** Between cities: train/coach when close, a short flight when far (sooner without good trains) or a ferry across a short stretch of sea. */
 export const mockHops: HopProvider = {
   name: "estimate",
   async hop(ctx, from, to, date) {
@@ -199,8 +199,9 @@ export const mockHops: HopProvider = {
         bookingUrl: railSearchLink(a.city, b.city),
       };
     }
-    if ((byLand && km <= 750) || oneAirport) {
-      const rail = goodRail(a, b);
+    const rail = goodRail(a, b);
+    // Without good trains, a longer stretch is most of a day on a coach (Lima to Cusco takes over 20 hours), so people fly.
+    if ((byLand && km <= (rail ? 750 : 400)) || oneAirport) {
       const perKm = a.country === "JP" ? 0.22 : rail ? 0.13 : 0.07;
       const mode: HopOption["mode"] = rail ? "rail" : "coach";
       return {

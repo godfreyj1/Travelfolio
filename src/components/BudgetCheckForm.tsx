@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import CountryPicker from "./CountryPicker";
 import { useLang } from "./LangProvider";
 import NumberInput from "./NumberInput";
 import PlacePicker from "./PlacePicker";
@@ -11,7 +12,7 @@ import { fmt as money, HOME_CURRENCY, planningFee, ROUGH_RATE } from "@/lib/curr
 import { addDays } from "@/lib/dates";
 import { href } from "@/lib/i18n";
 import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "@/lib/labels";
-import { COUNTRY_TRIPS, countryInfo, findPlace, suggestStops, type PlaceChoice } from "@/lib/places";
+import { countryInfo, findPlace, suggestStops, type CountryTrip, type PlaceChoice } from "@/lib/places";
 import type {
   CarClass, CarHire,
   BudgetCheckInput, BudgetCheckResult, Cabin, Currency, FlightPattern, HolidayType, Stop, TravelReason, TripType,
@@ -54,14 +55,17 @@ const VERDICT = {
   unrealistic: { label: "Not at this cabin & budget", cls: "bg-rose-50 text-rose-800 border-rose-200" },
 };
 
-export default function BudgetCheckForm() {
+export default function BudgetCheckForm({ countries }: { countries: CountryTrip[] }) {
   const router = useRouter();
   const { lang, t } = useLang();
   const fmt = (n: number, c: Currency) => money(n, c, lang);
   // Places picked so far. The form starts with cities from places.ts, which it knows by itself.
   const [picked, setPicked] = useState<Record<string, PlaceChoice>>({});
-  const cityName = (code: string) => picked[code]?.name ?? t(findPlace(code)?.city ?? code);
-  const countryOf = (code?: string) => (code ? picked[code]?.country ?? findPlace(code)?.country : undefined);
+  const suggestedCity = (code: string) => {
+    for (const c of countries) for (const s of c.cities) if (s.code === code) return { name: s.name, country: c.code };
+  };
+  const cityName = (code: string) => picked[code]?.name ?? suggestedCity(code)?.name ?? t(findPlace(code)?.city ?? code);
+  const countryOf = (code?: string) => (code ? picked[code]?.country ?? suggestedCity(code)?.country ?? findPlace(code)?.country : undefined);
   const choose = (then: (code: string) => void) => (p: PlaceChoice) => { setPicked((all) => ({ ...all, [p.code]: p })); then(p.code); };
   const [f, setF] = useState<BudgetCheckInput>({
     origin: "LIS", destination: "TYO", tripType: "single", stops: [], flightPattern: "open_jaw",
@@ -92,7 +96,7 @@ export default function BudgetCheckForm() {
   const set = <K extends keyof BudgetCheckInput>(k: K, v: BudgetCheckInput[K]) => { setF((p) => ({ ...p, [k]: v })); setRes(null); };
   const setRoute2 = (r: Stop[]) => { setRoute(r); setRes(null); };
 
-  const suggested = f.tripType === "country" ? suggestStops(country, f.days, f.origin) : [];
+  const suggested = f.tripType === "country" ? suggestStops(countries.find((c) => c.code === country)?.cities ?? [], f.days, f.origin) : [];
   const stops: Stop[] = f.tripType === "multi" ? route : f.tripType === "country" ? suggested : [{ code: f.destination, nights: Math.max(1, f.days - 1) }];
   const days = f.tripType === "multi" ? route.reduce((a, s) => a + s.nights, 0) + 1 : f.days;
   const several = stops.length > 1;
@@ -208,9 +212,7 @@ export default function BudgetCheckForm() {
         {f.tripType === "country" && (
           <div>
             <label className="label" htmlFor="country">{t("Country")}</label>
-            <select id="country" className="input" value={country} onChange={(e) => { setCountry(e.target.value); setRes(null); }}>
-              {COUNTRY_TRIPS.map((c) => <option key={c} value={c}>{t(countryInfo(c)?.name ?? c)}</option>)}
-            </select>
+            <CountryPicker id="country" value={country} countries={countries} onPick={(c) => { setCountry(c); setRes(null); }} />
           </div>
         )}
         {f.tripType === "multi" && <div className="hidden sm:block" />}
@@ -265,6 +267,7 @@ export default function BudgetCheckForm() {
             <button type="button" className="mt-1 text-xs font-semibold text-brand" onClick={() => { setRoute(suggested); set("tripType", "multi"); }}>
               {t("Change the cities or nights")}
             </button>
+            <p className="mt-1 text-xs text-slate-600">{t("Before you book, check your government's travel advice. Some countries are unsafe to visit or have few flights.")}</p>
           </div>
         )}
 
