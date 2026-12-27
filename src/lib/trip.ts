@@ -1,7 +1,8 @@
 /** Turns the traveller's search into concrete stops, dates and flight slices. */
 import { addDays } from "./dates";
 import { plain, type Translate } from "./i18n";
-import { distanceKm, suggestStops } from "./places";
+import { suggestedStops } from "./country-trips";
+import { distanceKm } from "./places";
 import { findPlace, sameLand, startFor } from "./world";
 import type { SearchContext, Slice, StopPlan } from "./providers/types";
 import type { BlueprintDetails, BudgetCheckInput, Cabin } from "./types";
@@ -14,7 +15,7 @@ export function normalizeCheck(input: BudgetCheckInput): BudgetCheckInput {
   const home = startFor(c.origin);
   if (!home) throw new Error("Trips start in Portugal, South Africa, Australia or Brazil for now. Choose a departure city from the list.");
   c.origin = home.code;
-  if (c.tripType === "country" && c.country && !c.stops?.length) c.stops = suggestStops(c.country, c.days, c.origin);
+  if (c.tripType === "country" && c.country && !c.stops?.length) c.stops = suggestedStops(c.country, c.days, c.origin);
   if (c.tripType === "single" || !c.stops?.length) c.stops = [{ code: c.destination, nights: Math.max(1, c.days - 1) }];
   c.stops = c.stops.filter((s) => findPlace(s.code)).map((s) => ({ code: s.code, nights: Math.max(1, Math.round(s.nights)) }));
   if (!c.stops.length) throw new Error("Unknown destination");

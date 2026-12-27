@@ -13,6 +13,7 @@ import { countryName } from "./countries";
 import { HOME_CURRENCY } from "./currency";
 import type { Lang } from "./i18n";
 import { PLACES, distanceKm, findPlace as findCurated, type Place, type PlaceChoice } from "./places";
+import { COUNTRY_ALIASES, simplify } from "./simplify";
 
 /** Typical 3-star room per night in EUR, mid-season. Rough placeholders, like the prices in places.ts. */
 const ROOM_EUR: Record<string, number> = {};
@@ -46,11 +47,6 @@ interface Row {
   brazilian: string; // the same for Brazil
 }
 
-/** "São Tomé" -> "sao tome", so that people can type without accents. */
-export const simplify = (s: string) =>
-  s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[øðđłßæœı]/g, (c) => ({ ø: "o", ð: "d", đ: "d", ł: "l", ß: "ss", æ: "ae", œ: "oe", ı: "i" })[c]!)
-    .replace(/['’`ʻ]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-
 interface World { rows: Row[]; byCode: Map<string, Row>; cityNames: Set<string>; countries: Array<{ code: string; names: string[] }> }
 let loaded: World | undefined;
 
@@ -75,13 +71,7 @@ function world(): World {
     cityNames.add(city);
     for (const a of airports.split(",")) if (a && !byCode.has(a)) byCode.set(a, row);
   }
-  const countries = [...new Set(rows.map((r) => r.country))].map((code) => ({ code, names: [countryName(code), countryName(code, "pt"), countryName(code, "br")].map(simplify) }));
-  countries.find((c) => c.code === "GB")?.names.push("uk", "england", "inglaterra", "scotland", "escocia", "great britain");
-  countries.find((c) => c.code === "US")?.names.push("usa", "eua", "america");
-  countries.find((c) => c.code === "AE")?.names.push("uae");
-  countries.find((c) => c.code === "NL")?.names.push("holland", "holanda");
-  countries.find((c) => c.code === "TR")?.names.push("turkey");
-  countries.find((c) => c.code === "CZ")?.names.push("czech republic", "republica checa");
+  const countries = [...new Set(rows.map((r) => r.country))].map((code) => ({ code, names: [...[countryName(code), countryName(code, "pt"), countryName(code, "br")].map(simplify), ...(COUNTRY_ALIASES[code] ?? [])] }));
   return (loaded = { rows, byCode, cityNames, countries });
 }
 
@@ -143,6 +133,16 @@ const choice = (r: Row, lang: Lang): PlaceChoice => ({
 export function placeChoice(code: string, lang: Lang): PlaceChoice | undefined {
   const row = world().byCode.get(findPlace(code)?.code ?? "");
   return row && choice(row, lang);
+}
+
+export const countriesWithPlaces = () => world().countries.map((c) => c.code);
+
+/** The best-known place of this name in a country, or simply its best-known place. */
+export function placeIn(country: string, name?: string): Place | undefined {
+  const mine = world().rows.filter((r) => r.country === country);
+  const typed = name && `|${simplify(name)}|`;
+  const row = typed ? mine.find((r) => simplify(r.city) === simplify(name)) ?? mine.find((r) => r.names.includes(typed)) : mine[0];
+  return row && findPlace(row.code);
 }
 
 /**

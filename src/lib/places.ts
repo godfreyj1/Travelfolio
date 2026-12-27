@@ -178,30 +178,34 @@ export function dailySpendEur(p: Place): number {
   return Math.round(p.hotel3Star * 0.45 + 12);
 }
 
-/** Cities we can suggest for a country, in a sensible visiting order. */
-const COUNTRY_ROUTES: Record<string, string[]> = {
-  JP: ["TYO", "KYO", "OSA"], IT: ["ROM", "FLR", "VCE"], ES: ["MAD", "BCN"], FR: ["PAR", "NCE"],
-  TH: ["BKK", "CNX", "HKT"], PT: ["LIS", "OPO", "FAO"], ZA: ["JNB", "DUR", "CPT"], BR: ["RIO", "SAO"],
-};
-/** Countries offered as "whole country" trips. */
-export const COUNTRY_TRIPS = Object.keys(COUNTRY_ROUTES);
-
-export function citiesIn(country: string): Place[] {
-  const codes = COUNTRY_ROUTES[country] ?? PLACES.filter((p) => p.country === country).map((p) => p.code);
-  return codes.map((c) => PLACES.find((p) => p.code === c)!).filter(Boolean);
+/** A city on a suggested route through a country. */
+export interface RouteCity {
+  code: string;
+  airport: string; // the city whose airport it uses, itself when it has one
+  longest?: boolean; // stay longest here instead of in the first city
+  onTheWay?: boolean; // never the last city, because the flight home would be awkward
+}
+/** A country offered as a "whole country" trip. The list is in country-trips.ts. */
+export interface CountryTrip {
+  code: string; // ISO-2
+  name: string; // in the visitor's language, like the cities
+  cities: Array<RouteCity & { name: string }>;
 }
 
-/** Splits the nights across a country's main cities, longest stay first. Leaves out the city the trip starts from. */
-export function suggestStops(country: string, days: number, origin?: string): Array<{ code: string; nights: number }> {
+/** Splits the nights across a country's suggested cities. Leaves out cities that share an airport with the start of the trip. */
+export function suggestStops(route: RouteCity[], days: number, origin?: string): Array<{ code: string; nights: number }> {
   const nights = Math.max(1, days - 1);
-  const cities = citiesIn(country).filter((p) => p.code !== origin).slice(0, nights >= 9 ? 3 : nights >= 5 ? 2 : 1);
+  const all = route.filter((c) => c.airport !== origin);
+  const cities = all.slice(0, nights >= 9 ? 3 : nights >= 5 ? 2 : 1);
+  if (cities.at(-1)?.onTheWay) cities.splice(-1, 1, ...all.slice(cities.length).filter((c) => !c.onTheWay).slice(0, 1));
   if (!cities.length) return [];
-  const weights = cities.map((_, i) => (i === 0 ? 1.4 : 1));
+  const longest = Math.max(0, cities.findIndex((c) => c.longest));
+  const weights = cities.map((_, i) => (i === longest ? 1.4 : 1));
   const total = weights.reduce((a, b) => a + b, 0);
   const split = weights.map((w) => Math.max(2, Math.floor((nights * w) / total)));
   let diff = nights - split.reduce((a, b) => a + b, 0);
   for (let i = 0; diff !== 0 && i < 50; i++) {
-    const k = i % split.length;
+    const k = (longest + i) % split.length;
     if (diff > 0) { split[k]++; diff--; } else if (split[k] > 2) { split[k]--; diff++; }
   }
   return cities.map((c, i) => ({ code: c.code, nights: split[i] }));

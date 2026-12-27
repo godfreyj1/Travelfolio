@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import BudgetCheckForm from "@/components/BudgetCheckForm";
 import JsonLd from "@/components/JsonLd";
 import { translator } from "@/i18n";
+import { countryTrips } from "@/lib/country-trips";
 import { CURRENCIES, DEFAULT_FEES, fmtExact } from "@/lib/currency";
 import { asLang, href, type Lang } from "@/lib/i18n";
 import { pageMeta, schemaPrices, serviceSchema, siteSchema } from "@/lib/seo";
@@ -66,7 +67,7 @@ export default async function Home(props: PageProps<"/[lang]">) {
       <section id="check" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-10">
         <h2 className="mb-5 text-2xl font-bold">{t("Free budget check")}</h2>
         <Suspense fallback={<div className="card h-96 animate-pulse bg-brand-mist" />}>
-          <BudgetCheckForm />
+          <BudgetCheckForm countries={countryTrips(lang)} />
         </Suspense>
       </section>
 

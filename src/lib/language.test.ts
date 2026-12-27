@@ -22,7 +22,7 @@ import { freeInsights, fullInsights } from "./insights";
 import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "./labels";
 import { preferredLang, routeFor } from "./language-choice";
 import { defaultDetails } from "./pipeline";
-import { COUNTRY_TRIPS, countryInfo, PLACES } from "./places";
+import { countryInfo, PLACES } from "./places";
 import { budgetCheck, CABIN_LABEL, solve } from "./solver";
 import { legSummary } from "./timefmt";
 import { normalizeCheck, patternLabel, routeLine, tripTitle } from "./trip";
@@ -76,7 +76,7 @@ describe("Portuguese texts", () => {
   });
   it("cover the lists of choices, places and checks", () => {
     const keys = [...HOLIDAY_TYPES, ...REASONS].map(([, l]) => l).concat(Object.values(CABIN_LABEL), Object.values(CAR_CLASS_LABEL), Object.values(CALL_TIMES), Object.keys(NEEDS),
-      PLACES.map((p) => p.city), PLACES.map((p) => countryInfo(p.country)!.name), COUNTRY_TRIPS.map((c) => countryInfo(c)!.name));
+      PLACES.map((p) => p.city), PLACES.map((p) => countryInfo(p.country)!.name));
     expect(keys.filter((k) => !Object.hasOwn(PT, k))).toEqual([]);
     expect(PLACES.flatMap((p) => p.sights.flatMap((s) => [s.title, s.leadTime ?? s.title])).filter((k) => !Object.hasOwn(PT_SIGHTS, k))).toEqual([]);
   });
@@ -170,7 +170,7 @@ describe.each(["pt", "br"] as const)("a whole trip in Portuguese (%s)", (lang) =
   const ENGLISH = /(?<!\p{L})(the|and|of|to|from|with|your|you|in|on|at|days?|nights?|ahead|airport|centre|stops?|flights?|train|trip|tour|book|price|fee|return|estimate|around|museum|type|types)(?!\p{L})/iu;
   const trips: BudgetCheckInput[] = [
     ...PLACES.filter((p) => p.code !== "LIS").map((p, i) => ({ ...base, destination: p.code, days: 4 + (i % 6), departDate: `2027-${String((i % 12) + 1).padStart(2, "0")}-1${i % 9}`, carHire: undefined })),
-    ...COUNTRY_TRIPS.map((country, i) => ({ ...base, tripType: "country" as const, country, days: 12, flightPattern: (["return", "open_jaw", "multi_city"] as const)[i % 3], returnCabin: "premium_economy" as const })),
+    ...["JP", "IT", "ES", "FR", "TH", "PT", "ZA", "BR", "PE"].map((country, i) => ({ ...base, tripType: "country" as const, country, days: 12, flightPattern: (["return", "open_jaw", "multi_city"] as const)[i % 3], returnCabin: "premium_economy" as const })),
     ...["direct", "flexible"].map((routing) => ({ ...base, destination: "ROM", routing: routing as "direct", carHire: car("ROM", "FLR", routing === "direct"), extras: { insurance: false, dailySpend: false, seats: false } })),
     { ...base, tripType: "multi", stops: [{ code: "MAD", nights: 3 }, { code: "NCE", nights: 3 }], carHire: car("MAD", "NCE", true) },
     ...["HIJ", "G1855612", "JTR", "XZACLARENS", "PTY"].map((destination) => ({ ...base, destination })),
