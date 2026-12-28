@@ -175,4 +175,6 @@ export const PT_PAGES: Messages = {
   "You land on {date}, so your first night in the apartment or house is that night. Any night before it is spent travelling.": "Aterra a {date}, por isso a primeira noite no apartamento ou casa é essa. As noites anteriores são passadas em viagem.",
   "Stay from arrival": "Alojamento desde a chegada",
   "Apartments and houses": "Apartamentos e casas",
+  "Priced for: {room}, sleeps {n}": "Preço para: {room}, para {n} pessoas",
+  "Priced for: {room}": "Preço para: {room}",
 };

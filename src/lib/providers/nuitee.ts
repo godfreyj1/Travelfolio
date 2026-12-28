@@ -17,8 +17,9 @@
 import { convert } from "../currency";
 import type { HotelOption } from "../types";
 import { addDays } from "../trip";
+import type { Place } from "../places";
 import { findPlace } from "../world";
-import { unitsOf, wantsHome } from "../stay";
+import { bedroomsIn, unitsOf, wantsHome } from "../stay";
 import { homeSearchLink, hotelSearchLink } from "./links";
 import type { HotelProvider, SearchContext, StopPlan } from "./types";
 
@@ -41,6 +42,7 @@ export interface NuiteeRateHotel {
     offerRetailRate?: Amount;
     rates: Array<{
       name?: string;
+      maxOccupancy?: number;
       boardName?: string;
       retailRate?: { total?: Amount[]; taxesAndFees?: Array<{ included: boolean; amount: number; currency: string }> | null };
       taxesAndFees?: Array<{ included: boolean; amount: number; currency: string }> | null;
@@ -149,7 +151,7 @@ export function toOptions(
       address: p.h.address,
       board: p.rate?.boardName,
       refundable: p.rate?.cancellationPolicies?.refundableTag === "RFN",
-      ...(home ? { home: { bedrooms: ctx.check.rooms } } : {}),
+      ...(home ? { home: { bedrooms: ctx.check.rooms, unit: p.rate?.name, sleeps: p.rate?.maxOccupancy } } : {}),
     };
   };
   // Both tiers always exist so multi-city plans can pair the same standard across cities.
@@ -166,7 +168,24 @@ async function ratesFor(ctx: SearchContext, hotelIds: string[], checkin: string,
       occupancies: occupancies(ctx.check.adults, ctx.check.childAges, unitsOf(ctx.check)),
     }),
   });
-  return rates.data ?? [];
+  const found = rates.data ?? [];
+  return wantsHome(ctx.check) ? found.map((r) => ({ ...r, roomTypes: r.roomTypes.filter((rt) => rt.rates.every((x) => fitsGroup(x, ctx))) })) : found;
+}
+
+/** One home must take the whole group and have the bedrooms asked for, as far as the supplier says. */
+function fitsGroup(rate: NuiteeRateHotel["roomTypes"][number]["rates"][number], { check }: SearchContext) {
+  const bedrooms = bedroomsIn(rate.name);
+  return (!rate.maxOccupancy || rate.maxOccupancy >= check.adults + check.childAges.length) && (bedrooms === undefined || bedrooms >= check.rooms);
+}
+
+/**
+ * Places to stay in a town, by name. Our "Algarve (Faro)" or "Madeira (Funchal)" is no town the
+ * supplier knows, and some towns are spelled differently there, so those are searched around the map point.
+ */
+async function placesIn(place: Place, filter: Record<string, string>): Promise<NuiteeHotel[]> {
+  const list = async (where: Record<string, string>) => (await call<{ data?: NuiteeHotel[] }>(`/data/hotels?${new URLSearchParams({ ...where, ...filter }).toString()}`)).data ?? [];
+  const named = place.city.includes("(") ? [] : await list({ countryCode: place.country, cityName: place.city });
+  return named.length ? named : list({ latitude: String(place.lat), longitude: String(place.lon), radius: "25000" });
 }
 
 /** Today's lowest price for the whole stay in this same hotel, taxes included, or null when it has no rooms left. */
@@ -194,15 +213,14 @@ export function homesAtLevel(rates: NuiteeRateHotel[], level: number): NuiteeRat
 
 /** One search serves all four levels of a stop. */
 const homeSearches = new WeakMap<SearchContext, Map<string, Promise<{ homes: NuiteeHotel[]; rates: NuiteeRateHotel[] }>>>();
-async function findHomes(ctx: SearchContext, stop: StopPlan, place: { country: string; city: string }) {
+async function findHomes(ctx: SearchContext, stop: StopPlan, place: Place) {
   const types = homeTypeIds((await call<{ data?: Array<{ id: number; name: string }> }>("/data/hotelTypes")).data ?? []);
   // Without a type we would get hotels, which is not what the traveller asked for.
   if (!types.length) throw new Error("Nuitee lists no apartment or house types");
-  const q = new URLSearchParams({ countryCode: place.country, cityName: place.city, hotelTypeIds: types.join(","), limit: "80" });
-  const homes = (await call<{ data?: NuiteeHotel[] }>(`/data/hotels?${q.toString()}`)).data ?? [];
+  const homes = await placesIn(place, { hotelTypeIds: types.join(","), limit: "80" });
   return { homes, rates: homes.length ? await ratesFor(ctx, homes.map((h) => h.id), stop.checkin, stop.checkout) : [] };
 }
-function homesFor(ctx: SearchContext, stop: StopPlan, place: { country: string; city: string }) {
+function homesFor(ctx: SearchContext, stop: StopPlan, place: Place) {
   const known = homeSearches.get(ctx) ?? new Map();
   homeSearches.set(ctx, known);
   const key = `${stop.code} ${stop.checkin} ${stop.checkout}`;
@@ -220,9 +238,7 @@ export const nuiteeHotels: HotelProvider = {
       return toOptions(homes, homesAtLevel(rates, stars), stop, stars, ctx, place.city);
     }
     // Exact star level first, so prices match the standard the traveller asked for.
-    const q = new URLSearchParams({ countryCode: place.country, cityName: place.city, starRating: String(stars), limit: "40" });
-    const list = await call<{ data?: NuiteeHotel[] }>(`/data/hotels?${q.toString()}`);
-    const hotels = (list.data ?? []).filter((h) => !h.stars || Math.round(h.stars) === stars);
+    const hotels = (await placesIn(place, { starRating: String(stars), limit: "40" })).filter((h) => !h.stars || Math.round(h.stars) === stars);
     if (!hotels.length) return [];
     return toOptions(hotels, await ratesFor(ctx, hotels.map((h) => h.id), stop.checkin, stop.checkout), stop, stars, ctx, place.city);
   },
