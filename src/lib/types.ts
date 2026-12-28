@@ -170,7 +170,8 @@ export interface HotelOption {
   address?: string; // a named hotel's street address, from a live supplier
   board?: string; // e.g. "Breakfast included"
   refundable?: boolean;
-  home?: { bedrooms: number; compareUrl?: string }; // an apartment or house, not a hotel; prices are for the whole home
+  /** An apartment or house, not a hotel; prices are for the whole home. unit and sleeps: what the supplier calls the priced flat, and how many it takes. */
+  home?: { bedrooms: number; compareUrl?: string; unit?: string; sleeps?: number };
 }
 
 /** Train, coach, ferry or flight between two cities of a multi-city trip. */

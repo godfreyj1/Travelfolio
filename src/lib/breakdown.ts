@@ -35,6 +35,10 @@ function flightItems(check: BudgetCheckInput, o: PlanOption, line: PlanLine, { t
   return bags > 0 ? [...legs, { label: t("Tickets"), amount: f.price }, { label: t("Checked bags"), amount: bags }] : legs;
 }
 
+/** The flat we priced, so the traveller picks the same one where a building has several. */
+export const unitText = (h: HotelOption, t: Translate) => (h.home?.unit
+  ? h.home.sleeps ? t("Priced for: {room}, sleeps {n}", { room: h.home.unit, n: h.home.sleeps }) : t("Priced for: {room}", { room: h.home.unit }) : "");
+
 export const stayLinkText = (h: HotelOption) => (h.home ? (h.address ? "Book this home" : "Find apartments and houses") : h.address ? "Book this hotel" : "Find hotels");
 
 /** Short flights bought before 26 December 2026 were stored with a link Google can't fill in. */
@@ -86,7 +90,7 @@ export function itemsOf(check: BudgetCheckInput, o: PlanOption, line: PlanLine, 
     case "lodging":
       items = o.hotels.map((h) => ({
         label: `${t(h.city)}: ${h.address ? `${h.name} (${say(levelText(h))})` : say(h.name)}`,
-        note: `${t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: say(h.checkin) })} · ${say(h.proximity)}`,
+        note: `${t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: say(h.checkin) })} · ${say(h.proximity)}${h.home?.unit ? ` · ${unitText(h, t)}` : ""}`,
         amount: (h.nightly + h.taxesPerNight) * h.nights * h.rooms,
         link: { text: t(stayLinkText(h)), url: h.bookingUrl },
       }));
