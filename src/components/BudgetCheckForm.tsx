@@ -9,9 +9,10 @@ import PlacePicker from "./PlacePicker";
 import { usePost } from "./usePost";
 import { attribution } from "@/lib/attribution";
 import { fmt as money, HOME_CURRENCY, planningFee, ROUGH_RATE } from "@/lib/currency";
+import { compromiseText } from "@/lib/compromise";
 import { addDays } from "@/lib/dates";
 import { href } from "@/lib/i18n";
-import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "@/lib/labels";
+import { CABIN_LABEL, CABINS, CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "@/lib/labels";
 import { bedroomsFor, HOME_LEVEL, wantsHome } from "@/lib/stay";
 import { countryInfo, findPlace, suggestStops, type CountryTrip, type PlaceChoice } from "@/lib/places";
 import type {
@@ -19,9 +20,6 @@ import type {
   BudgetCheckInput, BudgetCheckResult, Cabin, Currency, FlightPattern, HolidayType, Stop, TravelReason, TripType,
 } from "@/lib/types";
 
-const CABINS: Array<[Cabin, string]> = [
-  ["economy", "Economy"], ["premium_economy", "Premium Economy"], ["business", "Business"], ["first", "First"],
-];
 /** Where the form starts for each time zone set in the visitor's browser, which never leaves the browser. Elsewhere it starts in Lisbon. */
 const HOME_BY_ZONE: Record<string, [code: string, name: string, country: string]> = {
   "Africa/Johannesburg": ["JNB", "Johannesburg", "ZA"], "Atlantic/Madeira": ["FNC", "Madeira (Funchal)", "PT"], "Atlantic/Azores": ["PDL", "Ponta Delgada (Azores)", "PT"],
@@ -57,7 +55,8 @@ function inDays(n: number) {
 const VERDICT = {
   feasible: { label: "Your budget works", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
   tight: { label: "Tight, but it fits", cls: "bg-amber-50 text-amber-800 border-amber-200" },
-  unrealistic: { label: "Not at this cabin & budget", cls: "bg-rose-50 text-rose-800 border-rose-200" },
+  adjusted: { label: "It fits at a lower level", cls: "bg-amber-50 text-amber-800 border-amber-200" },
+  unrealistic: { label: "This trip doesn't work as planned", cls: "bg-rose-50 text-rose-800 border-rose-200" },
 };
 
 export default function BudgetCheckForm({ countries }: { countries: CountryTrip[] }) {
@@ -76,7 +75,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
     origin: "LIS", destination: "TYO", tripType: "single", stops: [], flightPattern: "open_jaw",
     extras: { insurance: false, dailySpend: false, seats: false },
     departDate: inDays(60), days: 8, flexDays: 0,
-    cabin: "premium_economy", adults: 1, childAges: [], rooms: 1, budget: 3200, currency: "EUR",
+    cabin: "economy", adults: 1, childAges: [], rooms: 1, budget: 3200, currency: "EUR",
     hotelStars: 3, stayType: "hotel", routing: "flexible", holidayTypes: [], reason: "holiday",
   });
   const [route, setRoute] = useState<Stop[]>([{ code: "ROM", nights: 4 }, { code: "FLR", nights: 3 }, { code: "VCE", nights: 3 }]);
@@ -302,7 +301,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
         <div>
           <label className="label" htmlFor="cabin">{t(split ? "Outbound cabin" : "Cabin class")}</label>
           <select id="cabin" className="input" value={f.cabin} onChange={(e) => set("cabin", e.target.value as Cabin)}>
-            {CABINS.map(([c, n]) => <option key={c} value={c}>{t(n)}</option>)}
+            {CABINS.map((c) => <option key={c} value={c}>{t(CABIN_LABEL[c])}</option>)}
           </select>
           <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
             <input type="checkbox" checked={split} onChange={(e) => { setSplit(e.target.checked); if (e.target.checked && !f.returnCabin) set("returnCabin", f.cabin); }} /> {t("Different cabin on the way home")}
@@ -313,7 +312,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
           <div>
             <label className="label" htmlFor="rcabin">{t("Cabin home")}</label>
             <select id="rcabin" className="input" value={f.returnCabin ?? f.cabin} onChange={(e) => set("returnCabin", e.target.value as Cabin)}>
-              {CABINS.map(([c, n]) => <option key={c} value={c}>{t(n)}</option>)}
+              {CABINS.map((c) => <option key={c} value={c}>{t(CABIN_LABEL[c])}</option>)}
             </select>
           </div>
         ) : (
@@ -470,6 +469,11 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
           <div className="card">
             <div className={`rounded-lg border px-3 py-2 text-sm font-semibold ${VERDICT[res.verdict].cls}`}>{t(VERDICT[res.verdict].label)}</div>
             <p className="mt-3 text-sm text-slate-700">{res.message}</p>
+            {res.changes?.length ? (
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm font-semibold text-ink">
+                {res.changes.map((c, i) => <li key={i}>{compromiseText(c, t, (n) => fmt(n, res.currency))}</li>)}
+              </ul>
+            ) : null}
             {several && <p className="mt-2 text-xs text-slate-600">{t("Route:")} {stops.map((s) => `${cityName(s.code)} ${t("{n}n", { n: s.nights })}`).join(" → ")}</p>}
             {res.cheapestPossible > 0 && <dl className="mt-4 space-y-2 text-sm">
               {splitRows.map(([k, v]) => (
@@ -478,8 +482,14 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
                   <div className="h-1.5 rounded bg-brand-mist"><div className="h-1.5 rounded bg-brand" style={{ width: `${total ? (v / total) * 100 : 0}%` }} /></div>
                 </div>
               ))}
-              <div className="flex justify-between border-t pt-2 font-semibold"><dt>{t("Estimated total")}</dt><dd className="font-mono">{fmt(total, res.currency)}</dd></div>
-              <div className="flex justify-between text-slate-500"><dt>{t("Lowest possible version")}</dt><dd className="font-mono">{fmt(res.cheapestPossible, res.currency)}</dd></div>
+              <div className="flex justify-between border-t pt-2 font-semibold"><dt>{t(res.verdict === "adjusted" ? "Total at the lower level" : res.verdict === "unrealistic" ? "Lowest possible version" : "Estimated total")}</dt><dd className="font-mono">{fmt(total, res.currency)}</dd></div>
+              {res.asRequested ? (
+                <div className="flex justify-between text-slate-600">
+                  <dt>{t("What you chose")}</dt>
+                  <dd className="text-right font-mono">{fmt(res.asRequested, res.currency)}<span className="block font-sans text-xs text-rose-700">{t("{amount} over your cap", { amount: fmt(res.asRequested - f.budget, res.currency) })}</span></dd>
+                </div>
+              ) : null}
+              {Math.round(res.cheapestPossible) < Math.round(total) && <div className="flex justify-between text-slate-500"><dt>{t("Lowest possible version")}</dt><dd className="font-mono">{fmt(res.cheapestPossible, res.currency)}</dd></div>}
             </dl>}
             {res.insights?.length ? (
               <ul className="mt-4 space-y-2">

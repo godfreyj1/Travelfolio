@@ -12,14 +12,14 @@ import TradeoffChoice from "@/components/TradeoffChoice";
 import { translator } from "@/i18n";
 import { bookingRefOf, isUnpaid } from "@/lib/billing";
 import { rightToCancel } from "@/lib/cancel";
+import { compromisesOf, compromiseText } from "@/lib/compromise";
 import { fmt, planningFee } from "@/lib/currency";
 import { dateTime, dayMonthYear, noticeTime } from "@/lib/dates";
 import { CALL_TIMES } from "@/lib/calls";
 import { COUNTRIES } from "@/lib/countries";
 import { isDelivered } from "@/lib/deliver";
 import { asLang, href } from "@/lib/i18n";
-import { HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
-import { CABIN_LABEL } from "@/lib/solver";
+import { CABIN_LABEL, HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
 import { getSettings } from "@/lib/settings";
 import { getOrder } from "@/lib/store";
 import { canAskReminder, isExpired, isReminderTime, keptUntil } from "@/lib/unpaid";
@@ -40,6 +40,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
   const delivered = isDelivered(order);
   const expired = isExpired(order);
   const askReminder = canAskReminder(order);
+  const changes = compromisesOf(c, order.options?.[0]);
   const types = (c.holidayTypes ?? []).map((x) => label(HOLIDAY_TYPES, x, t)).join(", ");
 
   return (
@@ -60,7 +61,11 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
             : isUnpaid(order) && <p className={`rounded-lg px-4 py-3 text-sm ${isReminderTime(order) ? "bg-amber-50 text-amber-900" : "bg-brand-soft text-slate-700"}`}>{isReminderTime(order) && <b>{t("Your trip is still waiting for you.")} </b>}{t("We keep this trip until {date}. If you haven't bought the Blueprint by then, we delete it with your details.", { date: noticeTime(keptUntil(order), lang) })}</p>}
           <section>
             <h2 className="mb-1 text-xl font-bold">{t("Your Blueprint preview")}</h2>
-            <p className="mb-4 text-sm text-slate-600">{t("Here's how your budget splits across three options. Buy the Blueprint to unlock the exact flights, stays, day-by-day plan and booking links.")}</p>
+            {changes.length > 0 && <div className="my-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <p>{t("We couldn't meet everything you asked for. This is what's different in the closest plan:")}</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5 font-semibold">{changes.map((x, i) => <li key={i}>{compromiseText(x, t, (n) => fmt(n, c.currency, lang))}</li>)}</ul>
+            </div>}
+            <p className="mb-4 text-sm text-slate-600">{changes.length ? t("Buy the Blueprint to unlock the exact flights, stays, day-by-day plan and booking links.") : t("Here's how your budget splits across three options. Buy the Blueprint to unlock the exact flights, stays, day-by-day plan and booking links.")}</p>
             <MaskedPreview lang={lang} check={c} options={order.options ?? []} insights={order.insights ?? []} />
           </section>
           {Boolean(order.options?.length) && !expired && <section className="mx-auto max-w-3xl">

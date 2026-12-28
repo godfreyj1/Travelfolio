@@ -184,4 +184,9 @@ export const BR_FORMS: Messages = {
   "A whole place to yourselves, like on Airbnb. Often suits families and groups.": "Um lugar inteiro só para vocês, como no Airbnb. Costuma ser prático para famílias e grupos.",
   "My level of stay": "O nível da minha hospedagem",
   "standard level": "nível intermediário",
+
+  // What a plan changes about the request
+  "The flight home is in {offered}, not {asked}.": "O voo de volta é em {offered}, não em {asked}.",
+  "It fits at a lower level": "Dá com um nível inferior", "This trip doesn't work as planned": "Esta viagem não dá do jeito que foi planejada",
+  "Total at the lower level": "Total com o nível inferior", "What you chose": "O que você escolheu",
 };

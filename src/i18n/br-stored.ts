@@ -39,7 +39,8 @@ export const BR_STORED: Messages = {
   "Your budget works with room to spare in the cabin class and hotel level you chose.": "Seu orçamento dá com folga para a classe de voo e o nível de hotel que você escolheu.",
   "It fits, but only just.": "Dá, mas é apertado.",
   "A Blueprint will show you where to trade off to stay safely under.": "Um Plano de viagem mostra onde você pode ajustar para ficar abaixo do limite com segurança.",
-  "Your cabin class or hotel level doesn't fit this budget, but the trip does with a lower one.": "A classe de voo ou o nível de hotel que você escolheu não cabe neste orçamento, mas a viagem é possível com um nível inferior.",
+  "What you chose costs more than your budget.": "O que você escolheu custa mais do que o seu orçamento.",
+  "We couldn't find exactly what you chose.": "Não encontramos exatamente o que você escolheu.",
   "Even the cheapest version of this trip is above your cap.": "Mesmo a versão mais barata desta viagem passa do seu limite.",
   "Try more budget, fewer days or cities, or another destination.": "Tente um orçamento maior, menos dias ou cidades, ou outro destino.",
   "We couldn't find direct flights for this routing.": "Não encontramos voos diretos para este trajeto.",
@@ -170,7 +171,6 @@ export const BR_STORED: Messages = {
   // Apartments and houses
   "within {n} km of the middle of {city}'s apartments and houses": "a menos de {n} km do centro da região de apartamentos e casas {city|de}",
   "Your budget works with room to spare in the cabin class and level of apartment or house you chose.": "Seu orçamento dá com folga para a classe de voo e o nível de apartamento ou casa que você escolheu.",
-  "Your cabin class or level of apartment or house doesn't fit this budget, but the trip does with a lower one.": "A classe de voo ou o nível de apartamento ou casa que você escolheu não cabe neste orçamento, mas a viagem é possível com um nível inferior.",
   "Your dates fall in {place}'s busiest months, so places to stay and flights cost more (our estimates add about 25% to stays and 15% to flights).": "As datas escolhidas coincidem com um período de maior procura {place|em}, quando a hospedagem e as passagens aéreas costumam ser mais caras. Nossas estimativas consideram um aumento de cerca de 25% na hospedagem e de 15% nos voos.",
   "Before you pay, ask the host about steps, lifts and door widths, and ask the airline for assistance at least 48 hours before you fly.": "Antes de pagar, pergunte ao anfitrião sobre degraus, elevadores e largura das portas, e solicite assistência à companhia aérea pelo menos 48 horas antes do voo.",
   "Save your booking references offline, keep the host's phone number handy, and for strikes or weather check the airline app first: rebooking yourself there is usually faster than the queue.": "Salve os comprovantes e códigos das reservas no celular para poder consultá-los mesmo sem internet. Tenha também o telefone do anfitrião sempre à mão. Em caso de greve ou mau tempo, consulte primeiro o aplicativo da companhia aérea. Remarcar seu voo pelo aplicativo costuma ser mais rápido do que enfrentar filas no aeroporto.",

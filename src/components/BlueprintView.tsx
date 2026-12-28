@@ -4,7 +4,7 @@ import { dayMonthYear } from "@/lib/dates";
 import { fmt } from "@/lib/currency";
 import { levelText } from "@/lib/stay";
 import type { Lang, Translate } from "@/lib/i18n";
-import { CABIN_LABEL } from "@/lib/solver";
+import { CABIN_LABEL } from "@/lib/labels";
 import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PartCheck, PlanLine, PlanOption } from "@/lib/types";
 import { flightLinkText, hopLink, itemsOf, type Item, stayLinkText, unitText } from "@/lib/breakdown";
 import { flightLinks, isTestFlight } from "@/lib/providers/flight-links";
