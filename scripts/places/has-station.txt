@@ -1,0 +1,17 @@
+DE Bühl
+DE Klingenthal
+ES Puente-Genil
+ES Soria
+IT Castelfiorentino
+IT Gaggiano
+IT Latina
+IT Montelupo Fiorentino
+IT Valmontone
+PL Brzeg
+PL Brzeg Dolny
+PL Działdowo
+PL Krynica-Zdrój
+PL Małkinia Górna
+PL Strzelce Opolskie
+PL Wołów
+PT Loulé

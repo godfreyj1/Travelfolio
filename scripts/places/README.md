@@ -19,6 +19,19 @@ curl -o airports.csv https://raw.githubusercontent.com/davidmegginson/ourairport
 node ~/travelfolio/scripts/places/build.mjs /tmp/places
 ```
 
-Sources: towns, populations and regions from [GeoNames](https://www.geonames.org) (CC BY 4.0, through the npm packages `all-the-cities` and `cities.json`), airports from [OurAirports](https://ourairports.com/data/) (public domain), coastlines from Natural Earth (public domain). GeoNames asks for a credit, which is in the Terms of Use.
+## Towns without a railway station
+
+`src/data/no-station.txt` is generated too. Between two cities in a country with good trains, the planner uses a train only if both have a station, and otherwise a coach (or a short flight when it is far). A town counts as having none when the nearest open station is more than 5 km away, or 12 km in Japan, Korea and Taiwan. China isn't covered, because the data has gaps there: every Chinese city counts as having a station.
+
+If a town with a station is planned by coach, add it to `has-station.txt` (country and name as in `places.tsv`). Rebuild after the place list changes (the first command takes a few minutes):
+
+```sh
+sh scripts/places/stations.sh /tmp/stations
+node scripts/places/stations.mjs /tmp/stations
+```
+
+## Sources
+
+Towns, populations and regions from [GeoNames](https://www.geonames.org) (CC BY 4.0, through the npm packages `all-the-cities` and `cities.json`), airports from [OurAirports](https://ourairports.com/data/) (public domain), coastlines from Natural Earth (public domain), railway stations from [Wikidata](https://www.wikidata.org) (CC0) and GeoNames. GeoNames asks for a credit, which is in the Terms of Use.
 
 Codes never change once an order uses them: a town with its own airport has the airport or city code (`HIJ`), any other town has `G` and its GeoNames number (`G1855612`), and an entry from `extra-places.txt` has `X`, the country and its name (`XJPNISEKO`).
