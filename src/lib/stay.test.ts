@@ -5,7 +5,7 @@ import { compromisesOf } from "./compromise";
 import { homesAtLevel, homeTypeIds, nuiteeHotels, type NuiteeRateHotel } from "./providers/nuitee";
 import type { SearchContext, StopPlan } from "./providers/types";
 import { solve } from "./solver";
-import { HOME_LEVEL, homeRate } from "./stay";
+import { bedroomsFor, bedroomsIn, HOME_LEVEL, homeRate } from "./stay";
 import { normalizeCheck } from "./trip";
 import type { BudgetCheckInput } from "./types";
 import { parseCheck } from "./validate";
@@ -71,6 +71,28 @@ describe("Nuitée homes", () => {
     const rates = [8, 3, 1, 6, 2, 7, 5, 4].map(rate);
     expect([2, 3, 4, 5].map((l) => homesAtLevel(rates, l).map((r) => r.hotelId))).toEqual([["h1", "h2"], ["h3", "h4"], ["h5", "h6"], ["h7", "h8"]]);
     expect(homesAtLevel(rates.slice(0, 3), 3)).toEqual([]);
+  });
+  it("reads bedrooms from room names, and suggests one for every two people", () => {
+    expect(["Two-Bedroom Apartment", "Apartment, 3 Bedrooms", "2BR Flat", "Deluxe Studio", "Apartment with 2 Double Beds", "2 Room Apartment"].map(bedroomsIn)).toEqual([2, 3, 2, 0, undefined, undefined]);
+    expect([1, 2, 4, 5, 17].map(bedroomsFor)).toEqual([1, 1, 2, 3, 5]);
+  });
+  it("leaves out flats too small for the group, and looks around the map point where our name is no town", async () => {
+    const unit = (id: string, amount: number, name: string, maxOccupancy: number) => ({ offerId: id, offerRetailRate: { amount, currency: "EUR" }, rates: [{ name, maxOccupancy }] });
+    const urls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      urls.push(url);
+      return Response.json({ data: url.includes("hotelTypes") ? [{ id: 201, name: "Apartments" }]
+        : url.includes("/data/hotels") ? [1, 2, 3, 4, 5].map((i) => ({ id: `h${i}`, name: `Casa ${i}`, address: `Rua ${i}`, latitude: 37, longitude: -7.9 }))
+          : [1, 2, 3, 4].map((i) => ({ hotelId: `h${i}`, roomTypes: [unit("a", 10, "Three-Bedroom Apartment", 4), unit("b", 20, "Studio", 8), unit("c", 100 * i, "Three-Bedroom Apartment", 6)] }))
+            .concat([{ hotelId: "h5", roomTypes: [unit("d", 5, "One-Bedroom Apartment", 6)] }]) });
+    });
+    const ctx = { check: trip({ stayType: "home" }) } as SearchContext;
+    const [home] = await nuiteeHotels.search(ctx, { code: "FAO", nights: 1, checkin: "2027-04-12", checkout: "2027-04-13" }, 2);
+    expect(home).toMatchObject({ name: "Casa 1", nightly: 100, home: { unit: "Three-Bedroom Apartment", sleeps: 6 } });
+    const search = urls.filter((u) => u.includes("/data/hotels"));
+    expect(search).toHaveLength(1);
+    expect(Object.fromEntries(new URL(search[0]).searchParams)).toMatchObject({ latitude: "37.01", longitude: "-7.97", radius: "25000", hotelTypeIds: "201" });
+    expect(search[0]).not.toContain("cityName");
   });
   it("searches once per stop, with the whole group in one home", async () => {
     const fetched = vi.fn(async (...[url]: [string, RequestInit?]) => Response.json({ data: url.includes("hotelTypes") ? [{ id: 201, name: "Apartments" }, { id: 204, name: "Hotels" }]

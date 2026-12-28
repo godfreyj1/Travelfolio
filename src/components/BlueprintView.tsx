@@ -6,7 +6,7 @@ import { levelText } from "@/lib/stay";
 import type { Lang, Translate } from "@/lib/i18n";
 import { CABIN_LABEL } from "@/lib/labels";
 import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PartCheck, PlanLine, PlanOption } from "@/lib/types";
-import { flightLinkText, hopLink, itemsOf, type Item, stayLinkText } from "@/lib/breakdown";
+import { flightLinkText, hopLink, itemsOf, type Item, stayLinkText, unitText } from "@/lib/breakdown";
 import { flightLinks, isTestFlight } from "@/lib/providers/flight-links";
 import CheckList from "./CheckList";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
@@ -184,7 +184,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
                   <b>{t(h.city)}</b>, {t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: dayMonthYear(h.checkin) })}:{" "}
                   {h.address ? (
                     <>
-                      <b>{h.name}</b> ({say(levelText(h))}), {h.address}.{h.board ? ` ${h.board}.` : ""}{" "}
+                      <b>{h.name}</b> ({say(levelText(h))}), {h.address}.{h.home?.unit ? ` ${unitText(h, t)}.` : ""}{h.board ? ` ${h.board}.` : ""}{" "}
                       {t(h.refundable ? "Free cancellation" : "Non-refundable")}.{" "}
                       <a href={h.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t(stayLinkText(h))}</a>
                     </>

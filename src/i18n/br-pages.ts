@@ -168,4 +168,5 @@ export const BR_PAGES: Messages = {
   "Estimated airport to your stay: ~{n} minutes": "Do aeroporto à hospedagem: cerca de {n} minutos",
   "You land on {date}, so your first night in the apartment or house is that night. Any night before it is spent travelling.": "Você pousa em {date}, por isso a primeira noite no apartamento ou casa é essa. As noites anteriores são passadas em viagem.",
   "Stay from arrival": "Hospedagem desde a chegada",
+  "Priced for: {room}, sleeps {n}": "Preço para: {room}, acomoda {n} pessoas",
 };

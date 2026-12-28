@@ -13,7 +13,7 @@ import { compromiseText } from "@/lib/compromise";
 import { addDays } from "@/lib/dates";
 import { href } from "@/lib/i18n";
 import { CABIN_LABEL, CABINS, CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "@/lib/labels";
-import { HOME_LEVEL, wantsHome } from "@/lib/stay";
+import { bedroomsFor, HOME_LEVEL, wantsHome } from "@/lib/stay";
 import { countryInfo, findPlace, suggestStops, type CountryTrip, type PlaceChoice } from "@/lib/places";
 import type {
   CarClass, CarHire,
@@ -82,6 +82,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
   const [country, setCountry] = useState("JP");
   const [car, setCar] = useState<CarHire | null>(null);
   const [split, setSplit] = useState(false);
+  const [ownRooms, setOwnRooms] = useState(false); // the traveller set the rooms, so we leave them alone
   const [kids, setKids] = useState("");
   const { busy, setBusy, post } = usePost();
   const [err, setErr] = useState<string | null>(null);
@@ -98,6 +99,11 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
   const toggleType = (type: HolidayType) =>
     setF((p) => ({ ...p, holidayTypes: p.holidayTypes.includes(type) ? p.holidayTypes.filter((x) => x !== type) : [...p.holidayTypes, type] }));
   const set = <K extends keyof BudgetCheckInput>(k: K, v: BudgetCheckInput[K]) => { setF((p) => ({ ...p, [k]: v })); setRes(null); };
+  /** Until the traveller sets the bedrooms, they follow the size of the group. */
+  const setGroup = (change: Partial<Pick<BudgetCheckInput, "adults" | "childAges" | "stayType">>) => {
+    setF((p) => { const n = { ...p, ...change }; return ownRooms ? n : { ...n, rooms: wantsHome(n) ? bedroomsFor(n.adults + n.childAges.length) : 1 }; });
+    setRes(null);
+  };
   const setRoute2 = (r: Stop[]) => { setRoute(r); setRes(null); };
 
   const suggested = f.tripType === "country" ? suggestStops(countries.find((c) => c.code === country)?.cities ?? [], f.days, f.origin) : [];
@@ -323,7 +329,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
             {STAY_TYPES.map(([k, l, sub]) => (
               <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${f.stayType === k ? "border-brand bg-brand-soft" : "border-slate-300"}`}>
                 <span className="flex items-center gap-2 font-semibold">
-                  <input type="radio" name="stay" checked={f.stayType === k} onChange={() => set("stayType", k)} />{t(l)}
+                  <input type="radio" name="stay" checked={f.stayType === k} onChange={() => setGroup({ stayType: k })} />{t(l)}
                 </span>
                 <span className="mt-1 block text-xs text-slate-600">{t(sub)}</span>
               </label>
@@ -333,16 +339,16 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
         <div className="grid grid-cols-3 gap-2 sm:col-span-2">
           <div>
             <label className="label" htmlFor="adults">{t("Adults")}</label>
-            <NumberInput id="adults" min={1} max={9} className="input" value={f.adults} onValue={(n) => set("adults", n)} />
+            <NumberInput id="adults" min={1} max={9} className="input" value={f.adults} onValue={(n) => setGroup({ adults: n })} />
           </div>
           <div>
             <label className="label" htmlFor="kids">{t("Child ages")}</label>
             <input id="kids" placeholder={t("e.g. 4, 9")} className="input" value={kids}
-              onChange={(e) => { setKids(e.target.value); set("childAges", e.target.value.split(",").map((s) => s.trim()).filter(Boolean).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 17)); }} />
+              onChange={(e) => { setKids(e.target.value); setGroup({ childAges: e.target.value.split(",").map((s) => s.trim()).filter(Boolean).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 17) }); }} />
           </div>
           <div>
             <label className="label" htmlFor="rooms">{t(home ? "Bedrooms" : "Rooms")}</label>
-            <NumberInput id="rooms" min={1} max={5} className="input" value={f.rooms} onValue={(n) => set("rooms", n)} />
+            <NumberInput id="rooms" min={1} max={5} className="input" value={f.rooms} onValue={(n) => { setOwnRooms(true); set("rooms", n); }} />
           </div>
         </div>
         <div>
