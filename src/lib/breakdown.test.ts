@@ -6,9 +6,11 @@ import { fmt } from "./currency";
 import { defaultDetails } from "./pipeline";
 import { flightLinks } from "./providers/flight-links";
 import { googleFlightsLink } from "./providers/google-flights";
+import { CHECKED_TRAINS, hopMinutes, hopUrl } from "./providers/hop-links";
 import { solve } from "./solver";
 import { normalizeCheck } from "./trip";
-import type { BudgetCheckInput, FlightOption, PlanLine, PlanOption } from "./types";
+import type { BudgetCheckInput, FlightOption, HopOption, PlanLine, PlanOption } from "./types";
+import { findPlace } from "./world";
 
 /** The trip behind booking TRV-DZYPC6, with a cap that also fits our estimates. */
 const japan: BudgetCheckInput = normalizeCheck({
@@ -79,5 +81,26 @@ describe("flight links", () => {
     expect(urls).toHaveLength(2);
     expect(urls[0]).toContain("One way flights from LIS to TYO on 2027-08-17");
     expect(urls.join()).not.toContain("Multi-city");
+  });
+});
+
+describe("links between cities", () => {
+  const hop = (from: string, to: string, mode: HopOption["mode"]) => ({ from, to, mode, date: "2027-05-30" });
+  it("open the trains-only page for a train, naming the country", () => {
+    expect(hopUrl(hop("LIS", "OPO", "rail"), 2)).toBe("https://www.rome2rio.com/Train/Lisbon-Portugal/Porto-Portugal");
+    expect(hopUrl(hop("OPO", "FAO", "rail"), 2)).toBe("https://www.rome2rio.com/Train/Porto-Portugal/Faro-Portugal");
+  });
+  it("search for the planned way of travelling where no page was checked", () => {
+    const q = (h: ReturnType<typeof hop>) => new URL(hopUrl(h, 2)).searchParams.get("q");
+    expect(q(hop("STO", "GOT", "rail"))).toBe("train tickets from Stockholm, Sweden to Gothenburg, Sweden on 30 May 2027");
+    expect(q(hop("CPT", "DUR", "coach"))).toContain("bus tickets from Cape Town, South Africa");
+    expect(q(hop("ATH", "JTR", "ferry"))).toContain("ferry tickets from Athens, Greece");
+  });
+  it("use the real train time, also on older orders", () => {
+    expect(hopMinutes({ ...hop("FAO", "OPO", "rail"), minutes: 233 })).toBe(354);
+    expect(hopMinutes({ ...hop("STO", "GOT", "rail"), minutes: 258 })).toBe(258);
+  });
+  it("only list routes between places we know", () => {
+    for (const p of CHECKED_TRAINS) for (const code of p.split(" ")) expect(findPlace(code), code).toBeTruthy();
   });
 });

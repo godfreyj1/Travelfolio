@@ -6,7 +6,8 @@ import { levelText } from "@/lib/stay";
 import type { Lang, Translate } from "@/lib/i18n";
 import { CABIN_LABEL } from "@/lib/labels";
 import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PartCheck, PlanLine, PlanOption } from "@/lib/types";
-import { flightLinkText, hopLink, itemsOf, type Item, stayLinkText, unitText } from "@/lib/breakdown";
+import { flightLinkText, itemsOf, type Item, stayLinkText, unitText } from "@/lib/breakdown";
+import { HOP_LINK_TEXT, hopMinutes, hopUrl } from "@/lib/providers/hop-links";
 import { flightLinks, isTestFlight } from "@/lib/providers/flight-links";
 import CheckList from "./CheckList";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
@@ -202,8 +203,8 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
               <ul className="mt-3 space-y-1 border-t pt-3">
                 {recommended.hops.map((h, i) => (
                   <li key={i} className="text-sm text-slate-600">
-                    {dayMonthYear(h.date)}: {say(h.label)}, {t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}, ≈ {money(h.price)}{" "}
-                    {hopLink(check, h) && <a href={hopLink(check, h)} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">{t("Compare options")}</a>}
+                    {dayMonthYear(h.date)}: {say(h.label)}, {t("about {n}h", { n: Math.max(1, Math.round(hopMinutes(h) / 60)) })}, ≈ {money(h.price)}{" "}
+                    <a href={hopUrl(h, check.adults)} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">{t(HOP_LINK_TEXT[h.mode])}</a>
                   </li>
                 ))}
               </ul>

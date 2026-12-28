@@ -9,7 +9,8 @@ import { hubFor } from "../hubs";
 import { SEASON_FACTOR, distanceKm, seasonOf, sightTags, type Place } from "../places";
 import type { ActivityOption, Cabin, FlightLeg, FlightOption, HopOption, HotelOption, LegTimes, TransferOption } from "../types";
 import { bigAirport, findPlace, goodRail, sameLand, searchName } from "../world";
-import { activitySearchLink, airbnbSearchLink, homeSearchLink, hotelSearchLink, legSearchLink, railSearchLink, transitLink } from "./links";
+import { activitySearchLink, airbnbSearchLink, homeSearchLink, hotelSearchLink, transitLink } from "./links";
+import { hopMinutes, hopUrl } from "./hop-links";
 import { transportEur } from "../costs";
 import { homeLevel, homeRate, unitsOf, wantsHome } from "../stay";
 import type { ActivityProvider, FlightProvider, HopProvider, HotelProvider, SearchContext, TransferProvider } from "./types";
@@ -188,44 +189,50 @@ export const mockTransfers: TransferProvider = {
 export const mockHops: HopProvider = {
   name: "estimate",
   async hop(ctx, from, to, date) {
-    const a = placeOrThrow(from);
-    const b = placeOrThrow(to);
-    const km = distanceKm(a, b);
-    const n = people(ctx);
-    const c = ctx.check.currency;
-    const byLand = sameLand(a, b);
-    const oneAirport = (a.airportCode ?? a.code) === (b.airportCode ?? b.code);
-    if (!byLand && (km <= 160 || oneAirport)) {
-      return {
-        from, to, mode: "ferry", date, source: "estimate",
-        label: `Ferry ${a.city} → ${b.city}`,
-        price: convert((15 + 0.35 * km) * n, c),
-        minutes: Math.round((km / 40) * 60 + 60),
-        bookingUrl: railSearchLink(a.city, b.city),
-      };
-    }
-    const rail = goodRail(a, b);
-    // Without good trains, a longer stretch is most of a day on a coach (Lima to Cusco takes over 20 hours), so people fly.
-    if ((byLand && km <= (rail ? 750 : 400)) || oneAirport) {
-      const perKm = a.country === "JP" ? 0.22 : rail ? 0.13 : 0.07;
-      const mode: HopOption["mode"] = rail ? "rail" : "coach";
-      return {
-        from, to, mode, date, source: "estimate",
-        label: `${rail ? "Train" : "Coach/transfer"} ${a.city} → ${b.city}`,
-        price: convert((12 + perKm * km) * n, c),
-        minutes: Math.round((km / (rail ? (a.country === "JP" ? 220 : 140) : 70)) * 60 + 30),
-        bookingUrl: railSearchLink(a.city, b.city),
-      };
-    }
-    return {
-      from, to, mode: "flight", date, source: "estimate",
-      label: `Short flight ${a.city} → ${b.city}`,
-      price: convert(oneWayEconomyEur(a, b) * n * 1.1, c),
-      minutes: Math.round((km / 750) * 60 + 150),
-      bookingUrl: legSearchLink(a.airportCode ?? a.code, b.airportCode ?? b.code, date, "economy", ctx.check.adults),
-    };
+    const hop = estimateHop(ctx, from, to, date);
+    return { ...hop, minutes: hopMinutes(hop), bookingUrl: hopUrl(hop, ctx.check.adults) };
   },
 };
+
+/** Countries where most long routes have bullet trains. */
+const FAST_RAIL = new Set(["CN", "JP", "KR", "TW"]);
+
+/** Train times are set against the real ones in hop-links.ts, as the crow flies: about 100 km/h, plus 20 minutes. */
+function estimateHop(ctx: SearchContext, from: string, to: string, date: string): HopOption {
+  const a = placeOrThrow(from);
+  const b = placeOrThrow(to);
+  const km = distanceKm(a, b);
+  const n = people(ctx);
+  const c = ctx.check.currency;
+  const byLand = sameLand(a, b);
+  const oneAirport = (a.airportCode ?? a.code) === (b.airportCode ?? b.code);
+  if (!byLand && (km <= 160 || oneAirport)) {
+    return {
+      from, to, mode: "ferry", date, source: "estimate",
+      label: `Ferry ${a.city} → ${b.city}`,
+      price: convert((15 + 0.35 * km) * n, c),
+      minutes: Math.round((km / 40) * 60 + 60),
+    };
+  }
+  const rail = goodRail(a, b);
+  // Without good trains, a longer stretch is most of a day on a coach (Lima to Cusco takes over 20 hours), so people fly.
+  if ((byLand && km <= (rail ? 750 : 400)) || oneAirport) {
+    const perKm = a.country === "JP" ? 0.22 : rail ? 0.13 : 0.07;
+    const mode: HopOption["mode"] = rail ? "rail" : "coach";
+    return {
+      from, to, mode, date, source: "estimate",
+      label: `${rail ? "Train" : "Coach/transfer"} ${a.city} → ${b.city}`,
+      price: convert((12 + perKm * km) * n, c),
+      minutes: Math.round(rail ? (km / (FAST_RAIL.has(a.country) ? 160 : 100)) * 60 + 20 : (km / 70) * 60 + 30),
+    };
+  }
+  return {
+    from, to, mode: "flight", date, source: "estimate",
+    label: `Short flight ${a.city} → ${b.city}`,
+    price: convert(oneWayEconomyEur(a, b) * n * 1.1, c),
+    minutes: Math.round((km / 750) * 60 + 150),
+  };
+}
 
 export const mockActivities: ActivityProvider = {
   name: "estimate",
