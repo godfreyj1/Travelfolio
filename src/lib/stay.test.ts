@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { translator } from "@/i18n";
 import { PT_FORMS } from "@/i18n/pt-forms";
-import { compromisesOf } from "./deliver";
+import { compromisesOf } from "./compromise";
 import { homesAtLevel, homeTypeIds, nuiteeHotels, type NuiteeRateHotel } from "./providers/nuitee";
 import type { SearchContext, StopPlan } from "./providers/types";
 import { solve } from "./solver";

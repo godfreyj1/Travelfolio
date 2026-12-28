@@ -5,6 +5,7 @@
  * columns of the Trip Blueprint (Balanced, Option A, Option B).
  */
 import { extrasFor, transportParts } from "./costs";
+import { compromisesOf } from "./compromise";
 import { bufferRate } from "./currency";
 import { sightTags } from "./places";
 import * as live from "./providers";
@@ -12,6 +13,7 @@ import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from
 import type { SearchContext } from "./providers/types";
 import { tripHub } from "./hubs";
 import { freeInsights } from "./insights";
+import { CABIN_LABEL, CABINS } from "./labels";
 import { flightLinks } from "./providers/flight-links";
 import { estimateCar } from "./providers/cars";
 import { levelText, wantsHome } from "./stay";
@@ -26,12 +28,8 @@ export { addDays, contextFor } from "./trip";
 /** Days between leaving home and landing at the first stop (0 = same day). */
 export const arrivalOffset = (f: FlightOption) => Math.max(0, f.legs[0]?.times.arriveDayOffset ?? 0);
 
-export const CABINS: Cabin[] = ["economy", "premium_economy", "business", "first"];
 export const MIN_CONNECTION_MINUTES = 90;
 
-export const CABIN_LABEL: Record<Cabin, string> = {
-  economy: "Economy", premium_economy: "Premium Economy", business: "Business", first: "First",
-};
 const rank = (c: Cabin) => CABINS.indexOf(c);
 const shift = (c: Cabin, by: number) => CABINS[Math.min(3, Math.max(0, rank(c) + by))];
 
@@ -151,13 +149,18 @@ export interface SolveResult {
   cheapest: PlanOption | null;
   /** When nothing fits exactly: the plan inside the cap that gives up least, or else the cheapest. */
   closest?: PlanOption;
+  /** The lowest price of exactly what was asked for, over the cap or not. */
+  asRequested?: number;
   fits: boolean;
   noFlights?: boolean;
   /** There are flights, but they land after the first stay is over. */
   tooShort?: boolean;
 }
 
-export async function solve(check: BudgetCheckInput, details?: BlueprintDetails, mode: "quick" | "full" = "full", estimateOnly = false): Promise<SolveResult> {
+/** "quick" looks at the request and one step down, "lower" at every step down, "full" also at upgrades. */
+type SolveMode = "quick" | "lower" | "full";
+
+export async function solve(check: BudgetCheckInput, details?: BlueprintDetails, mode: SolveMode = "full", estimateOnly = false): Promise<SolveResult> {
   const { flights, hotels, transfers, activities, hops: hopProvider } = estimateOnly
     ? { flights: mockFlights, hotels: mockHotels, transfers: mockTransfers, activities: mockActivities, hops: mockHops }
     : live;
@@ -166,12 +169,11 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
   const reqBack = check.returnCabin ?? check.cabin;
 
   const pairs: Array<[Cabin, Cabin]> = [[reqOut, reqBack], ["economy", "economy"]];
-  if (mode === "full") {
-    pairs.push([shift(reqOut, -1), reqBack], [shift(reqOut, 1), reqBack], [shift(reqOut, -1), shift(reqBack, -1)]);
-  }
+  if (mode !== "quick") pairs.push([shift(reqOut, -1), reqBack], [shift(reqOut, -1), shift(reqBack, -1)]);
+  if (mode === "full") pairs.push([shift(reqOut, 1), reqBack]);
   const uniquePairs = [...new Map(pairs.map((p) => [p.join("/"), p])).values()];
   const minStars = check.hotelStars ?? 3;
-  const starsList = mode === "full" ? [2, 3, 4, 5] : [...new Set([Math.max(2, minStars - 1), minStars])];
+  const starsList = mode === "full" ? [2, 3, 4, 5] : [2, 3, 4, 5].filter((s) => s <= minStars && (mode === "lower" || s >= minStars - 1));
 
   const [flightLists, hotelLists, transferList, actList, hopList] = await Promise.all([
     Promise.all(uniquePairs.map(([o, b]) => flights.search(ctx, slicesFor(check, ctx.itinerary, o, b)))),
@@ -273,12 +275,17 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
   const steps = (c: Combo) => Math.max(0, rank(reqOut) - rank(c.flight.cabinOut)) + Math.max(0, rank(reqBack) - rank(c.flight.cabinBack)) + Math.max(0, minStars - c.stay.stars);
   const near = fits.length ? fits.reduce((a, b) => (steps(b) - steps(a) || b.total - a.total) < 0 ? b : a) : cheapestCombo;
   const closest = plan(near, { key: "balanced", title: fits.length ? "Closest possible plan" : "Closest possible (over your cap)", w: pw });
-  return { options, cheapest, closest, fits: Boolean(bal) };
+  const asked = combos.filter((c) => isRequested(c.flight) && c.stay.stars === minStars);
+  const asRequested = asked.length ? Math.min(...asked.map((c) => c.total)) : undefined;
+  return { options, cheapest, closest, asRequested, fits: Boolean(bal) };
 }
 
 /** Step 1: free budget check. */
 export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckResult> {
-  const r = await solve(check, undefined, "quick");
+  let r = await solve(check, undefined, "quick");
+  // The quick search skips some lower levels. Look at them all before saying what fits, so this agrees with the preview.
+  const skipped = (check.hotelStars ?? 3) > 3 || [check.cabin, check.returnCabin ?? check.cabin].some((c) => c !== "economy");
+  if (r.cheapest && !r.fits && skipped) r = await solve(check, undefined, "lower");
   const empty = { flights: 0, lodging: 0, intercity: 0, car: 0, transport: 0, sightseeing: 0, extras: 0, buffer: 0 };
   if (!r.cheapest) {
     const connect = tripHub(check);
@@ -296,7 +303,9 @@ export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckR
   }
   const cheapestPlan = r.cheapest;
   const best = r.options.find((o) => o.key === "balanced");
-  const ref = best ?? cheapestPlan;
+  // Without a plan as requested, show the same one as the preview: the plan inside the cap that gives up least.
+  const adjusted = !best && r.closest && r.closest.underCapBy >= 0 ? r.closest : undefined;
+  const ref = best ?? adjusted ?? cheapestPlan;
   const get = (c: PlanLine["category"]) => ref.lines.find((l) => l.category === c)?.amount ?? 0;
   const split = {
     flights: get("flights"), lodging: get("lodging"), intercity: get("intercity"), car: get("car"), transport: get("transport"),
@@ -312,11 +321,12 @@ export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckR
   } else if (best) {
     verdict = "tight";
     message = "It fits, but only just. A Blueprint will show you where to trade off to stay safely under.";
+  } else if (adjusted) {
+    verdict = "adjusted";
+    message = r.asRequested ? "What you chose costs more than your budget. The trip fits like this:" : "We couldn't find exactly what you chose. The trip fits your budget like this:";
   } else {
     verdict = "unrealistic";
-    message = cheapestPlan.total <= check.budget
-      ? `Your cabin class or ${home ? "level of apartment or house" : "hotel level"} doesn't fit this budget, but the trip does with a lower one. A Blueprint will show the closest trade-offs.`
-      : "Even the cheapest version of this trip is above your cap. Try more budget, fewer days or cities, or another destination.";
+    message = "Even the cheapest version of this trip is above your cap. Try more budget, fewer days or cities, or another destination.";
   }
-  return { verdict, message, split, cheapestPossible: cheapestPlan.total, currency: check.currency, usingLiveData: false, insights: freeInsights(check, split.flights) };
+  return { verdict, message, split, cheapestPossible: cheapestPlan.total, ...(adjusted && { changes: compromisesOf(check, adjusted), asRequested: r.asRequested }), currency: check.currency, usingLiveData: false, insights: freeInsights(check, split.flights) };
 }

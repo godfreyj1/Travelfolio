@@ -7,32 +7,9 @@
  */
 import { audit } from "./audit";
 import { paymentsOf, refundable } from "./billing";
-import { CABINS } from "./solver";
-import { wantsHome } from "./stay";
+import { compromisesOf } from "./compromise";
 import { mutateOrders } from "./store";
-import type { BudgetCheckInput, Cabin, Order, PlanOption } from "./types";
-
-export type Compromise =
-  | { kind: "budget"; over: number }
-  | { kind: "cabin"; way: "out" | "home"; asked: Cabin; offered: Cabin }
-  | { kind: "hotel"; asked: number; offered: number }
-  | { kind: "home"; asked: number; offered: number };
-
-/** Where a plan falls short of what the customer asked for. */
-export function compromisesOf(check: BudgetCheckInput, plan?: PlanOption): Compromise[] {
-  if (!plan) return [];
-  const out: Compromise[] = [];
-  if (plan.underCapBy < 0) out.push({ kind: "budget", over: -plan.underCapBy });
-  const lower = (way: "out" | "home", asked: Cabin, offered: Cabin) => {
-    if (CABINS.indexOf(offered) < CABINS.indexOf(asked)) out.push({ kind: "cabin", way, asked, offered });
-  };
-  lower("out", check.cabin, plan.flight.cabinOut);
-  lower("home", check.returnCabin ?? check.cabin, plan.flight.cabinBack);
-  const asked = check.hotelStars ?? 3;
-  const offered = Math.min(...plan.hotels.map((h) => Math.round(h.stars)));
-  if (offered < asked) out.push({ kind: wantsHome(check) ? "home" : "hotel", asked, offered });
-  return out;
-}
+import type { Order } from "./types";
 
 /** Demo payments move no money, so nobody has a right to cancel and no email is needed. */
 export const mayDeliver = (o: Order) => !o.cancellation && (!o.agreement || Boolean(o.confirmationSentAt) || o.demoPayment === true);

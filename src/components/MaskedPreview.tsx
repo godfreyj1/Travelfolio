@@ -4,7 +4,7 @@ import { fmt } from "@/lib/currency";
 import { homeLevel } from "@/lib/stay";
 import type { Lang } from "@/lib/i18n";
 import { findPlace } from "@/lib/world";
-import { CABIN_LABEL } from "@/lib/solver";
+import { CABIN_LABEL } from "@/lib/labels";
 import { legSummary } from "@/lib/timefmt";
 import type { BudgetCheckInput, Insight, PlanOption } from "@/lib/types";
 import InsightList from "./InsightList";

@@ -24,7 +24,7 @@ export const PT_FORMS: Messages = {
   "Simple return ticket. You travel back to your first city at the end.": "Bilhete simples de ida e volta. No final, regressa à primeira cidade.",
   "Multi-city flights": "Voos com várias cidades",
   "A flight between every city, on one booking where possible.": "Um voo entre cada cidade, numa só reserva sempre que possível.",
-  "Your budget works": "O seu orçamento é suficiente", "Tight, but it fits": "É justo, mas chega", "Not at this cabin & budget": "Não com esta classe e este orçamento",
+  "Your budget works": "O seu orçamento é suficiente", "Tight, but it fits": "É justo, mas chega",
   "Mini (e.g. Fiat 500)": "Mini (p. ex., Fiat 500)", "Economy (e.g. VW Polo)": "Económico (p. ex., VW Polo)", "Compact (e.g. VW Golf)": "Compacto (p. ex., VW Golf)",
   "Intermediate (e.g. Toyota Corolla)": "Intermédio (p. ex., Toyota Corolla)", "SUV (e.g. Nissan Qashqai)": "SUV (p. ex., Nissan Qashqai)", "Premium (e.g. BMW 5 Series)": "Premium (p. ex., BMW Série 5)", "People carrier (7–9 seats)": "Monovolume (7 a 9 lugares)",
   "Cultural & history": "Cultura e história", "Beach": "Praia", "City break": "Escapadinha urbana", "Nature & wildlife": "Natureza e vida selvagem", "Adventure": "Aventura", "Food & wine": "Gastronomia e vinhos", "Family fun": "Diversão em família", "Rest & relaxation": "Descanso e relaxamento",
@@ -166,4 +166,14 @@ export const PT_FORMS: Messages = {
   "standard level": "nível médio",
   "superior level": "nível superior",
   "luxury level": "nível de luxo",
+
+  // What a plan changes about the request
+  "The total is {amount} over your cap.": "O total fica {amount} acima do seu limite.",
+  "Hotels are {offered}-star, not {asked}-star.": "Os hotéis são de {offered} estrelas, não de {asked}.",
+  "The outbound flight is in {offered}, not {asked}.": "O voo de ida é em {offered}, não em {asked}.",
+  "The flight home is in {offered}, not {asked}.": "O voo de regresso é em {offered}, não em {asked}.",
+  "The apartment or house is at {offered}, not {asked}.": "O apartamento ou casa é de {offered}, não de {asked}.",
+  "{amount} over your cap": "{amount} acima do seu limite",
+  "It fits at a lower level": "É possível com um nível inferior", "This trip doesn't work as planned": "Esta viagem não é possível como planeada",
+  "Total at the lower level": "Total com o nível inferior", "What you chose": "O que escolheu",
 };

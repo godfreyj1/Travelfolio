@@ -1,5 +1,11 @@
 import { plain, type Translate } from "./i18n";
-import type { CarClass, HolidayType, TravelReason } from "./types";
+import type { Cabin, CarClass, HolidayType, TravelReason } from "./types";
+
+/** From lowest to highest. */
+export const CABINS: Cabin[] = ["economy", "premium_economy", "business", "first"];
+export const CABIN_LABEL: Record<Cabin, string> = {
+  economy: "Economy", premium_economy: "Premium Economy", business: "Business", first: "First",
+};
 
 export const HOLIDAY_TYPES: Array<[HolidayType, string]> = [
   ["cultural", "Cultural & history"], ["beach", "Beach"], ["city", "City break"], ["nature", "Nature & wildlife"],

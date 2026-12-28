@@ -240,7 +240,14 @@ export interface PlanOption {
   activities: ActivityOption[];
 }
 
-export type Verdict = "feasible" | "tight" | "unrealistic";
+/** "adjusted": over the cap as requested, but it fits with a lower cabin, hotel or home level. */
+export type Verdict = "feasible" | "tight" | "adjusted" | "unrealistic";
+
+export type Compromise =
+  | { kind: "budget"; over: number }
+  | { kind: "cabin"; way: "out" | "home"; asked: Cabin; offered: Cabin }
+  | { kind: "hotel"; asked: number; offered: number }
+  | { kind: "home"; asked: number; offered: number };
 
 export interface BudgetCheckResult {
   verdict: Verdict;
@@ -248,6 +255,9 @@ export interface BudgetCheckResult {
   split: { flights: number; lodging: number; intercity: number; car: number; transport: number; sightseeing: number; extras: number; buffer: number };
   insights?: Insight[]; // free tips: season and cheaper dates
   cheapestPossible: number;
+  /** Only when the verdict is "adjusted": what `split` changes about the request, and the lowest price of the request itself. */
+  changes?: Compromise[];
+  asRequested?: number;
   currency: Currency;
   usingLiveData: boolean;
   blueprintFee?: number; // current planning fee for this trip length

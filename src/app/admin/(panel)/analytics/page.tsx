@@ -16,7 +16,7 @@ import { readTraffic } from "@/lib/traffic";
 
 const RANGES: Array<[string, string, number | null]> = [["7", "7 days", 7], ["30", "30 days", 30], ["90", "90 days", 90], ["all", "All time", null]];
 const PRODUCT = { short: "Blueprint, up to 7 days", long: "Blueprint, 8 days or more", assisted: "Assisted Booking" };
-const VERDICT = { feasible: "Budget works", tight: "Tight", unrealistic: "Unrealistic" };
+const VERDICT = { feasible: "Budget works", tight: "Tight", adjusted: "Fits at a lower level", unrealistic: "Unrealistic" };
 /** Steps are counted by date, so a short period can show more sales than checks. A share above 100% means nothing, so leave it out. */
 const pct = (n: number | null) => (n === null || n > 1 ? "-" : `${+(n * 100).toFixed(n < 0.1 ? 1 : 0)}%`);
 
