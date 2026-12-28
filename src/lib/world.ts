@@ -1,7 +1,7 @@
 /**
  * Every place a visitor can pick, worldwide (server only). The cities in places.ts have
  * their own prices and sights; the rest come from src/data/places.tsv with prices estimated
- * from the country. How that file is made: scripts/places/README.md.
+ * from the country. How the files in src/data are made: scripts/places/README.md.
  */
 import { readFileSync } from "fs";
 import path from "path";
@@ -47,7 +47,7 @@ interface Row {
   brazilian: string; // the same for Brazil
 }
 
-interface World { rows: Row[]; byCode: Map<string, Row>; cityNames: Set<string>; countries: Array<{ code: string; names: string[] }> }
+interface World { rows: Row[]; byCode: Map<string, Row>; noStation: Set<string>; cityNames: Set<string>; countries: Array<{ code: string; names: string[] }> }
 let loaded: World | undefined;
 
 function world(): World {
@@ -72,13 +72,17 @@ function world(): World {
     for (const a of airports.split(",")) if (a && !byCode.has(a)) byCode.set(a, row);
   }
   const countries = [...new Set(rows.map((r) => r.country))].map((code) => ({ code, names: [...[countryName(code), countryName(code, "pt"), countryName(code, "br")].map(simplify), ...(COUNTRY_ALIASES[code] ?? [])] }));
-  return (loaded = { rows, byCode, cityNames, countries });
+  const noStation = new Set(readFileSync(path.join(/*turbopackIgnore: true*/ process.cwd(), "src/data/no-station.txt"), "utf8").split("\n"));
+  return (loaded = { rows, byCode, noStation, cityNames, countries });
 }
 
 const EUROPE_BY_RAIL = new Set("AT BE CH CZ DE DK ES FI FR GB HU IE IT LU NL NO PL PT SE SI SK".split(" "));
 const ASIA_BY_RAIL = new Set("CN JP KR TW".split(" "));
+/** False for a town without a railway station. Only known where trains are the usual choice, except in China, where the station data has gaps. */
+export const hasStation = (p: Place) => !world().noStation.has(p.code);
 /** Whether a train between two cities is the usual choice. */
-export const goodRail = (a: Place, b: Place) => a.country === b.country && (EUROPE_BY_RAIL.has(a.country) || ASIA_BY_RAIL.has(a.country));
+export const goodRail = (a: Place, b: Place) =>
+  a.country === b.country && (EUROPE_BY_RAIL.has(a.country) || ASIA_BY_RAIL.has(a.country)) && hasStation(a) && hasStation(b);
 
 /** Whether you can travel between two places without a boat or a plane. */
 export function sameLand(a: Place, b: Place): boolean {

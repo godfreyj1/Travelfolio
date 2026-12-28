@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { translator } from "@/i18n";
 import { sayer } from "@/i18n/stored";
+import { CHECKED_TRAINS } from "./providers/hop-links";
 import { mainAttraction } from "./providers/mock";
 import { PLACES } from "./places";
 import { budgetCheck, solve } from "./solver";
 import { hopsFor, itineraryFor, normalizeCheck, slicesFor, tripTitle } from "./trip";
 import type { BudgetCheckInput } from "./types";
 import { parseCheck } from "./validate";
-import { findPlace, placeChoice, searchPlaces } from "./world";
+import { findPlace, hasStation, placeChoice, searchPlaces } from "./world";
 
 // The dates below are fixed, and the form refuses days that have passed.
 vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-26T12:00:00Z") });
@@ -76,6 +77,17 @@ describe("trips to places from the worldwide list", () => {
     expect(await modes("Athens", "Santorini", "Naxos")).toEqual(["flight", "ferry"]);
     expect(await modes("Barcelona", "Mallorca")).toEqual(["flight"]);
     expect(await modes("London", "Paris")).toEqual(["coach"]);
+  });
+  it("takes a coach to a town without a railway station, and prices it as one", async () => {
+    const hops = async (...c: string[]) => (await solve(trip(c, { origin: "JNB" }), undefined, "full", true)).options[0].hops;
+    const [there, back] = await hops("Porto", "Viseu", "Lisbon");
+    expect([there.mode, back.mode]).toEqual(["coach", "coach"]);
+    expect(there.label).toBe("Coach/transfer Porto → Viseu");
+    const [train] = await hops("Porto", "Coimbra", "Lisbon");
+    expect(train.mode).toBe("rail");
+    for (const c of ["Bragança", "Vila Real", "Positano", "Shirakawa-go"]) expect(hasStation(findPlace(code(c))!), c).toBe(false);
+    for (const c of ["Évora", "Sintra", "Bruges", "Siena", "Gyeongju", "Hallstatt"]) expect(hasStation(findPlace(code(c))!), c).toBe(true);
+    for (const c of CHECKED_TRAINS.flatMap((p) => p.split(" "))) expect(hasStation(findPlace(c)!), c).toBe(true);
   });
   it("says so when the first city needs no flight", () => {
     expect(() => trip(["Sintra", "Rome"])).toThrow(/no flight to Sintra/);
