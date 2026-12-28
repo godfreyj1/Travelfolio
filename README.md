@@ -45,6 +45,7 @@ Every provider has a built-in estimate so the whole flow runs with no keys. A li
 | --- | --- | --- |
 | Flights | Duffel offer requests | Written, **not yet tested with a real key** |
 | Transfers | Google Maps Routes (transit time) | Written, not yet tested; prices still estimated |
+| Apartments and houses | Our own rough estimate (`src/lib/stay.ts`) + filled-in Booking.com and Airbnb searches; Nuitée names real ones when it has them | Airbnb has no price API for travel agencies. Duffel Stays can filter by apartment, holiday home and villa, once Duffel gives access |
 | Hotels | Estimates + Booking.com search links with affiliate ID | No live price API yet |
 | Activities | Estimates + GetYourGuide search links with partner ID | Live API needs partner approval |
 | AI itinerary | Anthropic Claude | Written, not yet tested with a real key |

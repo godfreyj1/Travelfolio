@@ -50,6 +50,7 @@ export const BudgetCheckSchema = z.object({
   rooms: z.coerce.number().int().min(1).max(5),
   budget: z.coerce.number().positive().max(10_000_000),
   currency: z.enum(CURRENCIES),
+  stayType: z.enum(["hotel", "home"]).default("hotel"),
   hotelStars: z.coerce.number().int().min(2).max(5).default(3),
   routing: z.enum(["direct", "flexible"]).default("flexible"),
   holidayTypes: z.array(z.enum(["cultural", "beach", "city", "adventure", "nature", "food", "family", "relaxation"])).max(8).default([]),

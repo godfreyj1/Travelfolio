@@ -23,6 +23,7 @@ import { CABIN_LABEL } from "@/lib/solver";
 import { getSettings } from "@/lib/settings";
 import { getOrder } from "@/lib/store";
 import { canAskReminder, isExpired, isReminderTime, keptUntil } from "@/lib/unpaid";
+import { homeLevel, wantsHome } from "@/lib/stay";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
 
 export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) {
@@ -47,7 +48,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
       <h1 className="text-3xl font-bold">{tripTitle(c, t)}</h1>
       {route && <p className="mt-1 text-sm font-semibold text-slate-700">{route}</p>}
       <p className="mt-1 mb-6 text-sm text-slate-600">
-        {t("{n} days from {date}", { n: c.days, date: dayMonthYear(c.departDate) })} · {t(CABIN_LABEL[c.cabin])} · {patternLabel(c, t)} · {t(c.routing === "direct" ? "direct flights only" : "flexible routing")} · {t("{n}-star stay", { n: c.hotelStars })} ·{" "}
+        {t("{n} days from {date}", { n: c.days, date: dayMonthYear(c.departDate) })} · {t(CABIN_LABEL[c.cabin])} · {patternLabel(c, t)} · {t(c.routing === "direct" ? "direct flights only" : "flexible routing")} · {wantsHome(c) ? `${t("apartment or house")}, ${t(homeLevel(c.hotelStars))}` : t("{n}-star stay", { n: c.hotelStars })} ·{" "}
         {t(c.adults > 1 ? "{n} adults" : "{n} adult", { n: c.adults })} · {label(REASONS, c.reason ?? "holiday", t)}{types ? ` · ${types}` : ""} · {t("cap {amount}", { amount: fmt(c.budget, c.currency, lang) })}
       </p>
 
@@ -59,13 +60,13 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
             : isUnpaid(order) && <p className={`rounded-lg px-4 py-3 text-sm ${isReminderTime(order) ? "bg-amber-50 text-amber-900" : "bg-brand-soft text-slate-700"}`}>{isReminderTime(order) && <b>{t("Your trip is still waiting for you.")} </b>}{t("We keep this trip until {date}. If you haven't bought the Blueprint by then, we delete it with your details.", { date: noticeTime(keptUntil(order), lang) })}</p>}
           <section>
             <h2 className="mb-1 text-xl font-bold">{t("Your Blueprint preview")}</h2>
-            <p className="mb-4 text-sm text-slate-600">{t("Here's how your budget splits across three options. Buy the Blueprint to unlock the exact flights, hotels, day-by-day plan and booking links.")}</p>
+            <p className="mb-4 text-sm text-slate-600">{t("Here's how your budget splits across three options. Buy the Blueprint to unlock the exact flights, stays, day-by-day plan and booking links.")}</p>
             <MaskedPreview lang={lang} check={c} options={order.options ?? []} insights={order.insights ?? []} />
           </section>
           {Boolean(order.options?.length) && !expired && <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">{t("Unlock the full Blueprint")} · {fmt(blueprintFee, c.currency, lang)}</h2>
             <p className="mb-4 text-sm text-slate-600">{t("A few more details so we can price it exactly. If the closest plan needs a trade-off, you choose first: accept it, or get a full refund.")}</p>
-            <DetailsForm offerReminder={askReminder && !order.reminder} countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={sellAssisted ? planningFee("assisted", c.days, c.currency, fees) : null} direct={c.routing === "direct"} />
+            <DetailsForm offerReminder={askReminder && !order.reminder} countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={sellAssisted ? planningFee("assisted", c.days, c.currency, fees) : null} direct={c.routing === "direct"} home={wantsHome(c)} />
             {order.reminder && !order.reminder.sentAt && !isReminderTime(order) && <p role="status" className="mt-4 text-sm text-emerald-700">{t("We'll email you one reminder if you haven't bought this trip 24 hours after you made it.")}</p>}
             {askReminder && !order.reminder && <ReminderForm orderId={order.id} />}
           </section>}

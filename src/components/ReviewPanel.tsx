@@ -55,7 +55,7 @@ export default function ReviewPanel({ order }: { order: Order }) {
               </div>
             ))}
           </div>
-          <p className="mt-2 text-xs text-slate-500">Sources: flight {o.flight.source}, hotels {[...new Set(o.hotels.map((h) => h.source))].join("/")}{o.hops.length ? `, between cities ${o.hops[0].source}` : ""}, transfer {o.transfer.source}</p>
+          <p className="mt-2 text-xs text-slate-500">Sources: flight {o.flight.source}{o.hotels[0]?.home ? ", apartments and houses" : ", hotels"} {[...new Set(o.hotels.map((h) => h.source))].join("/")}{o.hops.length ? `, between cities ${o.hops[0].source}` : ""}, transfer {o.transfer.source}</p>
         </div>
       ))}
 

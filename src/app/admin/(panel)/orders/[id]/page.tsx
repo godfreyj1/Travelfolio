@@ -15,6 +15,7 @@ import { can, listStaff, OWNER } from "@/lib/staff";
 import { estimateCar } from "@/lib/providers/cars";
 import { isHeld } from "@/lib/order-mail";
 import { getOrder } from "@/lib/store";
+import { homeLevel, wantsHome } from "@/lib/stay";
 import { tripTitle } from "@/lib/trip";
 
 export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">) {
@@ -35,10 +36,10 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
       <div className="card grid gap-2 text-sm md:grid-cols-3">
         <p><b>Trip:</b> {tripTitle(o.check)}, {dayMonthYear(o.check.departDate)}, {o.check.days} days, ±{o.check.flexDays}d</p>
         <p><b>Cabin:</b> {o.check.cabin}{o.check.returnCabin ? ` / ${o.check.returnCabin}` : ""}</p>
-        <p><b>Party:</b> {o.check.adults} adults, children {o.check.childAges.join(", ") || "none"}, {o.check.rooms} room(s)</p>
+        <p><b>Party:</b> {o.check.adults} adults, children {o.check.childAges.join(", ") || "none"}, {o.check.rooms} {wantsHome(o.check) ? "bedroom(s)" : "room(s)"}</p>
         <p><b>Language:</b> {o.lang === "br" ? "Portuguese (Brazil)" : o.lang === "pt" ? "Portuguese (Portugal)" : "English"}</p>
         <p><b>Cap:</b> {fmt(o.check.budget, o.check.currency)}</p>
-        <p><b>Hotel level:</b> {o.check.hotelStars}★ · <b>Routing:</b> {o.check.routing}</p>
+        <p><b>Stay:</b> {wantsHome(o.check) ? `apartment or house, ${homeLevel(o.check.hotelStars)}` : `${o.check.hotelStars}★ hotel`} · <b>Routing:</b> {o.check.routing}</p>
         <p><b>Holiday:</b> {(o.check.holidayTypes ?? []).join(", ") || "not given"} · <b>Reason:</b> {o.check.reason}</p>
         {car && <p className="md:col-span-3"><b>Car hire:</b> {estimateCar(car, o.check.currency).label}. Driver aged {car.driverAge}. Extras: {[
           car.extras.childSeats && `${car.extras.childSeats} child seat(s)`, car.extras.gps && "GPS", car.extras.additionalDriver && "additional driver", car.extras.fullCover && "zero-excess cover",

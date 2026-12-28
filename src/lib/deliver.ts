@@ -8,13 +8,15 @@
 import { audit } from "./audit";
 import { paymentsOf, refundable } from "./billing";
 import { CABINS } from "./solver";
+import { wantsHome } from "./stay";
 import { mutateOrders } from "./store";
 import type { BudgetCheckInput, Cabin, Order, PlanOption } from "./types";
 
 export type Compromise =
   | { kind: "budget"; over: number }
   | { kind: "cabin"; way: "out" | "home"; asked: Cabin; offered: Cabin }
-  | { kind: "hotel"; asked: number; offered: number };
+  | { kind: "hotel"; asked: number; offered: number }
+  | { kind: "home"; asked: number; offered: number };
 
 /** Where a plan falls short of what the customer asked for. */
 export function compromisesOf(check: BudgetCheckInput, plan?: PlanOption): Compromise[] {
@@ -28,7 +30,7 @@ export function compromisesOf(check: BudgetCheckInput, plan?: PlanOption): Compr
   lower("home", check.returnCabin ?? check.cabin, plan.flight.cabinBack);
   const asked = check.hotelStars ?? 3;
   const offered = Math.min(...plan.hotels.map((h) => Math.round(h.stars)));
-  if (offered < asked) out.push({ kind: "hotel", asked, offered });
+  if (offered < asked) out.push({ kind: wantsHome(check) ? "home" : "hotel", asked, offered });
   return out;
 }
 

@@ -42,8 +42,8 @@ export const BR_FORMS: Messages = {
   "Tax or VAT number, such as your NIF": "CPF, CNPJ ou outro número fiscal",
   "Address on the invoice": "Endereço na fatura",
   "1. Your hard budget for the whole trip": "1. Quanto eu posso gastar",
-  "Covers flights, hotels, travel between cities, local transport and sights, plus meals.": "Inclui voos, hotéis, deslocamentos entre cidades, transporte local e passeios, além das refeições.",
-  "Covers flights, hotels, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you tick them below.": "Inclui voos, hotéis, deslocamentos entre cidades, transporte local e passeios. Se quiser estimar também um valor para refeições e compras, selecione essa opção abaixo.",
+  "Covers flights, stays, travel between cities, local transport and sights, plus meals.": "Inclui voos, hospedagem, deslocamentos entre cidades, transporte local e passeios, além das refeições.",
+  "Covers flights, stays, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you tick them below.": "Inclui voos, hospedagem, deslocamentos entre cidades, transporte local e passeios. Se quiser estimar também um valor para refeições e compras, selecione essa opção abaixo.",
   "From": "Cidade de origem",
   "Your route, in visiting order": "Seu roteiro, na ordem das visitas",
   "Suggested route:": "Roteiro sugerido:",
@@ -86,7 +86,7 @@ export const BR_FORMS: Messages = {
   "Check if my budget works (free)": "Ver se cabe no meu orçamento (grátis)",
   "What you get in under 15 seconds": "Em menos de 15 segundos, você descobre:",
   "A verdict: feasible, tight or unrealistic": "Se a viagem dos seus sonhos cabe no seu bolso",
-  "A split across flights, hotels, travel between cities, car hire, transport and sights": "Uma estimativa de quanto você vai gastar com passagens, hospedagem, transporte, aluguel de carro e passeios",
+  "A split across flights, stays, travel between cities, car hire, transport and sights": "Uma estimativa de quanto você vai gastar com passagens, hospedagem, transporte, aluguel de carro e passeios",
   "The lowest realistic total for this trip": "Qual é o menor orçamento estimado para realizar essa viagem",
   "Season and cheaper-date tips": "Quais são as melhores épocas e datas para viajar pagando menos",
   "Lodging": "Hospedagem",
@@ -177,4 +177,11 @@ export const BR_FORMS: Messages = {
   "We use your address only for this reminder, and delete it with the trip.": "Usamos seu e-mail apenas para este lembrete e o apagamos com a viagem.",
   "Done. We won't send you any more reminders.": "Pronto. Não enviaremos mais lembretes a você.",
   "Stop reminders": "Parar de receber lembretes",
+
+  // Apartments and houses
+  "Where would you like to stay?": "Onde você quer se hospedar?",
+  "Rooms in a hotel, by star level.": "Quartos de hotel, por número de estrelas.",
+  "A whole place to yourselves, like on Airbnb. Often suits families and groups.": "Um lugar inteiro só para vocês, como no Airbnb. Costuma ser prático para famílias e grupos.",
+  "My level of stay": "O nível da minha hospedagem",
+  "standard level": "nível intermediário",
 };

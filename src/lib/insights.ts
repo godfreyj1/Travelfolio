@@ -10,6 +10,7 @@ import { countryInfo, lowMonths, seasonOf } from "./places";
 import { AUTO_NORM } from "./providers/cars";
 import { addDays } from "./trip";
 import { findPlace } from "./world";
+import { wantsHome } from "./stay";
 import type { BlueprintDetails, BudgetCheckInput, Insight, PlanOption } from "./types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -37,7 +38,7 @@ export function freeInsights(check: BudgetCheckInput, flightCost: number): Insig
     const low = lowMonths(country).map((m) => MONTHS[m - 1]).join(", ");
     if (season === "peak") {
       out.push({ kind: "season", title: `Peak season in ${name}`,
-        text: `Your dates fall in ${name}'s busiest months, so hotels and flights cost more (our estimates add about 25% to hotels and 15% to flights).${low ? ` Best-value months are usually ${low}.` : ""}` });
+        text: `Your dates fall in ${name}'s busiest months, so ${wantsHome(check) ? "places to stay" : "hotels"} and flights cost more (our estimates add about 25% to ${wantsHome(check) ? "stays" : "hotels"} and 15% to flights).${low ? ` Best-value months are usually ${low}.` : ""}` });
     } else if (season === "low") {
       out.push({ kind: "season", title: `Good-value season in ${name}`,
         text: `Your dates fall in a quieter, cheaper time for ${name}. Check opening hours and weather for this time of year.` });
@@ -62,12 +63,12 @@ export function freeInsights(check: BudgetCheckInput, flightCost: number): Insig
 }
 
 /** Wishes from checkout that our suppliers' prices can't promise, so the traveller must look themselves. */
-export function wishNotes(d: Pick<BlueprintDetails, "fareFlex" | "ground">): Insight[] {
+export function wishNotes(d: Pick<BlueprintDetails, "fareFlex" | "ground">, home = false): Insight[] {
   const out: Insight[] = [];
   if (d.fareFlex === "changeable") out.push({ kind: "watch", title: "Pick a fare you can change",
     text: "You asked for tickets that can be changed. The flight price in this plan is for the lowest fare, which may not allow changes. On the booking page, choose a fare that allows them and check what it adds before you pay." });
   if (d.ground.includes("step_free")) out.push({ kind: "watch", title: "Confirm step-free access",
-    text: "You asked for step-free access. We can't check lifts and entrances automatically. Before you pay, ask the hotel for an accessible room, and ask the airline for assistance at least 48 hours before you fly." });
+    text: `You asked for step-free access. We can't check lifts and entrances automatically. Before you pay, ask the ${home ? "host about steps, lifts and door widths" : "hotel for an accessible room"}, and ask the airline for assistance at least 48 hours before you fly.` });
   return out;
 }
 
@@ -86,8 +87,13 @@ export function fullInsights(check: BudgetCheckInput, plan?: PlanOption): Insigh
     out.push({ kind: "watch", title: "Before you collect the hire car",
       text: `${left ? "Traffic drives on the left here. " : ""}Bring your licence and check whether you need an International Driving Permit. The main driver needs a credit card (not debit) in their own name for the deposit, which can be large. Photograph the car at pick-up and return it with the agreed fuel level.${check.carHire.transmission === "automatic" && !AUTO_NORM.includes(country) ? " Automatics are scarcer here, so book early." : ""}${check.carHire.pickupCity !== check.carHire.dropoffCity ? " Confirm the one-way fee before you pay." : ""}` });
   }
+  const home = wantsHome(check);
+  if (home) {
+    out.push({ kind: "watch", title: "Before you book an apartment or house",
+      text: "Check that it sleeps your whole group and has the bedrooms you need. Look at the total price with the cleaning fee, the deposit, the minimum number of nights and the cancellation rules. Ask how you collect the keys, especially if you land late." });
+  }
   out.push({ kind: "watch", title: "Costs that catch travellers out",
-    text: "Checked-bag and seat fees, resort or city taxes paid at the hotel, card conversion fees, airport transport at night when trains stop, and visa or travel-authorisation fees. Your Blueprint already counts bags and hotel taxes; check the rest before you book." });
+    text: `Checked-bag and seat fees, resort or city taxes paid at the ${home ? "property" : "hotel"}, card conversion fees, airport transport at night when trains stop, and visa or travel-authorisation fees. Your Blueprint already counts bags and ${home ? "tourist" : "hotel"} taxes; check the rest before you book.` });
   if (check.extras && !check.extras.insurance) {
     out.push({ kind: "watch", title: "Travel insurance isn't in your budget",
       text: "You chose not to include insurance. We strongly recommend cover for medical costs, cancellation and missed connections; it usually costs a few percent of the trip." });
@@ -101,7 +107,7 @@ export function fullInsights(check: BudgetCheckInput, plan?: PlanOption): Insigh
       text: "Flights departing the EU (and EU airlines flying into it) fall under EU261: you can be owed care, rebooking and, for long delays, compensation. Keep receipts and ask the airline in writing." });
   }
   out.push({ kind: "disruption", title: "If something goes wrong",
-    text: "Save your booking references offline, keep the hotel's phone number handy, and for strikes or weather check the airline app first: rebooking yourself there is usually faster than the queue." });
+    text: `Save your booking references offline, keep the ${home ? "host" : "hotel"}'s phone number handy, and for strikes or weather check the airline app first: rebooking yourself there is usually faster than the queue.` });
   if (check.stops.length > 1 && check.flightPattern === "return") {
     out.push({ kind: "watch", title: "You fly home from your first city",
       text: "Because your flights are a return, you'll travel back to the first city on your last day. Allow plenty of time, or choose an open-jaw ticket (home from your last city) to save the journey." });

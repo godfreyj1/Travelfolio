@@ -69,10 +69,11 @@ export interface BudgetCheckInput {
   returnCabin?: Cabin; // split cabin
   adults: number;
   childAges: number[];
-  rooms: number;
+  stayType?: "hotel" | "home"; // home: one whole apartment or house; see stay.ts. Older orders have none and are hotels
+  rooms: number; // hotel rooms, or bedrooms in a home
   budget: number; // hard cap, in `currency`
   currency: Currency;
-  hotelStars: number; // required hotel level (2–5)
+  hotelStars: number; // required hotel level (2–5); for a home, its level on the same scale
   routing: Routing; // direct flights only, or flexible (connections ≥ 90 min)
   holidayTypes: HolidayType[];
   reason: TravelReason;
@@ -169,6 +170,7 @@ export interface HotelOption {
   address?: string; // a named hotel's street address, from a live supplier
   board?: string; // e.g. "Breakfast included"
   refundable?: boolean;
+  home?: { bedrooms: number; compareUrl?: string }; // an apartment or house, not a hotel; prices are for the whole home
 }
 
 /** Train, coach, ferry or flight between two cities of a multi-city trip. */

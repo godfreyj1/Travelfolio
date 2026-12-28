@@ -11,7 +11,7 @@ import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 /** The chosen plan must stand out at a glance: visible button, blue edge and tint. */
 const planCard = (chosen: boolean) => `card cursor-pointer !p-4 ${chosen ? "!border-brand !bg-brand-soft ring-2 ring-brand/40" : "hover:!border-brand"}`;
 
-export default function DetailsForm({ offerReminder, orderId, currency, blueprintFee, assistedFee, direct, countries, callTimes }: { offerReminder: boolean; orderId: string; currency: Currency; blueprintFee: number; assistedFee: number | null; direct: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
+export default function DetailsForm({ offerReminder, orderId, currency, blueprintFee, assistedFee, direct, home, countries, callTimes }: { offerReminder: boolean; orderId: string; currency: Currency; blueprintFee: number; assistedFee: number | null; direct: boolean; home: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
   const { lang, t } = useLang();
   const fmt = (n: number, c: Currency) => money(n, c, lang);
   const [d, setD] = useState<BlueprintDetails>({
@@ -102,7 +102,7 @@ export default function DetailsForm({ offerReminder, orderId, currency, blueprin
       <fieldset className="sm:col-span-2">
         <legend className="label">{t("When the budget is tight, protect…")}</legend>
         <div className="flex flex-wrap gap-4 text-sm">
-          {([["cabin", "My cabin class"], ["hotel", "My hotel standard"], ["sightseeing", "My sightseeing"]] as const).map(([p, l]) => (
+          {([["cabin", "My cabin class"], ["hotel", home ? "My level of stay" : "My hotel standard"], ["sightseeing", "My sightseeing"]] as const).map(([p, l]) => (
             <label key={p} className="flex items-center gap-2"><input type="radio" name="priority" checked={d.priority === p} onChange={() => set("priority", p)} />{t(l)}</label>
           ))}
         </div>

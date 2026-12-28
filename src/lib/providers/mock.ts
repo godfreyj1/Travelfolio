@@ -9,8 +9,9 @@ import { hubFor } from "../hubs";
 import { SEASON_FACTOR, distanceKm, seasonOf, sightTags, type Place } from "../places";
 import type { ActivityOption, Cabin, FlightLeg, FlightOption, HopOption, HotelOption, LegTimes, TransferOption } from "../types";
 import { bigAirport, findPlace, goodRail, sameLand, searchName } from "../world";
-import { activitySearchLink, hotelSearchLink, legSearchLink, railSearchLink, transitLink } from "./links";
+import { activitySearchLink, airbnbSearchLink, homeSearchLink, hotelSearchLink, legSearchLink, railSearchLink, transitLink } from "./links";
 import { transportEur } from "../costs";
+import { homeLevel, homeRate, unitsOf, wantsHome } from "../stay";
 import type { ActivityProvider, FlightProvider, HopProvider, HotelProvider, SearchContext, TransferProvider } from "./types";
 
 const CABIN_MULT: Record<Cabin, number> = { economy: 1, premium_economy: 1.7, business: 3.4, first: 6 };
@@ -140,21 +141,25 @@ export const mockHotels: HotelProvider = {
       { key: "central", area: "central, walkable to main sights", f: 1.15, prox: `about 10 minutes' walk to ${anchor}` },
       { key: "rail", area: "near a main rail or transit stop", f: 1.0, prox: `about 20 minutes by public transport to ${anchor}` },
     ];
+    const { adults, childAges, rooms } = ctx.check;
+    const home = wantsHome(ctx.check);
+    const search = [searchName(d), stop.checkin, stop.checkout, adults] as const;
     return areas.map<HotelOption>((a) => ({
       id: `mock-${d.code}-h${stars}-${a.key}`,
       tier: `${stars}-${a.key}`,
       city: d.city,
       checkin: stop.checkin,
-      name: `${stars}-star hotel in ${d.city}`,
+      name: home ? `Apartment or house in ${d.city}, ${homeLevel(stars)}, ${rooms} bedroom${rooms > 1 ? "s" : ""}` : `${stars}-star hotel in ${d.city}`,
       stars,
       area: a.area,
       proximity: a.prox,
-      nightly: convert(d.hotel3Star * mult * a.f, ctx.check.currency),
-      taxesPerNight: convert(d.touristTaxPerNight, ctx.check.currency),
+      nightly: convert(d.hotel3Star * mult * a.f * (home ? homeRate(rooms, stop.nights) : 1), ctx.check.currency),
+      taxesPerNight: convert(d.touristTaxPerNight * (home ? rooms : 1), ctx.check.currency),
       nights: stop.nights,
-      rooms: ctx.check.rooms,
-      bookingUrl: hotelSearchLink(searchName(d), stop.checkin, stop.checkout, ctx.check.adults, ctx.check.rooms, stars),
+      rooms: unitsOf(ctx.check),
+      bookingUrl: home ? homeSearchLink(...search, childAges) : hotelSearchLink(...search, rooms, stars),
       source: "estimate",
+      ...(home ? { home: { bedrooms: rooms, compareUrl: airbnbSearchLink(...search, childAges, rooms) } } : {}),
     }));
   },
 };

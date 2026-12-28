@@ -9,6 +9,7 @@ import { z } from "zod";
 import { fmt } from "./currency";
 import { asLang, type Lang } from "./i18n";
 import { findPlace } from "./world";
+import { homeLevel, wantsHome } from "./stay";
 import { addDays } from "./trip";
 import type { BlueprintDetails, BudgetCheckInput, DayPlan, EntryNotes, PlanOption } from "./types";
 
@@ -52,7 +53,7 @@ export async function draftItinerary(check: BudgetCheckInput, details: Blueprint
   const client = new Anthropic();
   const brief = {
     origin: check.origin, departDate: check.departDate, days: check.days,
-    cities: plan.hotels.map((h) => ({ city: h.city, checkin: h.checkin, nights: h.nights, hotelArea: h.area })),
+    cities: plan.hotels.map((h) => ({ city: h.city, checkin: h.checkin, nights: h.nights, stayArea: h.area })),
     flightPattern: check.flightPattern,
     flights: plan.flight.legs.map((l) => l.summary),
     betweenCities: plan.hops.map((h) => ({ label: h.label, date: h.date, minutes: h.minutes })),
@@ -62,7 +63,8 @@ export async function draftItinerary(check: BudgetCheckInput, details: Blueprint
     hireCar: plan.car?.label,
     paidActivities: plan.activities.map((a) => ({ title: a.title, city: a.city, hours: a.durationHours, leadTime: a.leadTimeWarning })),
     mobility: details.ground, notes: details.notes,
-    holidayTypes: check.holidayTypes, reasonForTravel: check.reason, hotelStarsRequired: check.hotelStars,
+    holidayTypes: check.holidayTypes, reasonForTravel: check.reason,
+    accommodation: wantsHome(check) ? `one whole apartment or house for the group, ${check.rooms} bedroom(s), ${homeLevel(check.hotelStars)}; no reception, so never call it a hotel` : `${check.hotelStars}-star hotel`,
   };
 
   const response = await client.beta.messages.parse({
@@ -83,6 +85,7 @@ export async function draftItinerary(check: BudgetCheckInput, details: Blueprint
 
 function mockDraft(check: BudgetCheckInput, details: BlueprintDetails, plan: PlanOption): Draft {
   const acts = [...plan.activities];
+  const home = wantsHome(check);
   // Which city each day is spent in, from the hotel check-ins.
   const cityOn = (day: number) => {
     const date = addDays(check.departDate, day - 1);
@@ -94,14 +97,14 @@ function mockDraft(check: BudgetCheckInput, details: BlueprintDetails, plan: Pla
     const city = h.city;
     const date = addDays(check.departDate, day - 1);
     const landsLater = plan.hotels[0].checkin > check.departDate;
-    if (day === 1 && landsLater) return { day, city, title: `Fly to ${city}`, morning: "Check in at the airport about 3 hours before departure.", afternoon: "Long-haul flight; rest on board.", evening: "Overnight on the plane. No hotel needed tonight.", advanceBooking: [] };
-    if ((day === 1 && !landsLater) || (landsLater && date === plan.hotels[0].checkin)) return { day, city, title: `Arrive in ${city}`, morning: "Flight arrives; airport transfer to hotel.", afternoon: "Check in, short walk around the hotel neighbourhood.", evening: "Early dinner nearby.", advanceBooking: [] };
-    if (day === check.days) return { day, city: cityOn(day - 1).city, title: "Departure", morning: "Check out; leave luggage at the hotel.", afternoon: "Transfer to the airport with a 3-hour buffer before departure.", evening: "Flight home.", advanceBooking: [] };
+    if (day === 1 && landsLater) return { day, city, title: `Fly to ${city}`, morning: "Check in at the airport about 3 hours before departure.", afternoon: "Long-haul flight; rest on board.", evening: `Overnight on the plane. No ${home ? "place to stay" : "hotel"} needed tonight.`, advanceBooking: [] };
+    if ((day === 1 && !landsLater) || (landsLater && date === plan.hotels[0].checkin)) return { day, city, title: `Arrive in ${city}`, morning: `Flight arrives; airport transfer to ${home ? "your apartment or house" : "hotel"}.`, afternoon: `${home ? "Collect the keys" : "Check in"}, short walk around the ${home ? "" : "hotel "}neighbourhood.`, evening: "Early dinner nearby.", advanceBooking: [] };
+    if (day === check.days) return { day, city: cityOn(day - 1).city, title: "Departure", morning: home ? "Check out; ask the host where to leave luggage." : "Check out; leave luggage at the hotel.", afternoon: "Transfer to the airport with a 3-hour buffer before departure.", evening: "Flight home.", advanceBooking: [] };
     const prev = cityOn(day - 1).city;
     if (prev !== city) {
       const hop = plan.hops.find((x) => findPlace(x.to)?.city === city);
       const leg = plan.flight.legs.find((l) => findPlace(l.to)?.city === city || l.to === findPlace(check.stops.find((s) => findPlace(s.code)?.city === city)?.code ?? "")?.airportCode);
-      return { day, city, title: `${prev} → ${city}`, morning: `Check out and travel to ${city}${hop ? ` (${hop.label}, about ${Math.round(hop.minutes / 60)}h)` : leg ? ` (${leg.summary})` : ""}.`, afternoon: `Check in and walk the area around your ${city} hotel.`, evening: "Dinner near the hotel.", advanceBooking: hop ? [hop.label] : [] };
+      return { day, city, title: `${prev} → ${city}`, morning: `Check out and travel to ${city}${hop ? ` (${hop.label}, about ${Math.round(hop.minutes / 60)}h)` : leg ? ` (${leg.summary})` : ""}.`, afternoon: home ? "Collect the keys and walk around the neighbourhood." : `Check in and walk the area around your ${city} hotel.`, evening: home ? "Dinner in the neighbourhood." : "Dinner near the hotel.", advanceBooking: hop ? [hop.label] : [] };
     }
     const ai = acts.findIndex((x) => x.city === city);
     const a = ai >= 0 ? acts.splice(ai, 1)[0] : undefined;
@@ -120,7 +123,7 @@ function mockDraft(check: BudgetCheckInput, details: BlueprintDetails, plan: Pla
       passportValidity: "Most countries require 3–6 months' validity beyond your return date. Confirm with the destination's official government site.",
       visa: `Check the visa rules for ${details.nationality} passport holders on the destination's official government site before booking.`,
       transit: "Check airside-transit rules for each layover airport with your airline before booking.",
-      touristTax: tax ? `Included in the lodging line (for example ${fmt(tax.taxesPerNight, check.currency)} per room per night in ${tax.city}, paid at the property).` : "None expected; to be confirmed.",
+      touristTax: tax ? `Included in the lodging line (for example ${fmt(tax.taxesPerNight, check.currency)} ${home ? "" : "per room "}per night in ${tax.city}, paid at the property).` : "None expected; to be confirmed.",
     },
   };
 }

@@ -7,6 +7,7 @@
  *    are still estimates. An estimate is never labelled as verified.
  */
 import { MIN_CONNECTION_MINUTES } from "./solver";
+import { wantsHome } from "./stay";
 import { addDays } from "./trip";
 import type { BlueprintDetails, BudgetCheckInput, PartCheck, PlanOption } from "./types";
 
@@ -16,6 +17,7 @@ const CAP = "Hard budget cap";
 export const NEEDS: Record<string, string> = {
   Flights: "Duffel (set DUFFEL_ACCESS_TOKEN)",
   Hotels: "Nuitée (set NUITEE_API_KEY; NUITEE_WHITELABEL_URL for direct booking links)",
+  "Apartments and houses": "Nuitée (set NUITEE_API_KEY), or Duffel Stays once Duffel gives access",
   "Between cities": "a rail and coach API, e.g. Trainline Partner Solutions or Rail Europe",
   "Car hire": "a car-hire broker API, e.g. DiscoverCars or Rentalcars partner feed",
   "Airport & local transport": "transit fares (Google Routes gives journey times only)",
@@ -61,11 +63,14 @@ export function verifyBlueprint(check: BudgetCheckInput, details: BlueprintDetai
   // The first night is the night the outbound flight lands; nights on the plane need no hotel.
   const landing = (o: PlanOption) => addDays(o.flight.legs[0].times.date, o.flight.legs[0].times.arriveDayOffset);
   const arrivalOk = options.every((o) => o.hotels[0]?.checkin === landing(o));
-  rule("Hotel from arrival", arrivalOk, `Your first hotel night starts on ${landing(options[0])}, the day you land.`, "The first hotel check-in doesn't match the day the flight lands.");
+  const home = wantsHome(check);
+  if (home) rule("Stay from arrival", arrivalOk, `Your first night in the apartment or house starts on ${landing(options[0])}, the day you land.`, "The first check-in doesn't match the day the flight lands.");
+  else rule("Hotel from arrival", arrivalOk, `Your first hotel night starts on ${landing(options[0])}, the day you land.`, "The first hotel check-in doesn't match the day the flight lands.");
   const end = addDays(check.departDate, check.days - 1);
   const nightsFor = (o: PlanOption) => Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${landing(o)}T00:00:00Z`)) / 86_400_000);
   const nightsOk = options.every((o) => o.hotels.reduce((s, h) => s + h.nights, 0) === nightsFor(o));
-  rule("Every night covered", nightsOk, `A hotel is booked for all ${nightsFor(options[0])} nights from landing to departure.`, "Some nights have no hotel, or a night is paid twice.");
+  rule("Every night covered", nightsOk, `${home ? "An apartment or house" : "A hotel"} is ${home ? "planned" : "booked"} for all ${nightsFor(options[0])} nights from landing to departure.`,
+    home ? "Some nights have no place to stay, or a night is paid twice." : "Some nights have no hotel, or a night is paid twice.");
   if (check.carHire) {
     const carOk = check.carHire.pickupDate >= check.departDate && check.carHire.dropoffDate <= end;
     rule("Car hire dates", carOk, "The car is collected and returned within your trip.", "The car dates fall outside the trip.");
@@ -74,7 +79,7 @@ export function verifyBlueprint(check: BudgetCheckInput, details: BlueprintDetai
   // Where each priced part came from (recommended plan).
   const o = options[0];
   out.push(source("Flights", [o.flight.source], at));
-  out.push(source("Hotels", o.hotels.map((h) => h.source), at));
+  out.push(source(home ? "Apartments and houses" : "Hotels", o.hotels.map((h) => h.source), at));
   if (o.hops.length) out.push(source("Between cities", o.hops.map((h) => h.source), at));
   if (o.car) out.push(source("Car hire", [o.car.source], at));
   out.push(source("Airport & local transport", [o.transfer.source], at));

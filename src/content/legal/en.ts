@@ -32,7 +32,7 @@ export const en: LegalTexts = {
         { id: "what", title: "What we collect and why", body: [
           "Most of this comes from you. The billing address and card country come from Stripe, our payment company, after you pay.",
           { head: ["Data", "Why we use it", "Legal basis (GDPR)"], rows: [
-            ["**Your trip**: cities, dates, budget, cabin, hotel level, number of adults, children's ages, type of holiday, reason for travel, hire car choices and the main driver's age", "To check your budget and build your Blueprint", "Steps you ask for before a contract, and the contract"],
+            ["**Your trip**: cities, dates, budget, cabin, type and level of stay, number of adults, children's ages, type of holiday, reason for travel, hire car choices and the main driver's age", "To check your budget and build your Blueprint", "Steps you ask for before a contract, and the contract"],
             ["**You**: name, email, passport nationality (and a second one if you add it), country you live in, language, travel preferences, notes you write", "To build your Blueprint, prepare entry notes for your nationality and contact you about your order", "Contract"],
             ["**Reminder**: your email address, if you ask us to remind you about a trip you haven't bought", "To send you one email 24 hours after you made the trip. A link in it stops all reminders", "Your consent, which you can withdraw at any time"],
             ["**Assisted Booking only**: phone number, best time to call, notes of our calls", "To call you and guide you through booking", "Contract"],
@@ -162,7 +162,7 @@ export const en: LegalTexts = {
             "we can't build a realistic itinerary inside the budget and cabin class you gave us, or",
             "the closest option we can offer needs a trade-off, and you decline it.",
           ] },
-          "**You decide on a trade-off before you see the full Blueprint.** If the closest option goes over your budget or has a lower cabin class or hotel level than you asked for, your trip page shows you what's different, the prices and approximate flight times, without airline names, hotel names or booking links. If you decline it there, we refund you in full. If you accept it, we open the full Blueprint and no longer refund you because of that trade-off.",
+          "**You decide on a trade-off before you see the full Blueprint.** If the closest option goes over your budget or has a lower cabin class or level of stay than you asked for, your trip page shows you what's different, the prices and approximate flight times, without airline names, names of stays or booking links. If you decline it there, we refund you in full. If you accept it, we open the full Blueprint and no longer refund you because of that trade-off.",
           "These two refunds depend on prices on the day we deliver your Blueprint. Prices can change afterwards, and a later rise isn't by itself a reason for them, also when a price recheck shows it.",
           `You can also write to ${mail} with your booking reference. We refund to the way you paid, within 14 days of agreeing the refund. If something is wrong with your Blueprint, tell us: the law also gives you the right to have a faulty digital service put right, or to a price reduction or refund.`,
           "We can't refund what you paid to airlines, hotels or other suppliers. Ask them directly.",

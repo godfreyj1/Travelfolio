@@ -177,6 +177,8 @@ describe.each(["pt", "br"] as const)("a whole trip in Portuguese (%s)", (lang) =
     ...(["open_jaw", "multi_city"] as const).map((flightPattern) => ({ ...base, tripType: "multi" as const, flightPattern, stops: ["TYO", "KMQ", "G1855612", "HIJ"].map((code) => ({ code, nights: 2 })), carHire: car("KMQ", "HIJ", false) })),
     { ...base, tripType: "multi", stops: [{ code: "ATH", nights: 3 }, { code: "JTR", nights: 3 }, { code: "JNX", nights: 3 }] },
     { ...base, origin: "JNB", destination: "LON", currency: "ZAR", budget: 900000 },
+    ...["LIS", "TYO", "RIO", "CPT"].map((city, i) => ({ ...base, origin: i ? "LIS" : "OPO", destination: city === "LIS" ? "ROM" : city, stayType: "home" as const, rooms: 1 + i, budget: [60000, 4500, 7000, 300][i], hotelStars: 2 + i, departDate: ["2027-07-10", "2027-04-02", "2027-12-20", "2027-01-05"][i] })),
+    { ...base, tripType: "multi", stayType: "home", rooms: 3, stops: [{ code: "ROM", nights: 3 }, { code: "FLR", nights: 3 }] },
     { ...base, budget: 300 }, { ...base, routing: "direct" },
   ];
   it("leaves no English behind in options, tips, checks, verdicts or the plan", async () => {

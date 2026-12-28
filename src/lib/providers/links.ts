@@ -45,6 +45,25 @@ export function hotelSearchLink(city: string, checkin: string, checkout: string,
   return `https://www.booking.com/searchresults.html?${p.toString()}`;
 }
 
+/** Booking.com's own numbers for apartments, holiday homes and villas. */
+const HOME_TYPES = ["ht_id=201", "ht_id=220", "ht_id=213"];
+
+/** Apartments and houses that sleep the whole group. Children are included, because the group shares one home. */
+export function homeSearchLink(place: string, checkin: string, checkout: string, adults: number, childAges: number[], homesOnly = true) {
+  const p = new URLSearchParams({ ss: place, checkin, checkout, group_adults: String(adults), no_rooms: "1", group_children: String(childAges.length) });
+  for (const age of childAges) p.append("age", String(age));
+  if (homesOnly) p.set("nflt", HOME_TYPES.join(";"));
+  if (process.env.BOOKING_AFFILIATE_ID) p.set("aid", process.env.BOOKING_AFFILIATE_ID);
+  return `https://www.booking.com/searchresults.html?${p.toString()}`;
+}
+
+/** Airbnb gives travel agencies no prices, so all we can offer is its public search, filled in. */
+export function airbnbSearchLink(place: string, checkin: string, checkout: string, adults: number, childAges: number[], bedrooms: number) {
+  const infants = childAges.filter((a) => a < 2).length;
+  const p = new URLSearchParams({ checkin, checkout, adults: String(adults), children: String(childAges.length - infants), infants: String(infants), min_bedrooms: String(bedrooms) });
+  return `https://www.airbnb.com/s/${encodeURIComponent(place)}/homes?${p.toString()}`;
+}
+
 export function activitySearchLink(city: string, title: string) {
   const p = new URLSearchParams({ q: `${city} ${title}` });
   if (process.env.GETYOURGUIDE_PARTNER_ID) p.set("partner_id", process.env.GETYOURGUIDE_PARTNER_ID);
