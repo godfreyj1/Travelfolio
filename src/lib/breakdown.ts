@@ -2,10 +2,11 @@
 import { extrasFor, peopleIn, transportParts } from "./costs";
 import type { Translate } from "./i18n";
 import { flightLinks, isTestFlight, type FlightLink } from "./providers/flight-links";
-import { legSearchLink, stationsLink, transitLink } from "./providers/links";
+import { HOP_LINK_TEXT, hopMinutes, hopUrl } from "./providers/hop-links";
+import { stationsLink, transitLink } from "./providers/links";
 import { levelText } from "./stay";
 import { airportOf } from "./trip";
-import type { BudgetCheckInput, CostPart, FlightLeg, FlightOption, HopOption, HotelOption, PlanLine, PlanOption } from "./types";
+import type { BudgetCheckInput, CostPart, FlightLeg, FlightOption, HotelOption, PlanLine, PlanOption } from "./types";
 import { findPlace, searchName } from "./world";
 
 export interface Item { label: string; note?: string; amount?: number; link?: { text: string; url: string } }
@@ -40,9 +41,6 @@ export const unitText = (h: HotelOption, t: Translate) => (h.home?.unit
   ? h.home.sleeps ? t("Priced for: {room}, sleeps {n}", { room: h.home.unit, n: h.home.sleeps }) : t("Priced for: {room}", { room: h.home.unit }) : "");
 
 export const stayLinkText = (h: HotelOption) => (h.home ? (h.address ? "Book this home" : "Find apartments and houses") : h.address ? "Book this hotel" : "Find hotels");
-
-/** Short flights bought before 26 December 2026 were stored with a link Google can't fill in. */
-export const hopLink = (check: BudgetCheckInput, h: HopOption) => (h.mode === "flight" ? legSearchLink(airportOf(h.from), airportOf(h.to), h.date, "economy", check.adults) : h.bookingUrl);
 
 function partItem(check: BudgetCheckInput, o: PlanOption, p: CostPart, { t, money }: Words): Item {
   const place = p.city ? findPlace(p.city) : undefined;
@@ -96,10 +94,11 @@ export function itemsOf(check: BudgetCheckInput, o: PlanOption, line: PlanLine, 
       }));
       break;
     case "intercity":
-      items = o.hops.map((h) => {
-        const url = hopLink(check, h);
-        return { label: say(h.label), note: `${say(h.date)} · ${t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}`, amount: h.price, ...(url ? { link: { text: t("Compare options"), url } } : {}) };
-      });
+      // Worked out here rather than read from the order, so older orders get the right page too.
+      items = o.hops.map((h) => ({
+        label: say(h.label), note: `${say(h.date)} · ${t("about {n}h", { n: Math.max(1, Math.round(hopMinutes(h) / 60)) })}`, amount: h.price,
+        link: { text: t(HOP_LINK_TEXT[h.mode]), url: hopUrl(h, check.adults) },
+      }));
       break;
     case "sightseeing":
       items = o.activities.map((a) => ({ label: `${say(a.title)}${o.hotels.length > 1 ? ` (${t(a.city)})` : ""}`, amount: a.price, ...(a.price > 0 ? { link: { text: t("Find tickets"), url: a.bookingUrl } } : {}) }));

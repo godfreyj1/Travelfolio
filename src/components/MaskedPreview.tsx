@@ -5,6 +5,7 @@ import { homeLevel } from "@/lib/stay";
 import type { Lang } from "@/lib/i18n";
 import { findPlace } from "@/lib/world";
 import { CABIN_LABEL } from "@/lib/labels";
+import { hopMinutes } from "@/lib/providers/hop-links";
 import { legSummary } from "@/lib/timefmt";
 import type { BudgetCheckInput, Insight, PlanOption } from "@/lib/types";
 import InsightList from "./InsightList";
@@ -58,7 +59,7 @@ export default function MaskedPreview({ check, options, insights = [], note, lan
                   <div>
                     <dt className="flex justify-between font-semibold"><span>{t("Between cities")}</span><span className="font-mono">{money(amt("intercity"))}</span></dt>
                     {o.hops.map((h, i) => (
-                      <dd key={i} className="text-xs text-slate-600">{t(h.mode === "rail" ? "Train" : h.mode === "coach" ? "Coach" : h.mode === "ferry" ? "Ferry" : "Short flight")} {city(h.from)} → {city(h.to)}, {t("about {n}h", { n: Math.max(1, Math.round(h.minutes / 60)) })}</dd>
+                      <dd key={i} className="text-xs text-slate-600">{t(h.mode === "rail" ? "Train" : h.mode === "coach" ? "Coach" : h.mode === "ferry" ? "Ferry" : "Short flight")} {city(h.from)} → {city(h.to)}, {t("about {n}h", { n: Math.max(1, Math.round(hopMinutes(h) / 60)) })}</dd>
                     ))}
                   </div>
                 )}

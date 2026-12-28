@@ -25,12 +25,6 @@ export function flightSearchLink(from: string, to: string, out: string, back: st
   return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
 }
 
-/** Ways to get between two cities (train, bus, flight) with operators to book. */
-export function railSearchLink(from: string, to: string) {
-  const slug = (x: string) => encodeURIComponent(x.replace(/\s*\(.*\)/, "").replace(/ /g, "-"));
-  return `https://www.rome2rio.com/map/${slug(from)}/${slug(to)}`;
-}
-
 /** Pass 0 stars when searching for one hotel by name: a star filter could hide it. */
 export function hotelSearchLink(city: string, checkin: string, checkout: string, adults: number, rooms: number, stars: number) {
   const p = new URLSearchParams({

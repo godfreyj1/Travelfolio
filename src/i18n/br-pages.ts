@@ -121,7 +121,7 @@ export const BR_PAGES: Messages = {
   "Search this route": "Pesquisar este trajeto",
   "Tickets": "Ingressos",
   "Checked bags": "Malas despachadas",
-  "Find tickets": "Buscar ingressos",
+  "Train times and prices": "Horários e preços dos trens", "Find a coach": "Buscar ônibus", "Find tickets": "Buscar ingressos",
   "These are test flights from our supplier, not flights on sale. No airline or search site will show them. The link searches the same route and dates.": "Estes são voos de teste do nosso fornecedor e não estão à venda. Nenhuma companhia aérea nem site de busca vai mostrá-los. O link pesquisa o mesmo trajeto e as mesmas datas.",
   "Local transport, {city}": "Transporte local, {city}",
   "Private transfer": "Traslado privativo",
