@@ -14,6 +14,7 @@ import { tripHub } from "./hubs";
 import { freeInsights } from "./insights";
 import { flightLinks } from "./providers/flight-links";
 import { estimateCar } from "./providers/cars";
+import { levelText, wantsHome } from "./stay";
 import { addDays, contextFor, hopsFor, slicesFor } from "./trip";
 import type {
   ActivityOption, BlueprintDetails, HolidayType, BudgetCheckInput, BudgetCheckResult, Cabin,
@@ -107,7 +108,7 @@ function toPlan(c: Combo, p: Profile, ctx: SearchContext, hops: HopOption[], car
     { category: "flights", label: `Flights (${c.flight.legs.length}) + ${bags} checked bag${bags === 1 ? "" : "s"}`, amount: c.flightCost,
       detail: `${cabinTxt} · ${c.flight.legs.map((l) => `${l.from}→${l.to}`).join(", ")} · ${c.flight.carrier}`, url: flightLinks(ctx.check, c.flight)[0].url },
     { category: "lodging", label: `Lodging (${nights} nights${multi ? `, ${c.stay.hotels.length} cities` : ""}, taxes incl.)`, amount: c.stay.lodging,
-      detail: c.stay.hotels.map((h) => `${h.city}: ${h.stars}★, ${h.proximity}`).join(" · "), url: c.stay.hotels[0].bookingUrl },
+      detail: c.stay.hotels.map((h) => `${h.city}: ${levelText(h)}, ${h.proximity}`).join(" · "), url: c.stay.hotels[0].bookingUrl },
   ];
   if (hops.length) {
     lines.push({ category: "intercity", label: `Between cities (${hops.length} ${hops.length === 1 ? "journey" : "journeys"})`, amount: c.hopsCost,
@@ -302,18 +303,19 @@ export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckR
     sightseeing: get("sightseeing"), extras: get("extras"), buffer: get("buffer"),
   };
 
+  const home = wantsHome(check);
   let verdict: BudgetCheckResult["verdict"];
   let message: string;
   if (best && best.underCapBy >= check.budget * 0.1) {
     verdict = "feasible";
-    message = "Your budget works with room to spare in the cabin class and hotel level you chose.";
+    message = home ? "Your budget works with room to spare in the cabin class and level of apartment or house you chose." : "Your budget works with room to spare in the cabin class and hotel level you chose.";
   } else if (best) {
     verdict = "tight";
     message = "It fits, but only just. A Blueprint will show you where to trade off to stay safely under.";
   } else {
     verdict = "unrealistic";
     message = cheapestPlan.total <= check.budget
-      ? "Your cabin class or hotel level doesn't fit this budget, but the trip does with a lower one. A Blueprint will show the closest trade-offs."
+      ? `Your cabin class or ${home ? "level of apartment or house" : "hotel level"} doesn't fit this budget, but the trip does with a lower one. A Blueprint will show the closest trade-offs.`
       : "Even the cheapest version of this trip is above your cap. Try more budget, fewer days or cities, or another destination.";
   }
   return { verdict, message, split, cheapestPossible: cheapestPlan.total, currency: check.currency, usingLiveData: false, insights: freeInsights(check, split.flights) };

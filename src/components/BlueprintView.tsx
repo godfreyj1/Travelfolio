@@ -2,10 +2,11 @@ import { translator } from "@/i18n";
 import { sayer } from "@/i18n/stored";
 import { dayMonthYear } from "@/lib/dates";
 import { fmt } from "@/lib/currency";
+import { levelText } from "@/lib/stay";
 import type { Lang, Translate } from "@/lib/i18n";
 import { CABIN_LABEL } from "@/lib/solver";
 import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PartCheck, PlanLine, PlanOption } from "@/lib/types";
-import { flightLinkText, hopLink, itemsOf, type Item } from "@/lib/breakdown";
+import { flightLinkText, hopLink, itemsOf, type Item, stayLinkText } from "@/lib/breakdown";
 import { flightLinks, isTestFlight } from "@/lib/providers/flight-links";
 import CheckList from "./CheckList";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
@@ -176,21 +177,22 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
           </div>
           <div className="card">
             <h3 className="font-semibold">{t("Stays & getting around")}</h3>
-            {recommended.hotels[0]?.checkin > check.departDate && <p className="mt-2 text-xs text-slate-500">{t("You land on {date}, so your first hotel night is that night. Any night before it is spent travelling.", { date: dayMonthYear(recommended.hotels[0].checkin) })}</p>}
+            {recommended.hotels[0]?.checkin > check.departDate && <p className="mt-2 text-xs text-slate-500">{t(recommended.hotels[0].home ? "You land on {date}, so your first night in the apartment or house is that night. Any night before it is spent travelling." : "You land on {date}, so your first hotel night is that night. Any night before it is spent travelling.", { date: dayMonthYear(recommended.hotels[0].checkin) })}</p>}
             <ul className="mt-2 space-y-2">
               {recommended.hotels.map((h) => (
                 <li key={h.city + h.checkin} className="text-sm text-slate-600">
                   <b>{t(h.city)}</b>, {t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: dayMonthYear(h.checkin) })}:{" "}
                   {h.address ? (
                     <>
-                      <b>{h.name}</b> ({h.stars}★), {h.address}.{h.board ? ` ${h.board}.` : ""}{" "}
+                      <b>{h.name}</b> ({say(levelText(h))}), {h.address}.{h.board ? ` ${h.board}.` : ""}{" "}
                       {t(h.refundable ? "Free cancellation" : "Non-refundable")}.{" "}
-                      <a href={h.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t("Book this hotel")}</a>
+                      <a href={h.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t(stayLinkText(h))}</a>
                     </>
                   ) : (
                     <>
                       {say(h.name)}, {say(h.area)}. {cap(say(h.proximity))}.{" "}
-                      <a href={h.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t("Find hotels")}</a>
+                      <a href={h.bookingUrl} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t(stayLinkText(h))}</a>
+                      {h.home?.compareUrl && <> · <a href={h.home.compareUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">{t("Compare on Airbnb")}</a></>}
                     </>
                   )}
                 </li>
@@ -213,7 +215,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
               </p>
             )}
             <p className="mt-3 border-t pt-3 text-sm">{say(recommended.transfer.label)}</p>
-            <p className="text-sm text-slate-600">{t("Estimated airport to hotel: ~{n} minutes", { n: recommended.transfer.minutes })}</p>
+            <p className="text-sm text-slate-600">{t(recommended.hotels[0]?.home ? "Estimated airport to your stay: ~{n} minutes" : "Estimated airport to hotel: ~{n} minutes", { n: recommended.transfer.minutes })}</p>
             {transport ? <Items items={transport} money={money} free={t("Free")} /> : recommended.transfer.bookingUrl && (
               <a href={recommended.transfer.bookingUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm font-semibold text-brand underline">{t("Route on map")}</a>
             )}

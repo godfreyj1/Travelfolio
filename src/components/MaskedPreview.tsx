@@ -1,6 +1,7 @@
 import { translator } from "@/i18n";
 import { sayer } from "@/i18n/stored";
 import { fmt } from "@/lib/currency";
+import { homeLevel } from "@/lib/stay";
 import type { Lang } from "@/lib/i18n";
 import { findPlace } from "@/lib/world";
 import { CABIN_LABEL } from "@/lib/solver";
@@ -48,7 +49,7 @@ export default function MaskedPreview({ check, options, insights = [], note, lan
                   <dd className="text-xs text-slate-600">{o.flight.bagsIncluded ? t("{n} checked bag included", { n: o.flight.bagsIncluded }) : t("Checked bag added to the price")}</dd>
                 </div>
                 <div>
-                  <dt className="flex justify-between font-semibold"><span>{t("Stay · {stars}-star, {nights} nights", { stars: o.hotels[0].stars, nights })}</span><span className="font-mono">{money(amt("lodging"))}</span></dt>
+                  <dt className="flex justify-between font-semibold"><span>{o.hotels[0].home ? t("Apartment or house · {level}, {nights} nights", { level: t(homeLevel(o.hotels[0].stars)), nights }) : t("Stay · {stars}-star, {nights} nights", { stars: o.hotels[0].stars, nights })}</span><span className="font-mono">{money(amt("lodging"))}</span></dt>
                   {o.hotels.map((h) => (
                     <dd key={h.city} className="text-xs text-slate-600">{o.hotels.length > 1 ? <b>{t(h.city)} ({t("{n}n", { n: h.nights })}): </b> : null}{cap(say(h.proximity))}</dd>
                   ))}
@@ -90,7 +91,7 @@ export default function MaskedPreview({ check, options, insights = [], note, lan
       </div>
       <InsightList lang={lang} insights={insights} title={t("Tips for your dates")} />
       <p className="rounded-xl bg-brand-mist px-4 py-3 text-xs text-slate-700">
-        {note ?? t("Airlines, flight numbers and exact times, hotel names, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Times shown are approximate. Your final Blueprint is refined with the details you give below and checked automatically.")}
+        {note ?? t("Airlines, flight numbers and exact times, names of stays, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Times shown are approximate. Your final Blueprint is refined with the details you give below and checked automatically.")}
       </p>
     </div>
   );

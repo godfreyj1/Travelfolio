@@ -18,7 +18,8 @@ import { convert } from "../currency";
 import type { HotelOption } from "../types";
 import { addDays } from "../trip";
 import { findPlace } from "../world";
-import { hotelSearchLink } from "./links";
+import { unitsOf, wantsHome } from "../stay";
+import { homeSearchLink, hotelSearchLink } from "./links";
 import type { HotelProvider, SearchContext, StopPlan } from "./types";
 
 const API = process.env.NUITEE_API_URL ?? "https://api.liteapi.travel/v3.0";
@@ -74,10 +75,11 @@ export function occupancies(adults: number, childAges: number[], rooms: number) 
 export function hotelLink(h: NuiteeHotel, city: string, stop: StopPlan, ctx: SearchContext) {
   const wl = process.env.NUITEE_WHITELABEL_URL?.replace(/\/$/, "");
   if (wl) {
-    const occ = Buffer.from(JSON.stringify(occupancies(ctx.check.adults, ctx.check.childAges, ctx.check.rooms))).toString("base64");
+    const occ = Buffer.from(JSON.stringify(occupancies(ctx.check.adults, ctx.check.childAges, unitsOf(ctx.check)))).toString("base64");
     const p = new URLSearchParams({ checkin: stop.checkin, checkout: stop.checkout, occupancies: occ, currency: ctx.check.currency, language: "en" });
     return `${wl}/hotels/${encodeURIComponent(h.id)}?${p.toString()}`;
   }
+  if (wantsHome(ctx.check)) return homeSearchLink(`${h.name}, ${city}`, stop.checkin, stop.checkout, ctx.check.adults, ctx.check.childAges, false);
   return hotelSearchLink(`${h.name}, ${city}`, stop.checkin, stop.checkout, ctx.check.adults, ctx.check.rooms, 0);
 }
 
@@ -88,7 +90,7 @@ const km = (a: { latitude?: number; longitude?: number }, lat: number, lon: numb
   const y = (a.latitude - lat) * r;
   return Math.sqrt(x * x + y * y) * 6371;
 };
-const nightly = (eur: number, nights: number, ctx: SearchContext) => convert(eur / nights / ctx.check.rooms, ctx.check.currency);
+const nightly = (eur: number, nights: number, ctx: SearchContext) => convert(eur / nights / unitsOf(ctx.check), ctx.check.currency);
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 
 function cheapestRoom(r: NuiteeRateHotel) {
@@ -123,6 +125,7 @@ export function toOptions(
   const byDist = [...priced].sort((a, b) => dist(a) - dist(b));
   const central = byDist.slice(0, Math.max(1, Math.ceil(byDist.length / 3))).reduce((a, b) => (b.total < a.total ? b : a));
   const cheapest = priced.reduce((a, b) => (b.total < a.total ? b : a));
+  const home = wantsHome(ctx.check);
   const perNight = (eur: number) => nightly(eur, stop.nights, ctx);
 
   const make = (p: (typeof priced)[number], key: string): HotelOption => {
@@ -133,18 +136,20 @@ export function toOptions(
       city,
       checkin: stop.checkin,
       name: p.h.name,
-      stars: p.h.stars ?? stars,
+      stars: home ? stars : p.h.stars ?? stars,
       area: p.h.address ?? city,
-      proximity: Number.isFinite(d) ? `about ${d < 1 ? "under 1" : Math.round(d)} km from the middle of ${city}'s hotel district` : `in ${city}`,
+      proximity: home ? (Number.isFinite(d) ? `within ${Math.max(1, Math.ceil(d))} km of the middle of ${city}'s apartments and houses` : `in ${city}`)
+        : Number.isFinite(d) ? `about ${d < 1 ? "under 1" : Math.round(d)} km from the middle of ${city}'s hotel district` : `in ${city}`,
       nightly: perNight(p.total),
       taxesPerNight: perNight(p.atHotel),
       nights: stop.nights,
-      rooms: ctx.check.rooms,
+      rooms: unitsOf(ctx.check),
       bookingUrl: hotelLink(p.h, city, stop, ctx),
       source: sourceName(),
       address: p.h.address,
       board: p.rate?.boardName,
       refundable: p.rate?.cancellationPolicies?.refundableTag === "RFN",
+      ...(home ? { home: { bedrooms: ctx.check.rooms } } : {}),
     };
   };
   // Both tiers always exist so multi-city plans can pair the same standard across cities.
@@ -158,7 +163,7 @@ async function ratesFor(ctx: SearchContext, hotelIds: string[], checkin: string,
       hotelIds, checkin, checkout,
       currency: "EUR",
       guestNationality: findPlace(ctx.check.origin)?.country ?? "PT",
-      occupancies: occupancies(ctx.check.adults, ctx.check.childAges, ctx.check.rooms),
+      occupancies: occupancies(ctx.check.adults, ctx.check.childAges, unitsOf(ctx.check)),
     }),
   });
   return rates.data ?? [];
@@ -172,11 +177,48 @@ export async function repriceHotel(ctx: SearchContext, h: HotelOption): Promise<
   return room ? (nightly(room.total, h.nights, ctx) + nightly(room.atHotel, h.nights, ctx)) * h.nights * h.rooms : null;
 }
 
+/** Kinds of place let as a whole. Aparthotels, hostels and guest houses are left out. */
+const HOME_KIND = /^(?!.*(aparthotel|hotel|hostel|guest)).*(apartment|villa|(holiday|vacation) (home|rental)|chalet|cottage|condo|townhouse|private home|entire home)/i;
+export const homeTypeIds = (types: Array<{ id: number; name: string }>) => types.filter((t) => HOME_KIND.test(t.name)).map((t) => t.id);
+
+/**
+ * Homes rarely have stars, so the level comes from the price: the cheapest quarter found in the
+ * city is level 2 and the dearest is level 5. Too few homes to compare gives none, and so the estimate.
+ */
+export function homesAtLevel(rates: NuiteeRateHotel[], level: number): NuiteeRateHotel[] {
+  const priced = rates.flatMap((r) => { const room = cheapestRoom(r); return room ? [{ r, total: room.total + room.atHotel }] : []; }).sort((a, b) => a.total - b.total);
+  if (priced.length < 4) return [];
+  const at = (q: number) => Math.round((priced.length * q) / 4);
+  return priced.slice(at(level - 2), at(level - 1)).map((p) => p.r);
+}
+
+/** One search serves all four levels of a stop. */
+const homeSearches = new WeakMap<SearchContext, Map<string, Promise<{ homes: NuiteeHotel[]; rates: NuiteeRateHotel[] }>>>();
+async function findHomes(ctx: SearchContext, stop: StopPlan, place: { country: string; city: string }) {
+  const types = homeTypeIds((await call<{ data?: Array<{ id: number; name: string }> }>("/data/hotelTypes")).data ?? []);
+  // Without a type we would get hotels, which is not what the traveller asked for.
+  if (!types.length) throw new Error("Nuitee lists no apartment or house types");
+  const q = new URLSearchParams({ countryCode: place.country, cityName: place.city, hotelTypeIds: types.join(","), limit: "80" });
+  const homes = (await call<{ data?: NuiteeHotel[] }>(`/data/hotels?${q.toString()}`)).data ?? [];
+  return { homes, rates: homes.length ? await ratesFor(ctx, homes.map((h) => h.id), stop.checkin, stop.checkout) : [] };
+}
+function homesFor(ctx: SearchContext, stop: StopPlan, place: { country: string; city: string }) {
+  const known = homeSearches.get(ctx) ?? new Map();
+  homeSearches.set(ctx, known);
+  const key = `${stop.code} ${stop.checkin} ${stop.checkout}`;
+  if (!known.has(key)) known.set(key, findHomes(ctx, stop, place));
+  return known.get(key)!;
+}
+
 export const nuiteeHotels: HotelProvider = {
   name: "nuitee",
   async search(ctx, stop, stars) {
     const place = findPlace(stop.code);
     if (!place) return [];
+    if (wantsHome(ctx.check)) {
+      const { homes, rates } = await homesFor(ctx, stop, place);
+      return toOptions(homes, homesAtLevel(rates, stars), stop, stars, ctx, place.city);
+    }
     // Exact star level first, so prices match the standard the traveller asked for.
     const q = new URLSearchParams({ countryCode: place.country, cityName: place.city, starRating: String(stars), limit: "40" });
     const list = await call<{ data?: NuiteeHotel[] }>(`/data/hotels?${q.toString()}`);

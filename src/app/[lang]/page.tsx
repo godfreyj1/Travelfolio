@@ -23,7 +23,7 @@ export async function generateMetadata(props: PageProps<"/[lang]">) {
 }
 
 const steps = [
-  ["Set your rules", "Pick one place, your own multi-city route or a whole country. Choose return, open-jaw or multi-city flights, your cabin class, hotel level and the most you want to spend."],
+  ["Set your rules", "Pick one place, your own multi-city route or a whole country. Choose return, open-jaw or multi-city flights, your cabin class, a hotel or a whole apartment or house, and the most you want to spend."],
   ["We solve the trade-offs", "Our engine pairs real routes, stays in every city, trains or flights between them, ground transport and sights to stay under your cap, and shows two smart alternatives, like keeping business class by switching to a boutique 3-star near rail."],
   ["Book directly in minutes", "Your Blueprint is built and checked automatically in about a minute, with line-by-line costs and direct links to book under your own name, with zero hidden markups."],
 ];

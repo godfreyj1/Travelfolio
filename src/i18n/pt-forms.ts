@@ -39,8 +39,8 @@ export const PT_FORMS: Messages = {
   // Budget check
   "1. Your hard budget for the whole trip": "1. O seu orçamento máximo para toda a viagem",
   "Currency": "Moeda",
-  "Covers flights, hotels, travel between cities, local transport and sights, plus meals.": "Inclui voos, hotéis, deslocações entre cidades, transportes locais e visitas, e também refeições.",
-  "Covers flights, hotels, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you tick them below.": "Inclui voos, hotéis, deslocações entre cidades, transportes locais e visitas. As refeições e as compras ficam fora do limite, a menos que as selecione abaixo.",
+  "Covers flights, stays, travel between cities, local transport and sights, plus meals.": "Inclui voos, alojamento, deslocações entre cidades, transportes locais e visitas, e também refeições.",
+  "Covers flights, stays, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you tick them below.": "Inclui voos, alojamento, deslocações entre cidades, transportes locais e visitas. As refeições e as compras ficam fora do limite, a menos que as selecione abaixo.",
   "2. Where to?": "2. Para onde?",
   "From": "Partida", "To": "Destino", "Country": "País",
   "Your route, in visiting order": "O seu percurso, pela ordem das visitas",
@@ -78,7 +78,7 @@ export const PT_FORMS: Messages = {
   "Checking…": "A verificar…", "Check if my budget works (free)": "Verificar se o meu orçamento chega (grátis)",
   "What you get in under 15 seconds": "O que recebe em menos de 15 segundos",
   "A verdict: feasible, tight or unrealistic": "Um veredicto: viável, justo ou irrealista",
-  "A split across flights, hotels, travel between cities, car hire, transport and sights": "A divisão por voos, hotéis, deslocações entre cidades, aluguer de carro, transportes e visitas",
+  "A split across flights, stays, travel between cities, car hire, transport and sights": "A divisão por voos, alojamento, deslocações entre cidades, aluguer de carro, transportes e visitas",
   "The lowest realistic total for this trip": "O total realista mais baixo para esta viagem",
   "Season and cheaper-date tips": "Dicas sobre a época e as datas mais baratas",
   "Flights": "Voos", "Lodging": "Alojamento", "Between cities": "Entre cidades", "Car hire": "Aluguer de carro", "Local transport": "Transportes locais", "Sightseeing": "Visitas", "Extras": "Extras", "FX & fee buffer": "Margem para câmbio e taxas",
@@ -152,4 +152,18 @@ export const PT_FORMS: Messages = {
   "We use your address only for this reminder, and delete it with the trip.": "Usamos o seu email apenas para este lembrete e apagamo-lo com a viagem.",
   "Done. We won't send you any more reminders.": "Feito. Não lhe enviaremos mais lembretes.",
   "Stop reminders": "Parar os lembretes",
+
+  // Apartments and houses
+  "Where would you like to stay?": "Onde quer ficar?",
+  "Hotel": "Hotel",
+  "Rooms in a hotel, by star level.": "Quartos num hotel, por número de estrelas.",
+  "Apartment or house": "Apartamento ou casa",
+  "A whole place to yourselves, like on Airbnb. Often suits families and groups.": "Um espaço só para si, como no Airbnb. Costuma ser prático para famílias e grupos.",
+  "Bedrooms": "Quartos",
+  "Apartment or house level": "Nível do apartamento ou casa",
+  "My level of stay": "O nível do meu alojamento",
+  "basic level": "nível básico",
+  "standard level": "nível médio",
+  "superior level": "nível superior",
+  "luxury level": "nível de luxo",
 };

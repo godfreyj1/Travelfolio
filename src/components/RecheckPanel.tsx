@@ -18,7 +18,7 @@ export default function RecheckPanel({ order, lang }: { order: Order; lang: Lang
   if (!r) return (
     <div className="card text-sm">
       <h2 className="font-semibold">{t("One free price recheck")}</h2>
-      <p className="mt-1 text-slate-700">{t("Not booked yet? Until {date}, we can ask our suppliers once for today's prices of the same flights and hotels. Prices we estimated ourselves aren't rechecked.", { date: dateTime(until!, lang) })}</p>
+      <p className="mt-1 text-slate-700">{t("Not booked yet? Until {date}, we can ask our suppliers once for today's prices of the same flights and stays. Prices we estimated ourselves aren't rechecked.", { date: dateTime(until!, lang) })}</p>
       <RecheckButton orderId={order.id} />
     </div>
   );

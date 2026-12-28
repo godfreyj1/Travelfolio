@@ -1,4 +1,5 @@
 /** Preview (free, masked) -> payment -> AI draft -> automatic checks -> published. */
+import { wantsHome } from "./stay";
 import { draftItinerary } from "./ai";
 import { paymentsOf } from "./billing";
 import { freeInsights, fullInsights, wishNotes } from "./insights";
@@ -51,7 +52,7 @@ export async function draftOrder(id: string) {
   }
   const draft = await draftItinerary(order.check, order.details, options[0], order.lang);
   const flights = options[0].lines.find((l) => l.category === "flights")?.amount ?? 0;
-  const insights = [...freeInsights(order.check, flights), ...wishNotes(order.details), ...fullInsights(order.check, options[0])];
+  const insights = [...freeInsights(order.check, flights), ...wishNotes(order.details, wantsHome(order.check)), ...fullInsights(order.check, options[0])];
   const checks = verifyBlueprint(order.check, order.details, options, Boolean(draft.entry));
   const drafted = await updateOrder(id, (o) => ({
     // Before delivery, a new plan needs a new answer. Afterwards the answer is kept as proof, and only the recheck is out of date.

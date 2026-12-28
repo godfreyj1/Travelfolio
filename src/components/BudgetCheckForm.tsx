@@ -12,6 +12,7 @@ import { fmt as money, HOME_CURRENCY, planningFee, ROUGH_RATE } from "@/lib/curr
 import { addDays } from "@/lib/dates";
 import { href } from "@/lib/i18n";
 import { CAR_CLASS_LABEL, HOLIDAY_TYPES, REASONS } from "@/lib/labels";
+import { HOME_LEVEL, wantsHome } from "@/lib/stay";
 import { countryInfo, findPlace, suggestStops, type CountryTrip, type PlaceChoice } from "@/lib/places";
 import type {
   CarClass, CarHire,
@@ -36,6 +37,10 @@ const TRIP_TABS: Array<[TripType, string, string]> = [
   ["single", "One place", "A city or resort"],
   ["multi", "Several cities", "Your own route, up to 5 stops"],
   ["country", "A whole country", "We suggest the cities and nights"],
+];
+const STAY_TYPES: Array<[NonNullable<BudgetCheckInput["stayType"]>, string, string]> = [
+  ["hotel", "Hotel", "Rooms in a hotel, by star level."],
+  ["home", "Apartment or house", "A whole place to yourselves, like on Airbnb. Often suits families and groups."],
 ];
 const PATTERNS: Array<[FlightPattern, string, string]> = [
   ["open_jaw", "Into the first city, home from the last", "Usually the best value: no backtracking. Trains or short flights in between."],
@@ -72,7 +77,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
     extras: { insurance: false, dailySpend: false, seats: false },
     departDate: inDays(60), days: 8, flexDays: 0,
     cabin: "premium_economy", adults: 1, childAges: [], rooms: 1, budget: 3200, currency: "EUR",
-    hotelStars: 3, routing: "flexible", holidayTypes: [], reason: "holiday",
+    hotelStars: 3, stayType: "hotel", routing: "flexible", holidayTypes: [], reason: "holiday",
   });
   const [route, setRoute] = useState<Stop[]>([{ code: "ROM", nights: 4 }, { code: "FLR", nights: 3 }, { code: "VCE", nights: 3 }]);
   const [country, setCountry] = useState("JP");
@@ -98,6 +103,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
 
   const suggested = f.tripType === "country" ? suggestStops(countries.find((c) => c.code === country)?.cities ?? [], f.days, f.origin) : [];
   const stops: Stop[] = f.tripType === "multi" ? route : f.tripType === "country" ? suggested : [{ code: f.destination, nights: Math.max(1, f.days - 1) }];
+  const home = wantsHome(f);
   const days = f.tripType === "multi" ? route.reduce((a, s) => a + s.nights, 0) + 1 : f.days;
   const several = stops.length > 1;
   const tripEnd = addDays(f.departDate, days - 1);
@@ -182,7 +188,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
             </select>
             <NumberInput id="budget" min={1} className="input text-lg font-semibold" value={f.budget} onValue={(n) => set("budget", n)} />
           </div>
-          <p className="mt-1 text-xs text-slate-500">{t(f.extras.dailySpend ? "Covers flights, hotels, travel between cities, local transport and sights, plus meals." : "Covers flights, hotels, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you tick them below.")}</p>
+          <p className="mt-1 text-xs text-slate-500">{t(f.extras.dailySpend ? "Covers flights, stays, travel between cities, local transport and sights, plus meals." : "Covers flights, stays, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you tick them below.")}</p>
         </div>
         <fieldset className="sm:col-span-2">
           <legend className="label">{t("2. Where to?")}</legend>
@@ -312,6 +318,19 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
             </select>
           </div>
         )}
+        <fieldset className="sm:col-span-2">
+          <legend className="label">{t("Where would you like to stay?")}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {STAY_TYPES.map(([k, l, sub]) => (
+              <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${f.stayType === k ? "border-brand bg-brand-soft" : "border-slate-300"}`}>
+                <span className="flex items-center gap-2 font-semibold">
+                  <input type="radio" name="stay" checked={f.stayType === k} onChange={() => set("stayType", k)} />{t(l)}
+                </span>
+                <span className="mt-1 block text-xs text-slate-600">{t(sub)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div className="grid grid-cols-3 gap-2 sm:col-span-2">
           <div>
             <label className="label" htmlFor="adults">{t("Adults")}</label>
@@ -323,14 +342,15 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
               onChange={(e) => { setKids(e.target.value); set("childAges", e.target.value.split(",").map((s) => s.trim()).filter(Boolean).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 17)); }} />
           </div>
           <div>
-            <label className="label" htmlFor="rooms">{t("Rooms")}</label>
+            <label className="label" htmlFor="rooms">{t(home ? "Bedrooms" : "Rooms")}</label>
             <NumberInput id="rooms" min={1} max={5} className="input" value={f.rooms} onValue={(n) => set("rooms", n)} />
           </div>
         </div>
         <div>
-          <label className="label" htmlFor="stars">{t("Hotel level")}</label>
+          <label className="label" htmlFor="stars">{t(home ? "Apartment or house level" : "Hotel level")}</label>
           <select id="stars" className="input" value={f.hotelStars} onChange={(e) => set("hotelStars", Number(e.target.value))}>
-            <option value={2}>{t("2-star (budget)")}</option><option value={3}>{t("3-star")}</option><option value={4}>{t("4-star")}</option><option value={5}>{t("5-star")}</option>
+            {home ? Object.entries(HOME_LEVEL).map(([n, l]) => <option key={n} value={n}>{t(l).replace(/^./, (x) => x.toUpperCase())}</option>)
+              : <><option value={2}>{t("2-star (budget)")}</option><option value={3}>{t("3-star")}</option><option value={4}>{t("4-star")}</option><option value={5}>{t("5-star")}</option></>}
           </select>
         </div>
         <div>
@@ -434,7 +454,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
             <p className="font-semibold text-ink">{t("What you get in under 15 seconds")}</p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>{t("A verdict: feasible, tight or unrealistic")}</li>
-              <li>{t("A split across flights, hotels, travel between cities, car hire, transport and sights")}</li>
+              <li>{t("A split across flights, stays, travel between cities, car hire, transport and sights")}</li>
               <li>{t("The lowest realistic total for this trip")}</li>
               <li>{t("Season and cheaper-date tips")}</li>
             </ul>

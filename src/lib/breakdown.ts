@@ -3,8 +3,9 @@ import { extrasFor, peopleIn, transportParts } from "./costs";
 import type { Translate } from "./i18n";
 import { flightLinks, isTestFlight, type FlightLink } from "./providers/flight-links";
 import { legSearchLink, stationsLink, transitLink } from "./providers/links";
+import { levelText } from "./stay";
 import { airportOf } from "./trip";
-import type { BudgetCheckInput, CostPart, FlightLeg, FlightOption, HopOption, PlanLine, PlanOption } from "./types";
+import type { BudgetCheckInput, CostPart, FlightLeg, FlightOption, HopOption, HotelOption, PlanLine, PlanOption } from "./types";
 import { findPlace, searchName } from "./world";
 
 export interface Item { label: string; note?: string; amount?: number; link?: { text: string; url: string } }
@@ -34,6 +35,8 @@ function flightItems(check: BudgetCheckInput, o: PlanOption, line: PlanLine, { t
   return bags > 0 ? [...legs, { label: t("Tickets"), amount: f.price }, { label: t("Checked bags"), amount: bags }] : legs;
 }
 
+export const stayLinkText = (h: HotelOption) => (h.home ? (h.address ? "Book this home" : "Find apartments and houses") : h.address ? "Book this hotel" : "Find hotels");
+
 /** Short flights bought before 26 December 2026 were stored with a link Google can't fill in. */
 export const hopLink = (check: BudgetCheckInput, h: HopOption) => (h.mode === "flight" ? legSearchLink(airportOf(h.from), airportOf(h.to), h.date, "economy", check.adults) : h.bookingUrl);
 
@@ -54,9 +57,10 @@ function partItem(check: BudgetCheckInput, o: PlanOption, p: CostPart, { t, mone
     return code ? `${code} airport` : `${place ? searchName(place) : city} airport`;
   };
   const how = () => t(p.private ? "Private transfer" : o.transfer.id === "mock-self" ? "Allowance: you choose how to travel" : "Train or bus");
+  const home = Boolean(o.hotels[0]?.home);
   switch (p.kind) {
-    case "arrival": return { label: t("Airport to hotel, {city}", { city }), note: how(), amount: p.amount, link: { text: t("Route on map"), url: transitLink(airport("in"), near()) } };
-    case "departure": return { label: t("Hotel to airport, {city}", { city }), note: how(), amount: p.amount, link: { text: t("Route on map"), url: transitLink(near(), airport("out")) } };
+    case "arrival": return { label: t(home ? "Airport to your stay, {city}" : "Airport to hotel, {city}", { city }), note: how(), amount: p.amount, link: { text: t("Route on map"), url: transitLink(airport("in"), near()) } };
+    case "departure": return { label: t(home ? "Your stay to airport, {city}" : "Hotel to airport, {city}", { city }), note: how(), amount: p.amount, link: { text: t("Route on map"), url: transitLink(near(), airport("out")) } };
     case "transit": return { label: t("Local transport, {city}", { city }), note: perDay(), amount: p.amount, link: { text: t("Stations nearby"), url: stationsLink(near()) } };
     case "meals": return { label: t("Meals and spending money, {city}", { city }), note: perDay(), amount: p.amount };
     case "insurance": return { label: t("Travel insurance"), note: t("Allowance: about 5% of flights, stays and travel between cities"), amount: p.amount };
@@ -81,10 +85,10 @@ export function itemsOf(check: BudgetCheckInput, o: PlanOption, line: PlanLine, 
     case "flights": return flightItems(check, o, line, w);
     case "lodging":
       items = o.hotels.map((h) => ({
-        label: `${t(h.city)}: ${h.address ? `${h.name} (${h.stars}★)` : say(h.name)}`,
+        label: `${t(h.city)}: ${h.address ? `${h.name} (${say(levelText(h))})` : say(h.name)}`,
         note: `${t(h.nights > 1 ? "{n} nights from {date}" : "{n} night from {date}", { n: h.nights, date: say(h.checkin) })} · ${say(h.proximity)}`,
         amount: (h.nightly + h.taxesPerNight) * h.nights * h.rooms,
-        link: { text: t(h.address ? "Book this hotel" : "Find hotels"), url: h.bookingUrl },
+        link: { text: t(stayLinkText(h)), url: h.bookingUrl },
       }));
       break;
     case "intercity":
