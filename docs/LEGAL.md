@@ -29,6 +29,9 @@ If the closest plan is over the budget, or has a lower cabin or hotel level than
 ## Price recheck
 One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks Duffel and Nuitée for today's price of the same flights and hotels, and changes neither the plan nor any right. It isn't offered when all prices are our own estimates. Prices from test keys are labelled as test prices.
 
+## Free change
+One per Blueprint, within 48 hours of delivery (`src/lib/change.ts`): the level of stay, or the start date by up to 3 days. Approved by Godfrey on 29 December 2026. The new plan replaces the first only if it is within the cap and no further from the request than the current one; otherwise the change isn't used up. The first plan is kept so the customer can go back once. The delivery date, and so the end of the right to cancel, doesn't move.
+
 ## Known gaps
 - **Bounced emails.** "Sent" means that our mail server accepted the message. A wrong address at a real domain can bounce later, and the site doesn't notice: watch info@travelfolio.agency for bounces.
 - **Holidays.** The cancel deadline moves from a weekend to Monday, but public holidays aren't taken into account.
@@ -41,7 +44,7 @@ One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks D
 - **Everyone else** sees on the trip page until when it is kept, highlighted after 24 hours.
 
 ## Questions for the lawyers
-0. Does our checkout consent, confirmed by email before delivery, validly end the 14-day right when the Blueprint is delivered, in every launch country? May we end the trade-off refund once the customer accepts, and leave later price rises out of it?
+0. Does our checkout consent, confirmed by email before delivery, validly end the 14-day right when the Blueprint is delivered, in every launch country? May we end the trade-off refund once the customer accepts, and leave later price rises out of it? Does the free change after delivery affect either?
 1. Is the Blueprint digital content or a service for the right to cancel, and is the checkout wording right?
 2. Do links to book flights and stays together make this a "linked travel arrangement", or require registration as a travel agency (Decreto-Lei 17/2018)?
 3. **Company details.** [Article 171 of the Código das Sociedades Comerciais](https://informador.pt/legislacao/lexit/codigos/direito-comercial/codigo-das-sociedades-comerciais/titulo-i-parte-geral-2/capitulo-xiv-publicidade-de-actos-sociais/artigo-171-o-mencoes-em-actos-externos/) names websites. It asks for the company's name, type, registered office, registry office, registration number and NIPC, and for a sociedade por quotas also its share capital. [Article 528](https://informador.pt/legislacao/lexit/codigos/direito-comercial/codigo-das-sociedades-comerciais/titulo-vii-disposicoes-penais/artigo-528-o-ilicitos-de-mera-ordenacao-social/) sets a fine of €250 to €1,500 for leaving them out. We read these on an unofficial site (22 December 2026). The terms show all of these; proofs of payment and emails show fewer. Is that enough, and is Vila Nova de Gaia, which registered the company's last change, the right office to name? If any of the capital is unpaid, the paid amount must be shown too.

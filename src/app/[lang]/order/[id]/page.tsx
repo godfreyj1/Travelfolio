@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AutoRefresh from "@/components/AutoRefresh";
 import BlueprintView from "@/components/BlueprintView";
+import ChangePanel from "@/components/ChangePanel";
 import { ConfirmEmailForm } from "@/components/DeliveryForms";
 import DetailsForm from "@/components/DetailsForm";
 import EmailCopyButton from "@/components/EmailCopyButton";
@@ -121,6 +122,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
           {order.tier === "assisted" && !order.call?.doneAt && (
             <p className="card text-sm"><b>{t("Your guided booking call:")}</b> {order.details?.phone ? t("we'll call you on the number ending {digits} once your Blueprint is ready", { digits: order.details.phone.replace(/\D/g, "").slice(-3) }) : t("we'll call you once your Blueprint is ready")} ({t(CALL_TIMES[order.details?.callTime ?? "any"]).toLowerCase()}). {t("Have this page open. You book and pay on each supplier's own site: we'll never ask for card details, passwords or PINs.")}</p>
           )}
+          {delivered && <ChangePanel order={order} lang={lang} />}
           {delivered && <RecheckPanel order={order} lang={lang} />}
           {!delivered ? null : order.options && order.options.length > 0 ? (
             <BlueprintView lang={lang} check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} checks={order.checks} insights={order.insights} />

@@ -72,6 +72,7 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
           <p><b>Agreed at checkout</b> on {dateTime(o.agreement.at)}, terms of {o.agreement.termsVersion}{o.agreement.words ? <>: &ldquo;{o.agreement.words}&rdquo;</> : "."}</p>
           <p><b>Confirmation email:</b> {o.confirmationSentAt ? `sent ${dateTime(o.confirmationSentAt)}` : "not sent, so the customer keeps the 14 days to cancel"}. <b>Blueprint delivered:</b> {o.publishedAt ? dateTime(o.publishedAt) : "not yet"}.</p>
           {o.tradeoff && <p><b>Trade-off:</b> {o.tradeoff.answer ? `${o.tradeoff.answer} ${dateTime(o.tradeoff.answeredAt!)}` : `offered ${dateTime(o.tradeoff.offeredAt)}, no answer yet`}.</p>}
+          {o.change && <p><b>Free change:</b> {o.change.departDate ? `new start date ${dayMonthYear(o.change.departDate)}` : `new stay level ${o.change.hotelStars}`}, {dateTime(o.change.at)}{o.change.revertedAt ? `. Went back to the first plan ${dateTime(o.change.revertedAt)}` : ""}. The trip above is the current one.</p>}
           {o.recheck && <p><b>Price recheck:</b> used {dateTime(o.recheck.at)}.</p>}
           {review && isHeld(o) && <ActionForm action={markConfirmationSent} hidden={{ orderId: o.id }} submit="Open the Blueprint" variant="btn-ghost" className="space-y-2">
             <label className="flex items-start gap-2"><input type="checkbox" name="sure" className="mt-0.5" /> I&apos;ve emailed the customer their confirmation myself: what they bought, the price, the sentence above and the full terms.</label>

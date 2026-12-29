@@ -198,4 +198,12 @@ export const BR_PAGES: Messages = {
   "Links to book each part in your own name": "Links para reservar cada parte no seu nome",
   "One free price recheck within 48 hours, for prices that came from our suppliers": "Uma nova verificação grátis, em até 48 horas, dos preços que vieram dos nossos fornecedores",
   "Start with the free check": "Começar pela consulta grátis",
+  "One free change within 48 hours: the level of stay, or your dates by up to 3 days": "Uma mudança grátis em até 48 horas: o nível da hospedagem ou as datas, em até 3 dias",
+  "One free change": "Uma mudança grátis",
+  "Until {date}, you can change the level of your stay, or move your dates by up to 3 days. The cities, trip length and travellers stay the same.": "Até {date}, você pode mudar o nível da hospedagem ou as datas, em até 3 dias. As cidades, a duração e os viajantes continuam os mesmos.",
+  "We build a new plan at today's prices, and it replaces the one below. If it doesn't fit your budget, nothing changes and you keep your free change. Already booked something? Then keep your plan as it is.": "Criamos um novo plano com os preços de hoje, que substitui o que aparece abaixo. Se não couber no seu orçamento, nada muda e você mantém a mudança grátis. Já reservou alguma coisa? Então mantenha o plano como está.",
+  "You're back on your first plan": "Você voltou ao seu primeiro plano",
+  "This is your changed plan": "Este é o seu plano com a mudança",
+  "You used your free change on {date}.": "Você usou a mudança grátis em {date}.",
+  "Liked the first one better? You can go back to it once. It shows the prices it had then.": "Preferia o primeiro? Você pode voltar a ele uma vez. Ele mostra os preços que tinha antes.",
 };

@@ -183,6 +183,12 @@ export const en: LegalTexts = {
           "Within 48 hours of delivery, you can ask once on your trip page for a free price recheck. We ask our suppliers for the current price of the same flights and hotels, and show it next to the price in your Blueprint. It covers only prices that came from a supplier, not our own estimates, so it isn't offered on every Blueprint. It doesn't change your trip or make a new plan, and it doesn't hold a price for you.",
           "The recheck is an extra. It doesn't replace or limit your right to cancel, the refunds above or your legal rights.",
         ] },
+        { id: "change", title: "One free change", body: [
+          "Within 48 hours of delivery, you can change your Blueprint once, free of charge, on your trip page: either the level of stay, or the start date by up to 3 days. The cities, trip length, travellers and budget stay the same.",
+          "We build a new plan at the prices of that moment, and it replaces the first one. If we can't build it within your budget, or it would fall further short of what you asked for than your current plan, nothing changes and you keep the free change. During the same 48 hours you can go back to your first plan once, with the prices it had then. After a change, you can use the price recheck for the new plan.",
+          "If you have already booked part of the trip, check that it still fits before you change the plan. We can't change bookings you made with suppliers.",
+          "The free change is an extra. It doesn't start a new delivery, and it doesn't replace or limit your right to cancel, the refunds above or your legal rights.",
+        ] },
         { id: "assisted", title: "Assisted Booking calls", body: [
           "Our agents work from a call centre in South Africa. They guide you, but you make every booking and payment yourself. They will never ask for card numbers, security codes, passwords or PINs. If someone does, end the call and tell us.",
           "If we can't reach you, we'll try again. If we can't provide the call, we'll refund the difference between Assisted Booking and the Blueprint.",

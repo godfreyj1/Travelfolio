@@ -55,6 +55,7 @@ export async function eraseCustomer(id: string): Promise<number> {
       delete o.emailRequestedAt;
       delete o.reminder;
       delete o.reviewerNotes;
+      if (o.change) delete o.change.before; // holds the first plan's notes
       delete o.entry; // written for the traveller's nationality
     }
     return mine.length;

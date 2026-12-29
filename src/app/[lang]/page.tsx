@@ -47,6 +47,7 @@ const FREE_POINTS = ["A verdict: feasible, tight or unrealistic", "A split acros
 const PAID_POINTS = [
   "Flights in your cabin and a stay in each city", "Airport transfers, local transport and travel between your cities", "Two other options that trade comfort for cost",
   "A day-by-day plan, with money, entry and delay notes", "Links to book each part in your own name",
+  "One free change within 48 hours: the level of stay, or your dates by up to 3 days",
   "One free price recheck within 48 hours, for prices that came from our suppliers",
 ];
 

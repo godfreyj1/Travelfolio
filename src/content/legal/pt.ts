@@ -180,6 +180,12 @@ export const pt: LegalTexts = {
           "No prazo de 48 horas após a entrega, pode pedir uma vez, na página da sua viagem, uma verificação de preços gratuita. Pedimos aos nossos fornecedores o preço atual dos mesmos voos e hotéis e mostramo-lo ao lado do preço do seu Plano de viagem. Abrange apenas os preços que vieram de um fornecedor, não as nossas estimativas, por isso não está disponível em todos os Planos de viagem. Não altera a sua viagem, não cria um novo Plano de viagem e não lhe garante o preço.",
           "A verificação é um extra. Não substitui nem limita o seu direito de livre resolução, os reembolsos acima nem os seus direitos legais.",
         ] },
+        { id: "change", title: "Uma alteração gratuita", body: [
+          "No prazo de 48 horas após a entrega, pode alterar o seu Plano de viagem uma vez, sem custos, na página da sua viagem: o nível do alojamento ou a data de início, até 3 dias. As cidades, a duração, os viajantes e o orçamento mantêm-se.",
+          "Criamos um novo plano com os preços desse momento, que substitui o primeiro. Se não for possível criá-lo dentro do seu orçamento, ou se ficasse mais longe do que pediu do que o plano atual, nada muda e mantém a alteração gratuita. Durante as mesmas 48 horas, pode voltar uma vez ao primeiro plano, com os preços que tinha então. Depois de uma alteração, pode usar a verificação de preços para o novo plano.",
+          "Se já reservou alguma parte da viagem, confirme que continua a servir antes de alterar o plano. Não podemos alterar reservas que fez junto de fornecedores.",
+          "A alteração gratuita é um extra. Não dá início a uma nova entrega e não substitui nem limita o seu direito de livre resolução, os reembolsos acima nem os seus direitos legais.",
+        ] },
         { id: "assisted", title: "Chamadas da Reserva Assistida", body: [
           "Os nossos assistentes trabalham num centro de atendimento na África do Sul. Dão-lhe orientação, mas é o cliente quem faz todas as reservas e pagamentos. Nunca pedem números de cartão, códigos de segurança, palavras-passe ou PIN. Se alguém o fizer, desligue e avise-nos.",
           "Se não o(a) conseguirmos contactar, voltaremos a tentar. Se não pudermos fazer a chamada, reembolsamos a diferença entre a Reserva Assistida e o Plano de viagem.",
