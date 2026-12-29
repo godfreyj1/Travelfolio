@@ -65,7 +65,7 @@ function partItem(check: BudgetCheckInput, o: PlanOption, p: CostPart, { t, mone
     case "departure": return { label: t(home ? "Your stay to airport, {city}" : "Hotel to airport, {city}", { city }), note: how(), amount: p.amount, link: { text: t("Route on map"), url: transitLink(near(), airport("out")) } };
     case "transit": return { label: t("Local transport, {city}", { city }), note: perDay(), amount: p.amount, link: { text: t("Stations nearby"), url: stationsLink(near()) } };
     case "meals": return { label: t("Meals and spending money, {city}", { city }), note: perDay(), amount: p.amount };
-    case "insurance": return { label: t("Travel insurance"), note: t("Allowance: about 5% of flights, stays and travel between cities"), amount: p.amount };
+    case "insurance": return { label: t("Travel insurance"), note: t(check.ownFlights ? "Allowance: about 5% of stays and travel between cities" : "Allowance: about 5% of flights, stays and travel between cities"), amount: p.amount };
     case "seats": return { label: t("Seat selection"), note: t("{n} flights × {people} travellers", { n: p.flights ?? 0, people }), amount: p.amount };
   }
 }

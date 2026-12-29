@@ -6,6 +6,7 @@ import { ConfirmEmailForm } from "@/components/DeliveryForms";
 import DetailsForm from "@/components/DetailsForm";
 import EmailCopyButton from "@/components/EmailCopyButton";
 import MaskedPreview from "@/components/MaskedPreview";
+import ShareButton from "@/components/ShareButton";
 import RecheckPanel from "@/components/RecheckPanel";
 import { ReminderForm } from "@/components/ReminderForms";
 import TradeoffChoice from "@/components/TradeoffChoice";
@@ -49,7 +50,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
       <h1 className="text-3xl font-bold">{tripTitle(c, t)}</h1>
       {route && <p className="mt-1 text-sm font-semibold text-slate-700">{route}</p>}
       <p className="mt-1 mb-6 text-sm text-slate-600">
-        {t("{n} days from {date}", { n: c.days, date: dayMonthYear(c.departDate) })} · {t(CABIN_LABEL[c.cabin])} · {patternLabel(c, t)} · {t(c.routing === "direct" ? "direct flights only" : "flexible routing")} · {wantsHome(c) ? `${t("apartment or house")}, ${t(homeLevel(c.hotelStars))}` : t("{n}-star stay", { n: c.hotelStars })} ·{" "}
+        {t("{n} days from {date}", { n: c.days, date: dayMonthYear(c.departDate) })} · {c.ownFlights ? patternLabel(c, t) : `${t(CABIN_LABEL[c.cabin])} · ${patternLabel(c, t)} · ${t(c.routing === "direct" ? "direct flights only" : "flexible routing")}`} · {wantsHome(c) ? `${t("apartment or house")}, ${t(homeLevel(c.hotelStars))}` : t("{n}-star stay", { n: c.hotelStars })} ·{" "}
         {t(c.adults > 1 ? "{n} adults" : "{n} adult", { n: c.adults })} · {label(REASONS, c.reason ?? "holiday", t)}{types ? ` · ${types}` : ""} · {t("cap {amount}", { amount: fmt(c.budget, c.currency, lang) })}
       </p>
 
@@ -65,13 +66,14 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
               <p>{t("We couldn't meet everything you asked for. This is what's different in the closest plan:")}</p>
               <ul className="mt-1 list-disc space-y-1 pl-5 font-semibold">{changes.map((x, i) => <li key={i}>{compromiseText(x, t, (n) => fmt(n, c.currency, lang))}</li>)}</ul>
             </div>}
-            <p className="mb-4 text-sm text-slate-600">{changes.length ? t("Buy the Blueprint to unlock the exact flights, stays, day-by-day plan and booking links.") : t("Here's how your budget splits across three options. Buy the Blueprint to unlock the exact flights, stays, day-by-day plan and booking links.")}</p>
+            <p className="mb-4 text-sm text-slate-600">{c.ownFlights ? t("Buy the Blueprint to unlock the exact stays, day-by-day plan and booking links.") : changes.length ? t("Buy the Blueprint to unlock the exact flights, stays, day-by-day plan and booking links.") : t("Here's how your budget splits across three options. Buy the Blueprint to unlock the exact flights, stays, day-by-day plan and booking links.")}</p>
             <MaskedPreview lang={lang} check={c} options={order.options ?? []} insights={order.insights ?? []} />
+            {Boolean(order.options?.length) && !expired && <div className="mt-4"><ShareButton orderId={order.id} /></div>}
           </section>
           {Boolean(order.options?.length) && !expired && <section className="mx-auto max-w-3xl">
             <h2 className="mb-1 text-xl font-bold">{t("Unlock the full Blueprint")} · {fmt(blueprintFee, c.currency, lang)}</h2>
             <p className="mb-4 text-sm text-slate-600">{t("A few more details so we can price it exactly. If the closest plan needs a trade-off, you choose first: accept it, or get a full refund.")}</p>
-            <DetailsForm offerReminder={askReminder && !order.reminder} countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={sellAssisted ? planningFee("assisted", c.days, c.currency, fees) : null} direct={c.routing === "direct"} home={wantsHome(c)} />
+            <DetailsForm offerReminder={askReminder && !order.reminder} countries={COUNTRIES[lang]} callTimes={CALL_TIMES} orderId={order.id} currency={c.currency} blueprintFee={blueprintFee} assistedFee={sellAssisted ? planningFee("assisted", c.days, c.currency, fees) : null} direct={c.routing === "direct"} ownFlights={Boolean(c.ownFlights)} home={wantsHome(c)} />
             {order.reminder && !order.reminder.sentAt && !isReminderTime(order) && <p role="status" className="mt-4 text-sm text-emerald-700">{t("We'll email you one reminder if you haven't bought this trip 24 hours after you made it.")}</p>}
             {askReminder && !order.reminder && <ReminderForm orderId={order.id} />}
           </section>}
@@ -110,6 +112,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
               </p>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-3">
+              {delivered && <ShareButton orderId={order.id} />}
               {delivered && <EmailCopyButton orderId={order.id} email={order.details?.email} already={Boolean(order.emailRequestedAt)} />}
               <Link className="text-sm font-semibold text-brand underline" href={href(lang, `/order/${order.id}/receipt`)}>{t("Proof of payment")}</Link>
               <span className="text-xs text-slate-600">{t("Bookmark this page to come back any time.")} {t("Booking reference")}: <b>{bookingRefOf(order)}</b></span>

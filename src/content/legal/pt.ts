@@ -112,7 +112,7 @@ export const pt: LegalTexts = {
         ] },
         { id: "security", title: "Como protegemos os seus dados", body: [
           "O site utiliza ligações encriptadas, cada pessoa da equipa vê apenas o que a sua função exige, e fica registado quando alguém abre os dados de um cliente para fazer uma chamada.",
-          "**A página da sua viagem abre a qualquer pessoa que tenha a ligação.** Não tem palavra-passe e mostra a sua viagem e o comprovativo de pagamento, incluindo o seu nome. Partilhe a ligação apenas com pessoas de confiança.",
+          "**A página da sua viagem abre a qualquer pessoa que tenha a ligação.** Não tem palavra-passe e mostra a sua viagem e o comprovativo de pagamento, incluindo o seu nome. Partilhe a ligação apenas com pessoas de confiança. O botão «Partilhar com quem viaja consigo» cria outra ligação, que mostra o plano sem o seu nome nem o pagamento.",
           "Se uma violação de dados o(a) puser em risco, avisaremos os afetados e as autoridades, nos termos da lei.",
         ] },
         { id: "children", title: "Crianças", body: [

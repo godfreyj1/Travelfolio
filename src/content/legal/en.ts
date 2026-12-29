@@ -115,7 +115,7 @@ export const en: LegalTexts = {
         ] },
         { id: "security", title: "Keeping your data safe", body: [
           "The site uses encrypted connections, staff see only what their role needs, and we log when staff open a customer's details for a call.",
-          "**Your trip page opens for anyone who has its link.** It has no password, and it shows your trip and proof of payment, including your name. Share the link only with people you trust.",
+          "**Your trip page opens for anyone who has its link.** It has no password, and it shows your trip and proof of payment, including your name. Share the link only with people you trust. The button \"Share with travel companions\" makes a separate link that shows the plan without your name or payment.",
           "If a data breach puts you at risk, we'll tell you and the authorities as the law requires.",
         ] },
         { id: "children", title: "Children", body: [

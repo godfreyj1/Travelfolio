@@ -56,12 +56,14 @@ export function verifyBlueprint(check: BudgetCheckInput, details: BlueprintDetai
   const capOk = options[0].underCapBy >= 0;
   rule(CAP, capOk, "The recommended plan is under your cap, including the buffer.", "Even the closest plan is over the cap.");
   const minConn = Math.max(MIN_CONNECTION_MINUTES, details.minLayoverHours * 60);
-  const connOk = options.every((o) => o.flight.legs.every((l) => l.times.minConnectionMinutes === undefined || l.times.minConnectionMinutes >= minConn));
-  rule("Connections", connOk, `Every connection is at least ${Math.round(minConn)} minutes.`, `A connection is shorter than ${Math.round(minConn)} minutes.`);
-  const directOk = check.routing !== "direct" || options.every((o) => o.flight.legs.every((l) => l.times.stops === 0));
-  rule("Direct flights", directOk, check.routing === "direct" ? "All flights are direct, as you asked." : "Connections allowed, as you asked.", "A flight has a stop although you asked for direct only.");
+  if (!check.ownFlights) {
+    const connOk = options.every((o) => o.flight.legs.every((l) => l.times.minConnectionMinutes === undefined || l.times.minConnectionMinutes >= minConn));
+    rule("Connections", connOk, `Every connection is at least ${Math.round(minConn)} minutes.`, `A connection is shorter than ${Math.round(minConn)} minutes.`);
+    const directOk = check.routing !== "direct" || options.every((o) => o.flight.legs.every((l) => l.times.stops === 0));
+    rule("Direct flights", directOk, check.routing === "direct" ? "All flights are direct, as you asked." : "Connections allowed, as you asked.", "A flight has a stop although you asked for direct only.");
+  }
   // The first night is the night the outbound flight lands; nights on the plane need no hotel.
-  const landing = (o: PlanOption) => addDays(o.flight.legs[0].times.date, o.flight.legs[0].times.arriveDayOffset);
+  const landing = (o: PlanOption) => check.ownFlights ? check.departDate : addDays(o.flight.legs[0].times.date, o.flight.legs[0].times.arriveDayOffset);
   const arrivalOk = options.every((o) => o.hotels[0]?.checkin === landing(o));
   const home = wantsHome(check);
   if (home) rule("Stay from arrival", arrivalOk, `Your first night in the apartment or house starts on ${landing(options[0])}, the day you land.`, "The first check-in doesn't match the day the flight lands.");
@@ -78,7 +80,7 @@ export function verifyBlueprint(check: BudgetCheckInput, details: BlueprintDetai
 
   // Where each priced part came from (recommended plan).
   const o = options[0];
-  out.push(source("Flights", [o.flight.source], at));
+  if (!check.ownFlights) out.push(source("Flights", [o.flight.source], at));
   out.push(source(home ? "Apartments and houses" : "Hotels", o.hotels.map((h) => h.source), at));
   if (o.hops.length) out.push(source("Between cities", o.hops.map((h) => h.source), at));
   if (o.car) out.push(source("Car hire", [o.car.source], at));

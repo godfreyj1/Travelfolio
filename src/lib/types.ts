@@ -61,6 +61,7 @@ export interface BudgetCheckInput {
   stops: Stop[]; // cities in visiting order; nights add up to days - 1
   flightPattern: FlightPattern;
   extras: Extras;
+  ownFlights?: boolean; // the traveller already has flights: departDate is the day they land, and no flight is searched or counted
   carHire?: CarHire; // only when the traveller asks for a hire car
   departDate: string; // YYYY-MM-DD
   days: number;
@@ -328,6 +329,7 @@ export interface Order {
   emailRequestedAt?: string;
   reminder?: { email: string; askedAt: string; sentAt?: string }; // only when the customer asked for one; removed once they pay
   emailSentAt?: string;
+  shareKey?: string; // address of the read-only page for travel companions; see share.ts
   assignedTo?: string; // staff id
   attribution?: Attribution;
   attempts?: PaymentAttempt[]; // every checkout started

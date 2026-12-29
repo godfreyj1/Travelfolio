@@ -87,6 +87,16 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
   const { busy, setBusy, post } = usePost();
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<BudgetCheckResult | null>(null);
+  const [step, setStep] = useState<1 | 2>(1);
+  const stepRef = useRef<HTMLParagraphElement>(null);
+  const moved = useRef(false);
+  const goTo = (n: 1 | 2) => { moved.current = true; setErr(null); setStep(n); };
+  // The other step starts at the top, also for a screen reader. Not on the first load, which must not jump to the form.
+  useEffect(() => {
+    if (!moved.current) return;
+    stepRef.current?.scrollIntoView({ block: "start" });
+    stepRef.current?.focus({ preventScroll: true });
+  }, [step]);
   const resultRef = useRef<HTMLDivElement>(null);
   // Bring the verdict into view as soon as it arrives; the form is long, so it is often off-screen.
   useEffect(() => {
@@ -109,6 +119,8 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
   const suggested = f.tripType === "country" ? suggestStops(countries.find((c) => c.code === country)?.cities ?? [], f.days, f.origin) : [];
   const stops: Stop[] = f.tripType === "multi" ? route : f.tripType === "country" ? suggested : [{ code: f.destination, nights: Math.max(1, f.days - 1) }];
   const home = wantsHome(f);
+  const own = Boolean(f.ownFlights);
+  const travellers = f.adults + f.childAges.length;
   const days = f.tripType === "multi" ? route.reduce((a, s) => a + s.nights, 0) + 1 : f.days;
   const several = stops.length > 1;
   const tripEnd = addDays(f.departDate, days - 1);
@@ -158,6 +170,11 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
 
   async function check(e: React.FormEvent) {
     e.preventDefault();
+    if (step === 1) {
+      const empty = f.tripType === "multi" && route.some((r) => !r.code);
+      setErr(empty ? t("Choose a city for every stop, or remove the empty one.") : null);
+      return empty ? undefined : goTo(2);
+    }
     setBusy(true); setErr(null); setRes(null);
     const r = await post<BudgetCheckResult>("/api/check", { ...payload(), lang, attribution: attribution() }, 45);
     if (r.ok) setRes(r.data);
@@ -178,13 +195,25 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
   const splitRows = res ? ([
     ["Flights", res.split.flights], ["Lodging", res.split.lodging], ["Between cities", res.split.intercity], ["Car hire", res.split.car],
     ["Local transport", res.split.transport], ["Sightseeing", res.split.sightseeing], ["Extras", res.split.extras], ["FX & fee buffer", res.split.buffer],
-  ] as const).filter(([k, v]) => v > 0 || ["Flights", "Lodging", "FX & fee buffer"].includes(k)) : [];
+  ] as const).filter(([k, v]) => v > 0 || [own ? "" : "Flights", "Lodging", "FX & fee buffer"].includes(k)) : [];
+
+  /** What this check really looks at, in the visitor's own choices. No steps are ticked off, because the server does them all at once. */
+  const places = stops.map((s) => cityName(s.code)).join(", ");
+  const checking = [
+    ...(own ? [] : [`${t("Flights")}: ${cityName(f.origin)} → ${places}, ${t(CABIN_LABEL[f.cabin])}`, t(f.routing === "direct" ? "Direct flights only" : "Connections of 90 minutes or more")]),
+    `${t("Lodging")}: ${home ? t("Apartment or house") : t(f.hotelStars === 2 ? "2-star (budget)" : `${f.hotelStars}-star`)}, ${t(days > 2 ? "{n} nights" : "{n} night", { n: days - 1 })}`,
+    ...(several ? [t("Trains, coaches or short flights between your cities")] : []),
+    t("Airport transfers, local transport and sights"),
+    t("A buffer for exchange rates and fees"),
+  ];
 
   const where = (w: "pickup" | "dropoff") => t(w === "pickup" ? "Pick up" : "Drop off");
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <form onSubmit={check} className="card grid gap-4 sm:grid-cols-2 lg:col-span-3">
+        <p ref={stepRef} tabIndex={-1} className="scroll-mt-6 text-sm font-semibold text-brand outline-none sm:col-span-2">{t(step === 1 ? "Step 1 of 2: your trip" : "Step 2 of 2: comfort and style")}</p>
+        {step === 1 ? <>
         <div className="rounded-xl bg-brand-soft p-4 sm:col-span-2">
           <label className="label text-brand-dark" htmlFor="budget">{t("1. Your hard budget for the whole trip")}</label>
           <div className="flex gap-2">
@@ -193,7 +222,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
             </select>
             <NumberInput id="budget" min={1} className="input text-lg font-semibold" value={f.budget} onValue={(n) => set("budget", n)} />
           </div>
-          <p className="mt-1 text-xs text-slate-500">{t(f.extras.dailySpend ? "Covers flights, stays, travel between cities, local transport and sights, plus meals." : "Covers flights, stays, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you tick them below.")}</p>
+          <p className="mt-1 text-xs text-slate-500">{t(own ? "Covers stays, travel between cities, local transport and sights, not the flights you already have. You can add meals in step 2." : f.extras.dailySpend ? "Covers flights, stays, travel between cities, local transport and sights, plus meals." : "Covers flights, stays, travel between cities, local transport and sights. Meals and shopping sit outside the cap unless you add them in step 2.")}</p>
         </div>
         <fieldset className="sm:col-span-2">
           <legend className="label">{t("2. Where to?")}</legend>
@@ -211,7 +240,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
         <div>
           <label className="label" htmlFor="origin">{t("From")}</label>
           <PlacePicker id="origin" start near={countryOf(f.origin)} shown={`${cityName(f.origin)} (${f.origin})`} onPick={onOrigin} />
-          <p className="mt-1 text-xs text-slate-500">{t("Any city with an airport in Portugal, South Africa, Australia or Brazil. If there is no direct flight, we add the connection through a larger airport.")}</p>
+          <p className="mt-1 text-xs text-slate-500">{t("For now, trips start in Portugal, South Africa, Australia or Brazil, from any city with an airport. If there is no direct flight, we add the connection through a larger airport.")}</p>
         </div>
         {f.tripType === "single" && (
           <div>
@@ -256,8 +285,12 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
           </div>
         )}
 
+        <label className="flex items-start gap-2 text-sm sm:col-span-2">
+          <input type="checkbox" className="mt-0.5" checked={own} onChange={(e) => { setF((p) => ({ ...p, ownFlights: e.target.checked || undefined, flightPattern: p.flightPattern === "multi_city" ? "open_jaw" : p.flightPattern })); setRes(null); }} />
+          <span>{t("I already have my flights. Plan the rest of the trip with the budget I have left.")}</span>
+        </label>
         <div>
-          <label className="label" htmlFor="date">{t("Departure date")}</label>
+          <label className="label" htmlFor="date">{t(own ? "Date you land" : "Departure date")}</label>
           <input id="date" type="date" className="input" min={inDays(3)} value={f.departDate} onChange={(e) => set("departDate", e.target.value)} required />
         </div>
         {f.tripType === "multi" ? (
@@ -282,11 +315,27 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
           </div>
         )}
 
+        <div className="grid grid-cols-2 gap-2 sm:col-span-2">
+          <div>
+            <label className="label" htmlFor="adults">{t("Adults")}</label>
+            <NumberInput id="adults" min={1} max={9} className="input" value={f.adults} onValue={(n) => setGroup({ adults: n })} />
+          </div>
+          <div>
+            <label className="label" htmlFor="kids">{t("Child ages")}</label>
+            <input id="kids" placeholder={t("e.g. 4, 9")} className="input" value={kids}
+              onChange={(e) => { setKids(e.target.value); setGroup({ childAges: e.target.value.split(",").map((s) => s.trim()).filter(Boolean).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 17) }); }} />
+          </div>
+        </div>
+        </> : <>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-soft px-4 py-3 text-sm sm:col-span-2">
+          <p><b>{cityName(f.origin)} → {stops.map((s) => cityName(s.code)).join(", ")}</b> · {t("{n} days", { n: days })} · {t(travellers > 1 ? "{n} travellers" : "{n} traveller", { n: travellers })} · {fmt(f.budget, f.currency)}</p>
+          <button type="button" className="font-semibold text-brand" onClick={() => goTo(1)}>← {t("Change my trip")}</button>
+        </div>
         {several && (
           <fieldset className="sm:col-span-2">
             <legend className="label">{t("How should the flights work?")}</legend>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {PATTERNS.map(([k, l, sub]) => (
+            <div className={`grid gap-2 ${own ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+              {PATTERNS.filter(([k]) => !own || k !== "multi_city").map(([k, l, sub]) => (
                 <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${f.flightPattern === k ? "border-brand bg-brand-soft" : "border-slate-300"}`}>
                   <span className="flex items-center gap-2 font-semibold">
                     <input type="radio" name="pattern" checked={f.flightPattern === k} onChange={() => set("flightPattern", k)} />{t(l)}
@@ -298,6 +347,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
           </fieldset>
         )}
 
+        {!own && <>
         <div>
           <label className="label" htmlFor="cabin">{t(split ? "Outbound cabin" : "Cabin class")}</label>
           <select id="cabin" className="input" value={f.cabin} onChange={(e) => set("cabin", e.target.value as Cabin)}>
@@ -323,6 +373,7 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
             </select>
           </div>
         )}
+        </>}
         <fieldset className="sm:col-span-2">
           <legend className="label">{t("Where would you like to stay?")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -336,21 +387,6 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
             ))}
           </div>
         </fieldset>
-        <div className="grid grid-cols-3 gap-2 sm:col-span-2">
-          <div>
-            <label className="label" htmlFor="adults">{t("Adults")}</label>
-            <NumberInput id="adults" min={1} max={9} className="input" value={f.adults} onValue={(n) => setGroup({ adults: n })} />
-          </div>
-          <div>
-            <label className="label" htmlFor="kids">{t("Child ages")}</label>
-            <input id="kids" placeholder={t("e.g. 4, 9")} className="input" value={kids}
-              onChange={(e) => { setKids(e.target.value); setGroup({ childAges: e.target.value.split(",").map((s) => s.trim()).filter(Boolean).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 17) }); }} />
-          </div>
-          <div>
-            <label className="label" htmlFor="rooms">{t(home ? "Bedrooms" : "Rooms")}</label>
-            <NumberInput id="rooms" min={1} max={5} className="input" value={f.rooms} onValue={(n) => { setOwnRooms(true); set("rooms", n); }} />
-          </div>
-        </div>
         <div>
           <label className="label" htmlFor="stars">{t(home ? "Apartment or house level" : "Hotel level")}</label>
           <select id="stars" className="input" value={f.hotelStars} onChange={(e) => set("hotelStars", Number(e.target.value))}>
@@ -359,18 +395,22 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
           </select>
         </div>
         <div>
+          <label className="label" htmlFor="rooms">{t(home ? "Bedrooms" : "Rooms")}</label>
+          <NumberInput id="rooms" min={1} max={5} className="input" value={f.rooms} onValue={(n) => { setOwnRooms(true); set("rooms", n); }} />
+        </div>
+        <div>
           <label className="label" htmlFor="reason">{t("Reason for travelling")}</label>
           <select id="reason" className="input" value={f.reason} onChange={(e) => set("reason", e.target.value as TravelReason)}>
             {REASONS.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}
           </select>
         </div>
-        <fieldset className="sm:col-span-2">
+        {!own && <fieldset className="sm:col-span-2">
           <legend className="label">{t("Flight routing")}</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "direct"} onChange={() => set("routing", "direct")} />{t("Direct flights only")}</label>
             <label className="flex items-center gap-2"><input type="radio" name="routing" checked={f.routing === "flexible"} onChange={() => set("routing", "flexible")} />{t("Flexible (connections of 90 minutes or more)")}</label>
           </div>
-        </fieldset>
+        </fieldset>}
         <fieldset className="sm:col-span-2">
           <legend className="label">{t("Do you need a hire car?")}</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
@@ -440,21 +480,29 @@ export default function BudgetCheckForm({ countries }: { countries: CountryTrip[
         <fieldset className="sm:col-span-2">
           <legend className="label">{t("Also count inside my budget (optional)")}</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            {([["insurance", "Travel insurance"], ["dailySpend", "Meals & spending money"], ["seats", "Seat selection"]] as const).map(([k, l]) => (
+            {([["insurance", "Travel insurance"], ["dailySpend", "Meals & spending money"], ["seats", "Seat selection"]] as const).filter(([k]) => !own || k !== "seats").map(([k, l]) => (
               <label key={k} className="flex items-center gap-2">
                 <input type="checkbox" checked={f.extras[k]} onChange={(e) => set("extras", { ...f.extras, [k]: e.target.checked })} />{t(l)}
               </label>
             ))}
           </div>
         </fieldset>
+        </>}
         <div className="sm:col-span-2">
-          <button className="btn w-full" disabled={busy}>{busy ? t("Checking…") : t("Check if my budget works (free)")}</button>
+          <button className="btn w-full" disabled={busy}>{step === 1 ? <>{t("Next: comfort and style")} →</> : busy ? t("Checking…") : t("Check if my budget works (free)")}</button>
           {err && !res && <p role="alert" className="mt-2 text-sm text-rose-700">{err}</p>}
         </div>
       </form>
 
       <div ref={resultRef} tabIndex={-1} className="scroll-mt-6 outline-none lg:col-span-2" aria-live="polite">
-        {!res ? (
+        {busy && !res ? (
+          <div className="card text-sm">
+            <p className="font-semibold">{t("Checking your {amount} budget…", { amount: fmt(f.budget, f.currency) })}</p>
+            <div className="mt-3 h-1.5 overflow-hidden rounded bg-brand-mist"><div className="h-full w-1/3 rounded bg-brand motion-safe:animate-[slide_1.4s_ease-in-out_infinite]" /></div>
+            <p className="mt-4 text-slate-600">{t("We're adding up:")}</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-700">{checking.map((x) => <li key={x}>{x}</li>)}</ul>
+          </div>
+        ) : !res ? (
           <div className="card bg-brand-soft/60 text-sm text-slate-600">
             <p className="font-semibold text-ink">{t("What you get in under 15 seconds")}</p>
             <ul className="mt-3 list-disc space-y-1 pl-5">

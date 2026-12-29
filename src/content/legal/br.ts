@@ -112,7 +112,7 @@ export const br: LegalTexts = {
         ] },
         { id: "security", title: "Como protegemos seus dados", body: [
           "O site usa conexões criptografadas, cada pessoa da equipe vê apenas o que sua função exige, e fica registrado quando alguém abre os dados de um cliente para fazer uma ligação.",
-          "**A página da sua viagem abre para qualquer pessoa que tenha o link.** Ela não tem senha e mostra sua viagem e o comprovante de pagamento, incluindo seu nome. Compartilhe o link apenas com pessoas de confiança.",
+          "**A página da sua viagem abre para qualquer pessoa que tenha o link.** Ela não tem senha e mostra sua viagem e o comprovante de pagamento, incluindo seu nome. Compartilhe o link apenas com pessoas de confiança. O botão \"Compartilhar com quem viaja com você\" cria outro link, que mostra o plano sem seu nome nem o pagamento.",
           "Se um vazamento de dados colocar você em risco, avisaremos os afetados e as autoridades, nos termos da lei.",
         ] },
         { id: "children", title: "Crianças", body: [

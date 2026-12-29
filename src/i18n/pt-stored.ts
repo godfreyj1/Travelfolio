@@ -178,4 +178,12 @@ export const PT_STORED: Messages = {
   "Check out; ask the host where to leave luggage.": "Check-out; pergunte ao anfitrião onde deixar a bagagem.",
   "Collect the keys and walk around the neighbourhood.": "Receba as chaves e passeie pelo bairro.",
   "Included in the lodging line (for example {amount} per night in {city}, paid at the property).": "Incluída no alojamento (por exemplo, {amount} por noite {city|em}, paga no local).",
+
+  // Two-step check, sample on the home page, own flights and sharing
+  "Your Blueprint already counts hotel taxes; check the rest before you book.": "O seu Plano de viagem já inclui as taxas do hotel; confirme o resto antes de reservar.",
+  "Your Blueprint already counts tourist taxes; check the rest before you book.": "O seu Plano de viagem já inclui a taxa turística; confirme o resto antes de reservar.",
+  "Option A: cheaper stay": "Opção A: alojamento mais barato",
+  "Your own flights": "Os seus próprios voos",
+  "Your budget works with room to spare at the level of stay you chose.": "O seu orçamento chega e sobra para o nível de alojamento que escolheu.",
+  "Your dates fall in {place}'s busiest months, so places to stay cost more (our estimates add about 25%).": "As suas datas calham nos meses de maior procura {place|em}, por isso o alojamento é mais caro (as nossas estimativas somam cerca de 25%).",
 };

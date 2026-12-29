@@ -48,14 +48,14 @@ const IN_LANGUAGE: Record<Lang, string> = {
 };
 
 export async function draftItinerary(check: BudgetCheckInput, details: BlueprintDetails, plan: PlanOption, lang?: Lang): Promise<Draft> {
-  if (!process.env.ANTHROPIC_API_KEY) return mockDraft(check, details, plan);
+  if (!process.env.ANTHROPIC_API_KEY) return basicDraft(check, details, plan);
 
   const client = new Anthropic();
   const brief = {
     origin: check.origin, departDate: check.departDate, days: check.days,
     cities: plan.hotels.map((h) => ({ city: h.city, checkin: h.checkin, nights: h.nights, stayArea: h.area })),
     flightPattern: check.flightPattern,
-    flights: plan.flight.legs.map((l) => l.summary),
+    flights: check.ownFlights ? [`Already booked by the traveller and not known to us: lands ${check.departDate}, flies home ${addDays(check.departDate, check.days - 1)}. Never name an airline or a time.`] : plan.flight.legs.map((l) => l.summary),
     betweenCities: plan.hops.map((h) => ({ label: h.label, date: h.date, minutes: h.minutes })),
     travellers: { adults: check.adults, childAges: check.childAges },
     nationality: details.nationality, secondNationality: details.secondNationality,
@@ -78,12 +78,13 @@ export async function draftItinerary(check: BudgetCheckInput, details: Blueprint
   });
   if (response.stop_reason === "refusal" || !response.parsed_output) {
     console.error("[ai] no itinerary draft", response.stop_reason);
-    return mockDraft(check, details, plan);
+    return basicDraft(check, details, plan);
   }
   return response.parsed_output;
 }
 
-function mockDraft(check: BudgetCheckInput, details: BlueprintDetails, plan: PlanOption): Draft {
+/** The plan without AI: used when there is no key, when the AI declines, and for the public sample. */
+export function basicDraft(check: BudgetCheckInput, details: BlueprintDetails, plan: PlanOption): Draft {
   const acts = [...plan.activities];
   const home = wantsHome(check);
   // Which city each day is spent in, from the hotel check-ins.
