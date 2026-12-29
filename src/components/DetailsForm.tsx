@@ -158,7 +158,7 @@ export default function DetailsForm({ offerReminder, orderId, currency, blueprin
         <ul className="mt-3 space-y-1 text-xs text-slate-600">
           <li>{t("One payment, no subscription. The price includes any VAT.")}</li>
           <li>{t("If the closest plan needs a trade-off, you see it first and can decline it for a full refund.")}</li>
-          <li>{t("For 48 hours after delivery, you can ask for one free recheck of the prices that came from our suppliers.")}</li>
+          <li>{t("For 48 hours after delivery, you get one free change (level of stay, or dates by up to 3 days) and one free recheck of the prices that came from our suppliers.")}</li>
         </ul>
         {currency === "BRL" && <p className="mt-2 text-xs text-slate-600">{t("Payments in reais go to a company outside Brazil, so your bank or card company may add Brazil's IOF tax (3.5% in December 2026) to this price.")}</p>}
         {err && <p role="alert" className="mt-2 text-sm text-rose-700">{err}</p>}

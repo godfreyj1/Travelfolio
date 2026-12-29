@@ -180,6 +180,12 @@ export const br: LegalTexts = {
           "Em até 48 horas após a entrega, você pode pedir uma vez, na página da sua viagem, uma verificação de preços gratuita. Consultamos nossos fornecedores sobre o preço atual dos mesmos voos e hotéis e o mostramos ao lado do preço do seu Plano de viagem. Ela cobre apenas os preços que vieram de um fornecedor, não nossas estimativas, por isso não está disponível em todos os Planos de viagem. Não altera sua viagem, não cria um novo Plano de viagem e não garante o preço.",
           "A verificação é um extra. Não substitui nem limita seu direito de arrependimento, os reembolsos acima nem seus direitos legais.",
         ] },
+        { id: "change", title: "Uma mudança grátis", body: [
+          "Em até 48 horas após a entrega, você pode mudar seu Plano de viagem uma vez, sem custo, na página da sua viagem: o nível da hospedagem ou a data de início, em até 3 dias. As cidades, a duração, os viajantes e o orçamento continuam os mesmos.",
+          "Criamos um novo plano com os preços daquele momento, que substitui o primeiro. Se não for possível criá-lo dentro do seu orçamento, ou se ele ficasse mais longe do que você pediu do que o plano atual, nada muda e você mantém a mudança grátis. Durante as mesmas 48 horas, você pode voltar uma vez ao primeiro plano, com os preços que ele tinha. Depois de uma mudança, você pode usar a verificação de preços para o novo plano.",
+          "Se você já reservou alguma parte da viagem, confira se ela ainda serve antes de mudar o plano. Não podemos alterar reservas que você fez com fornecedores.",
+          "A mudança grátis é um extra. Ela não inicia uma nova entrega e não substitui nem limita seu direito de arrependimento, os reembolsos acima nem seus direitos legais.",
+        ] },
         { id: "assisted", title: "Ligações da Reserva Assistida", body: [
           "Nossos assistentes trabalham em uma central de atendimento na África do Sul. Eles orientam, mas é você quem faz todas as reservas e pagamentos. Nunca pedem números de cartão, códigos de segurança, senhas ou PIN. Se alguém fizer isso, desligue e avise-nos.",
           "Se não conseguirmos falar com você, tentaremos novamente. Se não pudermos fazer a ligação, reembolsamos a diferença entre a Reserva Assistida e o Plano de viagem.",

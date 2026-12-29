@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { dayMonthYear } from "@/lib/dates";
 import { useLang } from "./LangProvider";
 
 /** Sends a customer's click on their trip page to the server, then shows the page's new state. */
@@ -64,4 +65,34 @@ export function ConfirmEmailForm({ orderId, email }: { orderId: string; email: s
 export function RecheckButton({ orderId }: { orderId: string }) {
   const { t, busy, send, failed } = useSend(`/api/orders/${orderId}/recheck`);
   return <div className="mt-3"><button type="button" className="btn-ghost" disabled={busy} onClick={() => send({})}>{busy ? t("Checking prices…") : t("Recheck my prices")}</button>{failed}</div>;
+}
+
+/** The one free change: a level of stay or another start date, never both. */
+export function ChangeForm({ orderId, levels, dates }: { orderId: string; levels: Array<{ value: number; label: string }>; dates: string[] }) {
+  const { t, busy, send, failed } = useSend(`/api/orders/${orderId}/change`);
+  const [choice, setChoice] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const [kind, value] = choice.split("|");
+    void send(kind === "date" ? { departDate: value } : { hotelStars: Number(value) });
+  };
+  return (
+    <form onSubmit={submit} className="mt-3">
+      <label className="label" htmlFor="change">{t("What would you like to change?")}</label>
+      <div className="flex flex-wrap gap-3">
+        <select id="change" required className="input max-w-sm" value={choice} disabled={busy} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">{t("Choose one")}</option>
+          <optgroup label={t("Level of stay")}>{levels.map((l) => <option key={l.value} value={`level|${l.value}`}>{l.label}</option>)}</optgroup>
+          {dates.length > 0 && <optgroup label={t("Start date")}>{dates.map((d) => <option key={d} value={`date|${d}`}>{dayMonthYear(d)}</option>)}</optgroup>}
+        </select>
+        <button className="btn" disabled={busy}>{busy ? t("Building your new plan, up to a minute…") : t("Use my free change")}</button>
+      </div>
+      {failed}
+    </form>
+  );
+}
+
+export function RevertButton({ orderId }: { orderId: string }) {
+  const { t, busy, send, failed } = useSend(`/api/orders/${orderId}/change`);
+  return <div className="mt-3"><button type="button" className="btn-ghost" disabled={busy} onClick={() => send({ revert: true })}>{busy ? t("Sending…") : t("Go back to my first plan")}</button>{failed}</div>;
 }

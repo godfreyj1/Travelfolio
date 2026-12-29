@@ -329,6 +329,7 @@ export interface Order {
   emailRequestedAt?: string;
   reminder?: { email: string; askedAt: string; sentAt?: string }; // only when the customer asked for one; removed once they pay
   emailSentAt?: string;
+  change?: PlanChange;
   shareKey?: string; // address of the read-only page for travel companions; see share.ts
   assignedTo?: string; // staff id
   attribution?: Attribution;
@@ -373,6 +374,15 @@ export interface RecheckPart { category: "flights" | "lodging"; was: number; now
 export interface Recheck {
   at: string;
   plans: Array<{ key: PlanOption["key"]; title: string; parts: RecheckPart[]; total: number | null }>;
+}
+
+/** The one free change after delivery (change.ts). `before` is the first plan, until the customer goes back to it. */
+export interface PlanChange {
+  at: string;
+  hotelStars?: number;
+  departDate?: string;
+  before?: Pick<Order, "check" | "options" | "itinerary" | "entry" | "checks" | "insights" | "recheck" | "pricesVerifiedAt">;
+  revertedAt?: string;
 }
 
 /** The customer's notice that they cancel within the 14 days, or that they decline a trade-off. */

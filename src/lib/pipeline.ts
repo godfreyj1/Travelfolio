@@ -9,6 +9,7 @@ import { allow } from "./ratelimit";
 import { solve } from "./solver";
 import { getOrder, listOrders, updateOrder } from "./store";
 import { allLive, blocks, verifyBlueprint } from "./verify";
+import type { Lang } from "./i18n";
 import type { BlueprintDetails, BudgetCheckInput, PlanOption } from "./types";
 
 /** Defaults used before the traveller has given the paid-step details. */
@@ -35,6 +36,22 @@ export async function previewOrder(id: string) {
   return updateOrder(id, { options, insights: freeInsights(order.check, flights) });
 }
 
+/** Everything around the chosen options: day plan, notes, tips and the automatic checks. */
+async function write(check: BudgetCheckInput, details: BlueprintDetails, options: PlanOption[], lang?: Lang) {
+  const draft = await draftItinerary(check, details, options[0], lang);
+  const flights = options[0].lines.find((l) => l.category === "flights")?.amount ?? 0;
+  const insights = [...freeInsights(check, flights), ...wishNotes(details, wantsHome(check)), ...fullInsights(check, options[0])];
+  const checks = verifyBlueprint(check, details, options, Boolean(draft.entry));
+  return { itinerary: draft.days, entry: draft.entry, insights, checks, pricesVerifiedAt: allLive(checks) ? new Date().toISOString() : undefined };
+}
+
+/** A whole plan that isn't stored yet. `accept` looks at the options first, so no day plan is written for ones we won't use. */
+export async function buildPlan(check: BudgetCheckInput, details: BlueprintDetails, lang: Lang | undefined, accept: (options: PlanOption[]) => boolean) {
+  const options = await plan(check, details);
+  if (!accept(options)) return { accepted: false as const, options };
+  return { accepted: true as const, options, ...(await write(check, details, options, lang)) };
+}
+
 /**
  * Drafting takes a while; a refund or cancellation made in the meantime must stand. A Blueprint
  * that passes the automatic checks is published straight away, unless the customer must accept a
@@ -50,14 +67,11 @@ export async function draftOrder(id: string) {
     const checks = verifyBlueprint(order.check, order.details, [], false);
     return updateOrder(id, (o) => ({ ...afterPlan({ ...o, options: [] }, true), options: [], checks, reviewerNotes: "No flights met the routing/connection rules. Contact the customer: change the trip or refund." }));
   }
-  const draft = await draftItinerary(order.check, order.details, options[0], order.lang);
-  const flights = options[0].lines.find((l) => l.category === "flights")?.amount ?? 0;
-  const insights = [...freeInsights(order.check, flights), ...wishNotes(order.details, wantsHome(order.check)), ...fullInsights(order.check, options[0])];
-  const checks = verifyBlueprint(order.check, order.details, options, Boolean(draft.entry));
+  const { checks, ...written } = await write(order.check, order.details, options, order.lang);
   const drafted = await updateOrder(id, (o) => ({
     // Before delivery, a new plan needs a new answer. Afterwards the answer is kept as proof, and only the recheck is out of date.
-    ...(o.publishedAt ? { recheck: undefined } : { tradeoff: undefined }), ...afterPlan({ ...o, options, tradeoff: undefined }, blocks(checks, Boolean(o.publishedAt))), options, insights, itinerary: draft.days, entry: draft.entry, checks,
-    pricesVerifiedAt: allLive(checks) ? new Date().toISOString() : undefined,
+    ...(o.publishedAt ? { recheck: undefined } : { tradeoff: undefined }), ...afterPlan({ ...o, options, tradeoff: undefined }, blocks(checks, Boolean(o.publishedAt))), options, checks, ...written,
+    change: undefined, // staff made a new plan, so the customer's first one is out of date too
   }));
   await sendChoice(id);
   return drafted;

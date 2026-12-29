@@ -186,4 +186,8 @@ export const PT_STORED: Messages = {
   "Your own flights": "Os seus próprios voos",
   "Your budget works with room to spare at the level of stay you chose.": "O seu orçamento chega e sobra para o nível de alojamento que escolheu.",
   "Your dates fall in {place}'s busiest months, so places to stay cost more (our estimates add about 25%).": "As suas datas calham nos meses de maior procura {place|em}, por isso o alojamento é mais caro (as nossas estimativas somam cerca de 25%).",
+  "The free change was already used, or the 48 hours are over. Refresh the page.": "A alteração gratuita já foi utilizada ou as 48 horas terminaram. Atualize a página.",
+  "Choose another level, or a date up to 3 days from your current one.": "Escolha outro nível ou uma data até 3 dias antes ou depois da atual.",
+  "We couldn't build that change within your budget and wishes. Your plan stays as it is, and your free change isn't used up.": "Não conseguimos fazer essa alteração dentro do seu orçamento e do que pediu. O seu plano fica como está e a alteração gratuita não foi gasta.",
+  "We couldn't build the new plan just now. Your plan stays as it is, and your free change isn't used up. Try again in a few minutes.": "Não conseguimos criar o novo plano neste momento. O seu plano fica como está e a alteração gratuita não foi gasta. Tente novamente dentro de alguns minutos.",
 };
