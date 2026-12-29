@@ -29,6 +29,7 @@ export const BudgetCheckSchema = z.object({
   flightPattern: z.enum(["return", "open_jaw", "multi_city"]).default("open_jaw"),
   extras: z.object({ insurance: z.boolean().default(false), dailySpend: z.boolean().default(false), seats: z.boolean().default(false) })
     .default({ insurance: false, dailySpend: false, seats: false }),
+  ownFlights: z.boolean().optional(),
   carHire: z.object({
     pickupCity: place, pickupAt: z.enum(["airport", "city"]), pickupDate: isoDate, pickupTime: hhmm,
     dropoffCity: place, dropoffAt: z.enum(["airport", "city"]), dropoffDate: isoDate, dropoffTime: hhmm,

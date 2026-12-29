@@ -180,6 +180,7 @@ describe.each(["pt", "br"] as const)("a whole trip in Portuguese (%s)", (lang) =
     ...["LIS", "TYO", "RIO", "CPT"].map((city, i) => ({ ...base, origin: i ? "LIS" : "OPO", destination: city === "LIS" ? "ROM" : city, stayType: "home" as const, rooms: 1 + i, budget: [60000, 4500, 7000, 300][i], hotelStars: 2 + i, departDate: ["2027-07-10", "2027-04-02", "2027-12-20", "2027-01-05"][i] })),
     { ...base, tripType: "multi", stayType: "home", rooms: 3, stops: [{ code: "ROM", nights: 3 }, { code: "FLR", nights: 3 }] },
     { ...base, budget: 300 }, { ...base, routing: "direct" },
+    ...["2027-04-02", "2027-11-10"].map((departDate) => ({ ...base, ownFlights: true, departDate, budget: 6000 })), { ...base, ownFlights: true, tripType: "multi", stayType: "home", flightPattern: "return", stops: [{ code: "ROM", nights: 3 }, { code: "FLR", nights: 3 }] },
   ];
   it("leaves no English behind in options, tips, checks, verdicts or the plan", async () => {
     const left = new Set<string>();

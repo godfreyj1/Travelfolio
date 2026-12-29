@@ -27,7 +27,7 @@ const countriesOf = (check: BudgetCheckInput) => [...new Set(check.stops.map((s)
 /** Free tips: when to go and which nearby date is likely cheaper. */
 export function freeInsights(check: BudgetCheckInput, flightCost: number): Insight[] {
   const out: Insight[] = [];
-  const connect = check.routing === "flexible" ? tripHub(check) : undefined;
+  const connect = !check.ownFlights && check.routing === "flexible" ? tripHub(check) : undefined;
   if (connect) {
     out.push({ kind: "watch", title: `Connect through ${connect.hub.city}`,
       text: `We expect no direct flight from ${connect.home.city} to ${connect.far.city}, so the price allows for a flight through a larger airport such as ${connect.hub.city}. Book the whole journey on one ticket: if the first flight is late, the airline should then get you onto a later one.` });
@@ -38,13 +38,13 @@ export function freeInsights(check: BudgetCheckInput, flightCost: number): Insig
     const low = lowMonths(country).map((m) => MONTHS[m - 1]).join(", ");
     if (season === "peak") {
       out.push({ kind: "season", title: `Peak season in ${name}`,
-        text: `Your dates fall in ${name}'s busiest months, so ${wantsHome(check) ? "places to stay" : "hotels"} and flights cost more (our estimates add about 25% to ${wantsHome(check) ? "stays" : "hotels"} and 15% to flights).${low ? ` Best-value months are usually ${low}.` : ""}` });
+        text: check.ownFlights ? `Your dates fall in ${name}'s busiest months, so places to stay cost more (our estimates add about 25%).` : `Your dates fall in ${name}'s busiest months, so ${wantsHome(check) ? "places to stay" : "hotels"} and flights cost more (our estimates add about 25% to ${wantsHome(check) ? "stays" : "hotels"} and 15% to flights).${low ? ` Best-value months are usually ${low}.` : ""}` });
     } else if (season === "low") {
       out.push({ kind: "season", title: `Good-value season in ${name}`,
         text: `Your dates fall in a quieter, cheaper time for ${name}. Check opening hours and weather for this time of year.` });
     }
   }
-  if (check.flexDays > 0) {
+  if (check.flexDays > 0 && !check.ownFlights) {
     const base = WEEKDAY_FACTOR[dayOf(check.departDate)];
     let bestDate = check.departDate;
     let bestF = base;
@@ -62,12 +62,14 @@ export function freeInsights(check: BudgetCheckInput, flightCost: number): Insig
   return out;
 }
 
+export const STEP_FREE = "Confirm step-free access";
+
 /** Wishes from checkout that our suppliers' prices can't promise, so the traveller must look themselves. */
 export function wishNotes(d: Pick<BlueprintDetails, "fareFlex" | "ground">, home = false): Insight[] {
   const out: Insight[] = [];
   if (d.fareFlex === "changeable") out.push({ kind: "watch", title: "Pick a fare you can change",
     text: "You asked for tickets that can be changed. The flight price in this plan is for the lowest fare, which may not allow changes. On the booking page, choose a fare that allows them and check what it adds before you pay." });
-  if (d.ground.includes("step_free")) out.push({ kind: "watch", title: "Confirm step-free access",
+  if (d.ground.includes("step_free")) out.push({ kind: "watch", title: STEP_FREE,
     text: `You asked for step-free access. We can't check lifts and entrances automatically. Before you pay, ask the ${home ? "host about steps, lifts and door widths" : "hotel for an accessible room"}, and ask the airline for assistance at least 48 hours before you fly.` });
   return out;
 }
@@ -93,7 +95,7 @@ export function fullInsights(check: BudgetCheckInput, plan?: PlanOption): Insigh
       text: "Check that it sleeps your whole group and has the bedrooms you need. Look at the total price with the cleaning fee, the deposit, the minimum number of nights and the cancellation rules. Ask how you collect the keys, especially if you land late." });
   }
   out.push({ kind: "watch", title: "Costs that catch travellers out",
-    text: `Checked-bag and seat fees, resort or city taxes paid at the ${home ? "property" : "hotel"}, card conversion fees, airport transport at night when trains stop, and visa or travel-authorisation fees. Your Blueprint already counts bags and ${home ? "tourist" : "hotel"} taxes; check the rest before you book.` });
+    text: `Checked-bag and seat fees, resort or city taxes paid at the ${home ? "property" : "hotel"}, card conversion fees, airport transport at night when trains stop, and visa or travel-authorisation fees. Your Blueprint already counts ${check.ownFlights ? "" : "bags and "}${home ? "tourist" : "hotel"} taxes; check the rest before you book.` });
   if (check.extras && !check.extras.insurance) {
     out.push({ kind: "watch", title: "Travel insurance isn't in your budget",
       text: "You chose not to include insurance. We strongly recommend cover for medical costs, cancellation and missed connections; it usually costs a few percent of the trip." });

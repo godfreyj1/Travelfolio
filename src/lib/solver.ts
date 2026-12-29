@@ -17,7 +17,7 @@ import { CABIN_LABEL, CABINS } from "./labels";
 import { flightLinks } from "./providers/flight-links";
 import { estimateCar } from "./providers/cars";
 import { levelText, wantsHome } from "./stay";
-import { addDays, contextFor, hopsFor, slicesFor } from "./trip";
+import { addDays, contextFor, hopsFor, OWN_FLIGHT, slicesFor } from "./trip";
 import type {
   ActivityOption, BlueprintDetails, HolidayType, BudgetCheckInput, BudgetCheckResult, Cabin,
   CarOption, CostPart, FlightOption, HopOption, HotelOption, PlanLine, PlanOption, TransferOption,
@@ -103,8 +103,8 @@ function toPlan(c: Combo, p: Profile, ctx: SearchContext, hops: HopOption[], car
   const bags = ctx.bags ?? 1;
   const nights = c.stay.hotels.reduce((s, h) => s + h.nights, 0);
   const lines: PlanLine[] = [
-    { category: "flights", label: `Flights (${c.flight.legs.length}) + ${bags} checked bag${bags === 1 ? "" : "s"}`, amount: c.flightCost,
-      detail: `${cabinTxt} · ${c.flight.legs.map((l) => `${l.from}→${l.to}`).join(", ")} · ${c.flight.carrier}`, url: flightLinks(ctx.check, c.flight)[0].url },
+    ...(ctx.check.ownFlights ? [] : [{ category: "flights" as const, label: `Flights (${c.flight.legs.length}) + ${bags} checked bag${bags === 1 ? "" : "s"}`, amount: c.flightCost,
+      detail: `${cabinTxt} · ${c.flight.legs.map((l) => `${l.from}→${l.to}`).join(", ")} · ${c.flight.carrier}`, url: flightLinks(ctx.check, c.flight)[0].url }]),
     { category: "lodging", label: `Lodging (${nights} nights${multi ? `, ${c.stay.hotels.length} cities` : ""}, taxes incl.)`, amount: c.stay.lodging,
       detail: c.stay.hotels.map((h) => `${h.city}: ${levelText(h)}, ${h.proximity}`).join(" · "), url: c.stay.hotels[0].bookingUrl },
   ];
@@ -176,7 +176,7 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
   const starsList = mode === "full" ? [2, 3, 4, 5] : [2, 3, 4, 5].filter((s) => s <= minStars && (mode === "lower" || s >= minStars - 1));
 
   const [flightLists, hotelLists, transferList, actList, hopList] = await Promise.all([
-    Promise.all(uniquePairs.map(([o, b]) => flights.search(ctx, slicesFor(check, ctx.itinerary, o, b)))),
+    check.ownFlights ? [[OWN_FLIGHT]] : Promise.all(uniquePairs.map(([o, b]) => flights.search(ctx, slicesFor(check, ctx.itinerary, o, b)))),
     // Stops after the first don't depend on the flight; the first stop is searched per arrival day below.
     Promise.all(ctx.itinerary.slice(1).map((stop) => Promise.all(starsList.map((s) => hotels.search(ctx, stop, s))).then((l) => l.flat()))),
     transfers.search(ctx),
@@ -261,7 +261,7 @@ export async function solve(check: BudgetCheckInput, details?: BlueprintDetails,
     const a = upgraded.length
       ? best(upgraded, pA)
       : best(fits.filter((c) => isRequested(c.flight) && c.stay.stars >= aFloor && c.stay.stars <= minStars && c.stay.lodging < bal.stay.lodging), { ...pA, w: { cabin: 1, hotel: 0, sights: 1 } });
-    if (a) options.push(plan(a, { ...pA, title: !upgraded.length ? "Option A: same cabin, cheaper stay" : a.stay.lodging < bal.stay.lodging ? pA.title : "Option A: upgrade flight" }));
+    if (a) options.push(plan(a, { ...pA, title: check.ownFlights ? "Option A: cheaper stay" : !upgraded.length ? "Option A: same cabin, cheaper stay" : a.stay.lodging < bal.stay.lodging ? pA.title : "Option A: upgrade flight" }));
 
     // Option B: a better stay than the balanced plan, allowing savings on one leg.
     const pB: Profile = { key: "option_b", title: "Option B: better stay", w: { cabin: 0.5, hotel: 4, sights: 1 } };
@@ -317,7 +317,8 @@ export async function budgetCheck(check: BudgetCheckInput): Promise<BudgetCheckR
   let message: string;
   if (best && best.underCapBy >= check.budget * 0.1) {
     verdict = "feasible";
-    message = home ? "Your budget works with room to spare in the cabin class and level of apartment or house you chose." : "Your budget works with room to spare in the cabin class and hotel level you chose.";
+    message = check.ownFlights ? "Your budget works with room to spare at the level of stay you chose."
+      : home ? "Your budget works with room to spare in the cabin class and level of apartment or house you chose." : "Your budget works with room to spare in the cabin class and hotel level you chose.";
   } else if (best) {
     verdict = "tight";
     message = "It fits, but only just. A Blueprint will show you where to trade off to stay safely under.";

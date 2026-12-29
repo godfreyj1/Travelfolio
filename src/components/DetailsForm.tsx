@@ -11,12 +11,12 @@ import type { BillingDetails, BlueprintDetails, Currency } from "@/lib/types";
 /** The chosen plan must stand out at a glance: visible button, blue edge and tint. */
 const planCard = (chosen: boolean) => `card cursor-pointer !p-4 ${chosen ? "!border-brand !bg-brand-soft ring-2 ring-brand/40" : "hover:!border-brand"}`;
 
-export default function DetailsForm({ offerReminder, orderId, currency, blueprintFee, assistedFee, direct, home, countries, callTimes }: { offerReminder: boolean; orderId: string; currency: Currency; blueprintFee: number; assistedFee: number | null; direct: boolean; home: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
+export default function DetailsForm({ offerReminder, orderId, currency, blueprintFee, assistedFee, direct, ownFlights, home, countries, callTimes }: { offerReminder: boolean; orderId: string; currency: Currency; blueprintFee: number; assistedFee: number | null; direct: boolean; ownFlights: boolean; home: boolean; countries: Array<{ code: string; name: string }>; callTimes: Record<string, string> }) {
   const { lang, t } = useLang();
   const fmt = (n: number, c: Currency) => money(n, c, lang);
   const [d, setD] = useState<BlueprintDetails>({
-    email: "", name: "", nationality: "", bags: 1, fareFlex: "nonrefundable", maxStops: direct ? 0 : 2, minLayoverHours: 1.5,
-    neighbourhood: "rail", ground: ["public"], priority: "cabin", notes: "", country: "",
+    email: "", name: "", nationality: "", bags: ownFlights ? 0 : 1, fareFlex: "nonrefundable", maxStops: direct ? 0 : 2, minLayoverHours: 1.5,
+    neighbourhood: "rail", ground: ["public"], priority: ownFlights ? "hotel" : "cabin", notes: "", country: "",
   });
   const [tier, setTier] = useState<"blueprint" | "assisted">("blueprint");
   const [agree, setAgree] = useState(false);
@@ -61,25 +61,25 @@ export default function DetailsForm({ offerReminder, orderId, currency, blueprin
         </select>
         <p className="mt-1 text-xs text-slate-500">{t("We use this, your billing address, your card's country and your internet address to work out VAT. The price stays the same. If you're buying for a business, choose the country it's based in.")}</p>
       </div>
-      <div>
+      {!ownFlights && <div>
         <label className="label" htmlFor="bags">{t("Checked bags per person")}</label>
         <select id="bags" className="input" value={d.bags} onChange={(e) => set("bags", Number(e.target.value) as 0 | 1 | 2)}>
           <option value={0}>{t("Carry-on only")}</option><option value={1}>{t("1 checked bag")}</option><option value={2}>{t("2 checked bags")}</option>
         </select>
-      </div>
-      <div>
+      </div>}
+      {!ownFlights && <div>
         <label className="label" htmlFor="flex">{t("Fare flexibility")}</label>
         <select id="flex" className="input" value={d.fareFlex} onChange={(e) => set("fareFlex", e.target.value as BlueprintDetails["fareFlex"])}>
           <option value="nonrefundable">{t("Non-refundable is fine")}</option><option value="changeable">{t("Must be changeable")}</option>
         </select>
-      </div>
-      {!direct && <div>
+      </div>}
+      {!direct && !ownFlights && <div>
         <label className="label" htmlFor="stops">{t("Max stops")}</label>
         <select id="stops" className="input" value={d.maxStops} onChange={(e) => set("maxStops", Number(e.target.value) as 0 | 1 | 2)}>
           <option value={1}>{t("Up to 1 stop")}</option><option value={2}>{t("Up to 2 stops")}</option>
         </select>
       </div>}
-      {!direct && <div>
+      {!direct && !ownFlights && <div>
         <label className="label" htmlFor="lay">{t("Shortest connection")}</label>
         <select id="lay" className="input" value={d.minLayoverHours} onChange={(e) => set("minLayoverHours", Number(e.target.value))}>
           <option value={1.5}>{t("90 minutes (minimum)")}</option><option value={2}>{t("2 hours")}</option><option value={3}>{t("3 hours or more")}</option>
@@ -102,7 +102,7 @@ export default function DetailsForm({ offerReminder, orderId, currency, blueprin
       <fieldset className="sm:col-span-2">
         <legend className="label">{t("When the budget is tight, protect…")}</legend>
         <div className="flex flex-wrap gap-4 text-sm">
-          {([["cabin", "My cabin class"], ["hotel", home ? "My level of stay" : "My hotel standard"], ["sightseeing", "My sightseeing"]] as const).map(([p, l]) => (
+          {([["cabin", "My cabin class"], ["hotel", home ? "My level of stay" : "My hotel standard"], ["sightseeing", "My sightseeing"]] as const).filter(([p]) => !ownFlights || p !== "cabin").map(([p, l]) => (
             <label key={p} className="flex items-center gap-2"><input type="radio" name="priority" checked={d.priority === p} onChange={() => set("priority", p)} />{t(l)}</label>
           ))}
         </div>
@@ -155,6 +155,11 @@ export default function DetailsForm({ offerReminder, orderId, currency, blueprin
       </label>}
       <div className="sm:col-span-2">
         <button className="btn w-full" disabled={busy}>{busy ? t("Redirecting to payment…") : t("Pay {amount} securely", { amount: fmt(tier === "assisted" && assistedFee !== null ? assistedFee : blueprintFee, currency) })}</button>
+        <ul className="mt-3 space-y-1 text-xs text-slate-600">
+          <li>{t("One payment, no subscription. The price includes any VAT.")}</li>
+          <li>{t("If the closest plan needs a trade-off, you see it first and can decline it for a full refund.")}</li>
+          <li>{t("For 48 hours after delivery, you can ask for one free recheck of the prices that came from our suppliers.")}</li>
+        </ul>
         {currency === "BRL" && <p className="mt-2 text-xs text-slate-600">{t("Payments in reais go to a company outside Brazil, so your bank or card company may add Brazil's IOF tax (3.5% in December 2026) to this price.")}</p>}
         {err && <p role="alert" className="mt-2 text-sm text-rose-700">{err}</p>}
         {demoOffer && (

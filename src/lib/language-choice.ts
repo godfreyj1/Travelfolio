@@ -23,7 +23,7 @@ export function preferredLang(v: { choice?: string; userAgent: string | null; re
 }
 
 /** Orders keep the language of the link the customer was given. */
-const isPersonal = (path: string) => /^\/(order|blueprint)(\/|$)/.test(path);
+const isPersonal = (path: string) => /^\/(order|blueprint|shared)(\/|$)/.test(path);
 
 export function routeFor(path: string, wanted: () => Lang): Route {
   if (/^\/(pt|br)(\/|$)/.test(path)) return { kind: "next" };

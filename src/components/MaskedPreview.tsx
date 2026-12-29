@@ -42,13 +42,13 @@ export default function MaskedPreview({ check, options, insights = [], note, lan
               </p>
 
               <dl className="mt-4 space-y-3 text-sm">
-                <div>
+                {!check.ownFlights && <div>
                   <dt className="flex justify-between font-semibold"><span>{t("{n} flights", { n: o.flight.legs.length })} · {cabin}</span><span className="font-mono">{money(amt("flights"))}</span></dt>
                   {o.flight.legs.map((l, i) => (
                     <dd key={i} className="text-xs text-slate-600"><b>{city(l.from)} → {city(l.to)}</b>: {legSummary(l.times, false, lang, t)}{l.via && ` · ${t("connects in {city}", { city: city(l.via) })}`}</dd>
                   ))}
                   <dd className="text-xs text-slate-600">{o.flight.bagsIncluded ? t("{n} checked bag included", { n: o.flight.bagsIncluded }) : t("Checked bag added to the price")}</dd>
-                </div>
+                </div>}
                 <div>
                   <dt className="flex justify-between font-semibold"><span>{o.hotels[0].home ? t("Apartment or house · {level}, {nights} nights", { level: t(homeLevel(o.hotels[0].stars)), nights }) : t("Stay · {stars}-star, {nights} nights", { stars: o.hotels[0].stars, nights })}</span><span className="font-mono">{money(amt("lodging"))}</span></dt>
                   {o.hotels.map((h) => (
@@ -92,7 +92,7 @@ export default function MaskedPreview({ check, options, insights = [], note, lan
       </div>
       <InsightList lang={lang} insights={insights} title={t("Tips for your dates")} />
       <p className="rounded-xl bg-brand-mist px-4 py-3 text-xs text-slate-700">
-        {note ?? t("Airlines, flight numbers and exact times, names of stays, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Times shown are approximate. Your final Blueprint is refined with the details you give below and checked automatically.")}
+        {note ?? t(check.ownFlights ? "Names of stays, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Your own flights aren't in these totals. Your final Blueprint is refined with the details you give below and checked automatically." : "Airlines, flight numbers and exact times, names of stays, the day-by-day plan, money and safety notes, and every booking link unlock when you buy the Blueprint. Times shown are approximate. Your final Blueprint is refined with the details you give below and checked automatically.")}
       </p>
     </div>
   );

@@ -35,7 +35,7 @@ export default async function AdminOrder(props: PageProps<"/admin/orders/[id]">)
       <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600"><StatusBadge status={o.status} />{o.bookingRef ? ` Booking reference ${o.bookingRef} ·` : ""} Created {dateTime(o.createdAt)}{o.publishedAt ? ` · published ${dateTime(o.publishedAt)}` : ""}{o.attribution ? ` · came from ${o.attribution.source}${o.attribution.campaign ? `, ${o.attribution.campaign}` : ""}` : ""}</p>
       <div className="card grid gap-2 text-sm md:grid-cols-3">
         <p><b>Trip:</b> {tripTitle(o.check)}, {dayMonthYear(o.check.departDate)}, {o.check.days} days, ±{o.check.flexDays}d</p>
-        <p><b>Cabin:</b> {o.check.cabin}{o.check.returnCabin ? ` / ${o.check.returnCabin}` : ""}</p>
+        <p><b>Cabin:</b> {o.check.ownFlights ? "customer has own flights (dates are landing to flight home)" : o.check.cabin}{o.check.returnCabin ? ` / ${o.check.returnCabin}` : ""}</p>
         <p><b>Party:</b> {o.check.adults} adults, children {o.check.childAges.join(", ") || "none"}, {o.check.rooms} {wantsHome(o.check) ? "bedroom(s)" : "room(s)"}</p>
         <p><b>Language:</b> {o.lang === "br" ? "Portuguese (Brazil)" : o.lang === "pt" ? "Portuguese (Portugal)" : "English"}</p>
         <p><b>Cap:</b> {fmt(o.check.budget, o.check.currency)}</p>

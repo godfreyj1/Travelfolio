@@ -5,7 +5,7 @@ import { suggestedStops } from "./country-trips";
 import { distanceKm } from "./places";
 import { findPlace, sameLand, startFor } from "./world";
 import type { SearchContext, Slice, StopPlan } from "./providers/types";
-import type { BlueprintDetails, BudgetCheckInput, Cabin } from "./types";
+import type { BlueprintDetails, BudgetCheckInput, Cabin, FlightOption } from "./types";
 
 export { addDays };
 
@@ -15,11 +15,16 @@ export function normalizeCheck(input: BudgetCheckInput): BudgetCheckInput {
   const home = startFor(c.origin);
   if (!home) throw new Error("Trips start in Portugal, South Africa, Australia or Brazil for now. Choose a departure city from the list.");
   c.origin = home.code;
+  if (c.ownFlights) {
+    // Nothing about the flights is ours to choose, so those answers must not colour the plan.
+    Object.assign(c, { cabin: "economy", returnCabin: undefined, routing: "flexible", flexDays: 0, extras: { ...c.extras, seats: false } });
+    if (c.flightPattern === "multi_city") c.flightPattern = "open_jaw";
+  }
   if (c.tripType === "country" && c.country && !c.stops?.length) c.stops = suggestedStops(c.country, c.days, c.origin);
   if (c.tripType === "single" || !c.stops?.length) c.stops = [{ code: c.destination, nights: Math.max(1, c.days - 1) }];
   c.stops = c.stops.filter((s) => findPlace(s.code)).map((s) => ({ code: s.code, nights: Math.max(1, Math.round(s.nights)) }));
   if (!c.stops.length) throw new Error("Unknown destination");
-  for (const s of [c.stops[0], c.stops[c.stops.length - 1]]) {
+  if (!c.ownFlights) for (const s of [c.stops[0], c.stops[c.stops.length - 1]]) {
     if (airportOf(s.code) === airportOf(c.origin)) throw new Error(`There is no flight to ${findPlace(s.code)!.city} from where you start, because both use the same airport. Choose another first and last city.`);
   }
   c.days = c.stops.reduce((a, s) => a + s.nights, 0) + 1;
@@ -96,7 +101,12 @@ export function contextFor(check: BudgetCheckInput, details?: BlueprintDetails):
 }
 
 const PATTERN_LABEL = { return: "return flights", open_jaw: "open-jaw flights", multi_city: "multi-city flights" } as const;
-export const patternLabel = (check: BudgetCheckInput, t: Translate = plain) => t(check.stops?.length > 1 ? PATTERN_LABEL[check.flightPattern] : "return flights");
+export const patternLabel = (check: BudgetCheckInput, t: Translate = plain) => t(check.ownFlights ? "your own flights" : check.stops?.length > 1 ? PATTERN_LABEL[check.flightPattern] : "return flights");
+/** Stands in for flights the traveller already has: no price, no times, nothing to link to. */
+export const OWN_FLIGHT: FlightOption = {
+  id: "own", carrier: "Your own flights", legs: [], cabinOut: "economy", cabinBack: "economy", stops: 0, bagsIncluded: 0, bagFeeEach: 0, refundable: false, price: 0, source: "own",
+};
+
 const cityOf = (code: string) => findPlace(code)?.city ?? code;
 
 /** "Lisbon → Tokyo" or "Lisbon → Rome, Florence, Venice". */

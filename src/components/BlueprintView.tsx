@@ -67,7 +67,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
   // A flight is "named" only when a live supplier gave real airlines and flight numbers.
   const named = Boolean(recommended && !recommended.flight.source.startsWith("estimate") && legs.some((l) => l.flights?.length));
   const test = Boolean(recommended && isTestFlight(recommended.flight));
-  const links = recommended ? flightLinks(check, recommended.flight) : [];
+  const links = recommended && !check.ownFlights ? flightLinks(check, recommended.flight) : [];
   const words = { t, say, money };
   const transportLine = recommended?.lines.find((l) => l.category === "transport");
   const transport = transportLine && itemsOf(check, recommended, transportLine, words);
@@ -79,7 +79,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
       <div className="card bg-brand-soft/50">
         <p className="text-sm text-slate-600">
           {t(check.adults > 1 ? "{n} adults" : "{n} adult", { n: check.adults })}{check.childAges.length ? ` + ${t(check.childAges.length > 1 ? "{n} children" : "{n} child", { n: check.childAges.length })}` : ""} ·{" "}
-          {tripTitle(check, t)} · {t("{n} nights", { n: check.days - 1 })} / {t("{n} days", { n: check.days })} · {cabin} · {patternLabel(check, t)} · {t("departs")} {dayMonthYear(check.departDate)}
+          {tripTitle(check, t)} · {t("{n} nights", { n: check.days - 1 })} / {t("{n} days", { n: check.days })} · {check.ownFlights ? "" : `${cabin} · `}{patternLabel(check, t)} · {t(check.ownFlights ? "lands" : "departs")} {dayMonthYear(check.departDate)}
         </p>
         {route && <p className="mt-1 text-sm font-semibold text-slate-700">{t("Route:")} {route}</p>}
         <p className="mt-1 text-lg font-semibold">{t("Hard budget ceiling:")} {money(check.budget)}</p>
@@ -135,7 +135,7 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
 
       {recommended && (
         <section className="grid gap-5 md:grid-cols-2">
-          <div className="card">
+          {!check.ownFlights && <div className="card">
             <h3 className="font-semibold">{t("Flight & baggage card")}</h3>
             {named ? (
               <p className="mt-2 text-sm font-semibold">{say(recommended.flight.carrier)}</p>
@@ -175,9 +175,10 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
               <p className="mt-1 text-xs text-slate-500">{t("The search opens filled in with your airports, dates and travellers. Pick the flight numbers above, then book with the airline or an agent Google lists.")}</p>
             )}
             {links.length === 1 && <a href={links[0].url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-brand underline">{flightLinkText(links[0], recommended.flight, t)}</a>}
-          </div>
+          </div>}
           <div className="card">
             <h3 className="font-semibold">{t("Stays & getting around")}</h3>
+            {check.ownFlights && <p className="mt-2 text-xs text-slate-500">{t("You have your own flights, so they aren't in these totals. The first night is the day you land. Check that your arrival and departure times fit the plan.")}</p>}
             {recommended.hotels[0]?.checkin > check.departDate && <p className="mt-2 text-xs text-slate-500">{t(recommended.hotels[0].home ? "You land on {date}, so your first night in the apartment or house is that night. Any night before it is spent travelling." : "You land on {date}, so your first hotel night is that night. Any night before it is spent travelling.", { date: dayMonthYear(recommended.hotels[0].checkin) })}</p>}
             <ul className="mt-2 space-y-2">
               {recommended.hotels.map((h) => (
