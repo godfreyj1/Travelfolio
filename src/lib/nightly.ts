@@ -1,6 +1,7 @@
 /** Jobs the site runs by itself, so no scheduler is needed on the host. Safe to repeat. */
 import { tidyCalls } from "./calls";
 import { refreshRates } from "./ecb";
+import { tidyFlights } from "./flight-booking";
 import { retryConfirmations, sendMissedMail } from "./order-mail";
 import { resumeDrafts } from "./pipeline";
 import { sendAutomatically } from "./primavera";
@@ -31,5 +32,5 @@ export function startNightly(): void {
   const unpaid = () => later(async () => { await sendReminders(); await deleteExpired(); });
   setTimeout(unpaid, 2 * 60_000).unref();
   setInterval(unpaid, 3_600_000).unref();
-  setInterval(() => { later(() => retryConfirmations()); later(() => resumeDrafts()); }, 5 * 60_000).unref();
+  setInterval(() => { later(() => retryConfirmations()); later(() => resumeDrafts()); later(() => tidyFlights()); }, 5 * 60_000).unref();
 }

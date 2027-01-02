@@ -213,3 +213,57 @@ export function stripeSigned(raw: string, header: string | null, now = Date.now(
   const expected = createHmac("sha256", secret).update(`${t}.${raw}`).digest("hex");
   return parts.some(([k, v]) => k === "v1" && hexEqual(expected, v ?? ""));
 }
+
+// ---- Flight bookings: the card is held first, and charged only once the airline has confirmed ----
+
+export interface Hold { ref: string; processor: "stripe" | "mock"; amount: number; currency: Currency; startedAt: string; intent?: string }
+
+/** Cards only: other ways to pay, such as Pix, can't be held. `name` is what Stripe's page shows. */
+export async function startHold(p: { flightRef: string; amount: number; currency: Currency; email: string; name: string; lang: Order["lang"]; returnUrl: string; pageUrl: string }): Promise<{ url: string; hold: Hold }> {
+  const hold = { amount: p.amount, currency: p.currency, startedAt: new Date().toISOString() };
+  if (process.env.DEMO_PAYMENTS === "1" || !keyOf("stripe")) {
+    if (!demoAllowed()) throw new Error("STRIPE_SECRET_KEY isn't set on the server");
+    const ref = `demo_${p.flightRef}_${Date.now()}`;
+    return { url: `${p.returnUrl}?session_id=${ref}`, hold: { ...hold, ref, processor: "mock" } };
+  }
+  const lang = asLang(p.lang);
+  const json = await call("stripe", "POST", "/checkout/sessions", new URLSearchParams({
+    mode: "payment",
+    "payment_intent_data[capture_method]": "manual",
+    "payment_method_types[0]": "card",
+    expires_at: String(Math.floor(Date.now() / 1000) + 31 * 60), // Stripe's shortest is 30 minutes
+    success_url: `${p.returnUrl}?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: p.pageUrl,
+    locale: lang === "en" ? "en-GB" : lang === "br" ? "pt-BR" : "pt",
+    client_reference_id: p.flightRef,
+    "metadata[flight_ref]": p.flightRef,
+    "payment_intent_data[metadata][flight_ref]": p.flightRef,
+    customer_email: p.email,
+    "line_items[0][quantity]": "1",
+    "line_items[0][price_data][currency]": p.currency.toLowerCase(),
+    "line_items[0][price_data][unit_amount]": String(toCents(p.amount)),
+    "line_items[0][price_data][product_data][name]": p.name,
+  }));
+  return { url: json.url, hold: { ...hold, ref: json.id, processor: "stripe" } };
+}
+
+/** Asks Stripe whether the card is really held for the right amount. Null when it isn't. */
+export async function readHold(flightRef: string, h: Hold): Promise<{ intent: string } | null> {
+  if (h.processor === "mock") return demoAllowed() ? { intent: h.ref } : null;
+  const s = await call("stripe", "GET", `/checkout/sessions/${encodeURIComponent(h.ref)}?expand[]=payment_intent`);
+  const pi = s.payment_intent;
+  const ok = s.client_reference_id === flightRef && pi?.status === "requires_capture" && pi.amount_capturable === toCents(h.amount) && pi.currency === h.currency.toLowerCase();
+  return ok ? { intent: pi.id } : null;
+}
+
+/** Charges or frees a held card. Safe to repeat: it looks first, and says so when the other one already happened. */
+export async function finishHold(h: Hold, how: "capture" | "cancel"): Promise<void> {
+  if (h.processor === "mock") return;
+  const path = `/payment_intents/${encodeURIComponent(h.intent!)}`;
+  const { status } = await call("stripe", "GET", path);
+  const done = how === "capture" ? "succeeded" : "canceled";
+  if (status === done) return;
+  if (status !== "requires_capture") throw new ProcessorError(`Stripe: the payment is "${status}", so it can't be ${how === "capture" ? "charged" : "released"}`);
+  const json = await call("stripe", "POST", `${path}/${how}`, new URLSearchParams(), `${h.intent}-${how}`);
+  if (json.status !== done) throw new Error(`Stripe: the payment is "${json.status}"`);
+}

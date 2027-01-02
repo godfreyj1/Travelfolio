@@ -7,6 +7,7 @@
 import { audit } from "./audit";
 import { serial } from "./jsonfile";
 import { repriceFlight } from "./providers/duffel";
+import { duffelOn } from "./providers/duffel-api";
 import { repriceHotel } from "./providers/nuitee";
 import { getOrder, updateOrder } from "./store";
 import { contextFor } from "./trip";
@@ -14,7 +15,7 @@ import type { Order, PlanOption, Recheck, RecheckPart } from "./types";
 
 export const RECHECK_HOURS = 48;
 
-const fromDuffel = (p: PlanOption) => p.flight.source.startsWith("duffel") && Boolean(process.env.DUFFEL_ACCESS_TOKEN);
+const fromDuffel = (p: PlanOption) => p.flight.source.startsWith("duffel") && duffelOn();
 const fromNuitee = (p: PlanOption) => p.hotels.every((h) => h.source.startsWith("nuitee")) && Boolean(process.env.NUITEE_API_KEY);
 
 /** Until when the customer can ask, or null when there is nothing (left) to ask for. */

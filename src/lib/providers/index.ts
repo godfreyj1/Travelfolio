@@ -1,4 +1,6 @@
+import { SearchLimitError } from "../duffel-usage";
 import { duffelFlights } from "./duffel";
+import { duffelOn } from "./duffel-api";
 import { googleTransfers } from "./google-routes";
 import { nuiteeHotels } from "./nuitee";
 import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from "./mock";
@@ -22,14 +24,15 @@ function withFallback<T extends { name: string }, A extends unknown[], R>(
         const r = await live.search(...args);
         return r.length ? r : fallback.search(...args);
       } catch (err) {
-        console.error(`[providers] ${live.name} failed, using estimate`, err);
+        // Reaching our own limit isn't a fault, and is shown in the admin area.
+        if (!(err instanceof SearchLimitError)) console.error(`[providers] ${live.name} failed, using estimate`, err);
         return fallback.search(...args);
       }
     },
   };
 }
 
-export const flights: FlightProvider = withFallback(duffelFlights, mockFlights, Boolean(process.env.DUFFEL_ACCESS_TOKEN));
+export const flights: FlightProvider = withFallback(duffelFlights, mockFlights, duffelOn());
 // Hotels: Nuitée names real hotels with live prices when NUITEE_API_KEY is set;
 // otherwise star level + area estimates with a Booking.com search link.
 export const hotels: HotelProvider = withFallback(nuiteeHotels, mockHotels, Boolean(process.env.NUITEE_API_KEY));

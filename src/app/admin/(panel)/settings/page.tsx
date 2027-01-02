@@ -8,6 +8,7 @@ import { demoAllowed, modeOf, paystackOn } from "@/lib/payments";
 import { apiKeyReady } from "@/lib/invoicing";
 import { connectionProblem } from "@/lib/primavera-client";
 import { storageProblem } from "@/lib/storage";
+import { duffelOn } from "@/lib/providers/duffel-api";
 import { getSettings, MARKET_LABEL } from "@/lib/settings";
 
 const FEES = [["short", "Blueprint, up to 7 days"], ["long", "Blueprint, 8 days or more"], ["assisted", "Assisted Booking"]] as const;
@@ -24,7 +25,7 @@ export default async function SettingsPage() {
     [paystackOn() ? "Stripe (EUR, AUD and BRL)" : "Stripe (EUR, ZAR, AUD and BRL)", keyState(Boolean(process.env.STRIPE_SECRET_KEY?.trim()), "stripe")],
     ...(paystackOn() ? [["Paystack (ZAR)", keyState(true, "paystack")] as [string, string]] : []),
     ["Demo checkout", demoAllowed() ? "On: anyone can get a Blueprint without paying. Switch it off before launch" : "Off"],
-    ["Live flight prices (Duffel)", set("DUFFEL_ACCESS_TOKEN") ? "Connected" : "Not connected, using estimates"],
+    ["Live flight prices (Duffel)", duffelOn() ? "Connected with a test key" : set("DUFFEL_ACCESS_TOKEN") ? "Live key ignored until flight booking is approved, using estimates" : "Not connected, using estimates"],
     ["Transfers (Google Maps)", set("GOOGLE_MAPS_API_KEY") ? "Connected" : "Not connected, using estimates"],
     ["AI itinerary (Claude)", set("ANTHROPIC_API_KEY") ? "Connected" : "Not connected, using a basic plan"],
     ["Invoicing connection (API)", apiKeyReady() ? "On" : "Off: INVOICING_API_KEY isn't set. Excel downloads still work"],

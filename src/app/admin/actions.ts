@@ -13,6 +13,7 @@ import { releaseAt } from "@/lib/deliver";
 import { isHeld, needsConfirmation } from "@/lib/order-mail";
 import { draftOrder } from "@/lib/pipeline";
 import { sendMail } from "@/lib/mail";
+import { confirmNotBooked, finishFlight, type FlightBooking } from "@/lib/flight-booking";
 import { isCountry } from "@/lib/countries";
 import { allowAgain, sendWaiting, setupProblem } from "@/lib/primavera";
 import { connectionProblem } from "@/lib/primavera-client";
@@ -124,6 +125,31 @@ export async function checkPayments(f: FormData): Promise<Result> {
     await audit(who, `Checked payments with the processor: ${paid} confirmed`, id);
     if (paid) return `${paid} payment${paid > 1 ? "s" : ""} confirmed.${o.status === "awaiting_payment" ? " Now build the draft." : ""}`;
     return `No payment found for this order.${problem ? ` The processor said: ${problem}` : ""}`;
+  });
+}
+
+const flightNow = (b: FlightBooking | null) => {
+  if (!b) throw new Error("That booking no longer exists.");
+  if (b.status === "unsure") return "Duffel doesn't show an order yet. It can take hours to appear.";
+  if (b.money === "held") throw new Error(b.problem ?? "The card is still held. Try again in a few minutes.");
+  return b.status === "booked" ? "It is booked, and the card is charged." : "It isn't booked, and the card is released.";
+};
+
+/** Looks up a flight booking again, and charges or releases the card if that is still to do. */
+export async function finishFlightNow(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    await requireCan("billing");
+    return flightNow(await finishFlight(text(f, "key")));
+  });
+}
+
+export async function flightNotBooked(f: FormData): Promise<Result> {
+  return attempt(async () => {
+    const who = await requireCan("billing");
+    if (text(f, "looked") !== "yes") throw new Error("Look in the Duffel dashboard first, then tick the box.");
+    const b = await confirmNotBooked(text(f, "key"));
+    await audit(who, `Said that flights ${b?.ref} weren't booked`, b?.orderId);
+    return flightNow(b);
   });
 }
 

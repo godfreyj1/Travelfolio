@@ -213,4 +213,16 @@ export const BR_FORMS: Messages = {
   "Level of stay": "Nível da hospedagem",
   "Use my free change": "Usar minha mudança grátis",
   "Building your new plan, up to a minute…": "Criando o novo plano, até um minuto…",
+
+  // Booking flights with us (being tested)
+  "Checking today's price…": "Verificando o preço de hoje…",
+  "Book these flights with us": "Reservar estes voos com a gente",
+  "Miss": "Srta. (Miss)",
+  "First names, as in the passport": "Nome, como no passaporte",
+  "Last name, as in the passport": "Sobrenome, como no passaporte",
+  "This passenger's email": "E-mail deste passageiro",
+  "Mobile phone, with country code": "Celular, com código do país",
+  "Checking the price…": "Verificando o preço…",
+  "Hold {amount} on my card and book": "Bloquear {amount} no meu cartão e reservar",
+  "Your card is charged only once the airline confirms the booking. If it doesn't, the hold is released. Cards only.": "O cartão só é cobrado quando a companhia aérea confirmar a reserva. Se ela não confirmar, o valor é liberado. Somente cartões.",
 };

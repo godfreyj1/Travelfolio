@@ -6,6 +6,7 @@
  */
 import { audit } from "./audit";
 import { compromisesOf } from "./compromise";
+import { activeFlight } from "./flight-booking";
 import { serial } from "./jsonfile";
 import { CABINS } from "./labels";
 import { buildPlan } from "./pipeline";
@@ -57,7 +58,7 @@ const lostSupplier = (was: PlanOption, now: PlanOption) =>
 export function runChange(id: string, r: ChangeRequest): Promise<ChangeAnswer> {
   return serial(`change-${id}`, async () => {
     const o = await getOrder(id);
-    if (!o || !changeUntil(o)) return "closed";
+    if (!o || !changeUntil(o) || (await activeFlight(id))) return "closed"; // booked flights would no longer fit
     let check: BudgetCheckInput | null;
     try { check = changed(o.check, r); } catch { return "invalid"; }
     if (!check) return "invalid";
@@ -94,6 +95,7 @@ const acceptedOver = (o: Order) => compromisesOf(o.check, o.options![0]).some((c
 /** Puts the first plan back. The free change stays used. */
 export function revertChange(id: string): Promise<boolean> {
   return serial(`change-${id}`, async () => {
+    if (await activeFlight(id)) return false;
     const ok = await mutateOrders((all) => {
       const o = Object.hasOwn(all, id) ? all[id] : null;
       if (!o || !canRevert(o)) return false;

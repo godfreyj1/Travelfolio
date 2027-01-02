@@ -150,3 +150,30 @@ export function reminderMail(lang: Lang, p: { trip: string; orderPath: string; k
       `Sent by ${seller(lang)}.`,
     ] };
 }
+
+/** Test bookings only for now, and it says so. A real one also needs our terms for selling flights: docs/FLIGHT-BOOKING.md. */
+export function flightMail(lang: Lang, p: { airlineRef: string; flightRef: string; names: string[]; flights: string[]; price: string; pagePath: string }): Mail {
+  return lang === "pt"
+    ? { subject: `TESTE: os seus voos estão reservados (${p.airlineRef}) · Travelfolio`, blocks: [
+      "**Isto é uma reserva de teste. Não foi emitido nenhum bilhete e não pode viajar com ela.**",
+      { list: [`**Referência da companhia aérea:** ${p.airlineRef}`, `**A nossa referência:** ${p.flightRef}`, `**Passageiros:** ${p.names.join(", ")}`, `**Preço pago:** ${p.price}`] },
+      { list: p.flights },
+      `[Abrir a página da sua reserva](${p.pagePath}). Não partilhe esta ligação: mostra os nomes e a referência da companhia aérea.`,
+      `Precisa de ajuda? Escreva para ${mail}.`,
+    ] }
+    : lang === "br"
+    ? { subject: `TESTE: seus voos estão reservados (${p.airlineRef}) · Travelfolio`, blocks: [
+      "**Esta é uma reserva de teste. Nenhuma passagem foi emitida e você não pode viajar com ela.**",
+      { list: [`**Código da companhia aérea:** ${p.airlineRef}`, `**Nossa referência:** ${p.flightRef}`, `**Passageiros:** ${p.names.join(", ")}`, `**Preço pago:** ${p.price}`] },
+      { list: p.flights },
+      `[Abrir a página da sua reserva](${p.pagePath}). Não compartilhe este link: ele mostra os nomes e o código da companhia aérea.`,
+      `Precisa de ajuda? Escreva para ${mail}.`,
+    ] }
+    : { subject: `TEST: your flights are booked (${p.airlineRef}) · Travelfolio`, blocks: [
+      "**This is a test booking. No ticket was issued, and you can't travel with it.**",
+      { list: [`**Airline reference:** ${p.airlineRef}`, `**Our reference:** ${p.flightRef}`, `**Passengers:** ${p.names.join(", ")}`, `**Price paid:** ${p.price}`] },
+      { list: p.flights },
+      `[Open your booking page](${p.pagePath}). Don't share this link: it shows the names and the airline reference.`,
+      `Need help? Write to ${mail}.`,
+    ] };
+}

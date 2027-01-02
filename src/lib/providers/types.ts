@@ -14,6 +14,7 @@ export interface SearchContext {
   itinerary: StopPlan[];
   maxStops?: number;
   bags?: number;
+  paid?: boolean; // for a customer who bought the Blueprint; see duffel-usage.ts
 }
 
 export interface Slice {

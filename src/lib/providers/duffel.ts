@@ -1,27 +1,28 @@
 /**
  * Duffel flight search (https://duffel.com/docs/api). Used for live prices
  * and to name the exact flights (airline, flight number, operating airline)
- * in the paid Blueprint. Not used for booking: we never book through Duffel, because a Duffel order is paid from
- * our own balance, which would mean holding customer travel funds. The
- * customer books on the link from flight-links.ts instead.
+ * in the paid Blueprint. The customer books on the link from flight-links.ts.
+ * Booking with us (duffel-orders.ts) is being tested and is off by default.
  *
  * Request shape and the v2 header were confirmed with a test token
  * (2026-12-22). Test tokens return offers with live_mode false, including
- * Duffel's fictional "Duffel Airways" (IATA ZZ): we drop ZZ always, and mark
- * other test-mode fares with source "duffel-test" so they are never shown
+ * Duffel's fictional "Duffel Airways" (IATA ZZ): we drop ZZ, except while
+ * testing bookings, for which Duffel recommends it. We mark
+ * test-mode fares with source "duffel-test" so they are never shown
  * as a live, bookable price.
  */
 import { bankRates, convert } from "../currency";
 import type { Cabin, FlightLeg, FlightOption, FlightSegment, LegTimes } from "../types";
+import { countSearch } from "../duffel-usage";
+import { bookingOn } from "../flight-gate";
 import { findPlace } from "../world";
+import { duffelFetch } from "./duffel-api";
 import type { FlightProvider, SearchContext, Slice } from "./types";
-
-const API = "https://api.duffel.com";
 
 /** Rough EUR value of one unit, for when the European Central Bank's rate isn't there yet. */
 const TO_EUR: Record<string, number> = { EUR: 1, USD: 0.92, GBP: 1.17, ZAR: 0.05, AUD: 0.61, BRL: 0.165 };
 
-interface DuffelCarrier { name: string; iata_code?: string }
+interface DuffelCarrier { name: string; iata_code?: string; conditions_of_carriage_url?: string | null }
 interface DuffelSegment {
   marketing_carrier?: DuffelCarrier;
   marketing_carrier_flight_number?: string;
@@ -31,15 +32,19 @@ interface DuffelSegment {
   departing_at: string; // local time at origin, e.g. "2027-04-12T07:40:00"
   arriving_at: string; // local time at destination
 }
-interface DuffelOffer {
+/** What a change or refund costs. Duffel leaves it out when the airline doesn't say. */
+interface Condition { allowed?: boolean; penalty_amount?: string | null; penalty_currency?: string | null }
+export interface DuffelOffer {
   id: string;
   total_amount: string;
   total_currency: string;
-  owner: { name: string; iata_code?: string };
+  owner: DuffelCarrier;
   live_mode?: boolean;
-  conditions?: { refund_before_departure?: { allowed?: boolean } | null };
+  conditions?: { refund_before_departure?: Condition | null; change_before_departure?: Condition | null };
+  expires_at?: string;
+  passenger_identity_documents_required?: boolean;
   slices: Array<{ segments: DuffelSegment[] }>;
-  passengers?: Array<{ baggages?: Array<{ type: string; quantity: number }> }>;
+  passengers?: Array<{ id?: string; type?: string; age?: number | null; baggages?: Array<{ type: string; quantity: number }> }>;
 }
 
 async function offerRequest(ctx: SearchContext, slices: Array<{ origin: string; destination: string; departure_date: string }>, cabin: Cabin): Promise<DuffelOffer[]> {
@@ -47,30 +52,25 @@ async function offerRequest(ctx: SearchContext, slices: Array<{ origin: string; 
     ...Array.from({ length: ctx.check.adults }, () => ({ type: "adult" })),
     ...ctx.check.childAges.map((age) => ({ age })),
   ];
-  const res = await fetch(`${API}/air/offer_requests?return_offers=true`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.DUFFEL_ACCESS_TOKEN}`,
-      "Duffel-Version": process.env.DUFFEL_VERSION ?? "v2",
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify({
-      data: { slices, passengers, cabin_class: cabin, ...(ctx.maxStops !== undefined ? { max_connections: ctx.maxStops } : {}) },
-    }),
-    signal: AbortSignal.timeout(25_000),
-  });
+  await countSearch(Boolean(ctx.paid));
+  const res = await duffelFetch("POST", "/air/offer_requests?return_offers=true",
+    { slices, passengers, cabin_class: cabin, ...(ctx.maxStops !== undefined ? { max_connections: ctx.maxStops } : {}) });
   if (!res.ok) throw new Error(`Duffel ${res.status}: ${await res.text()}`);
   const json = (await res.json()) as { data: { offers: DuffelOffer[] } };
   // "ZZ" is Duffel Airways, a fictional airline that only exists in test mode.
-  return (json.data.offers ?? []).filter((o) => o.owner.iata_code !== "ZZ");
+  return (json.data.offers ?? []).filter((o) => o.owner.iata_code !== "ZZ" || bookingOn());
+}
+
+/** Null for a currency we have no rate for. */
+export function inEuro(amount: number, currency: string): number | null {
+  const perEuro = bankRates()[currency];
+  const rate = currency !== "EUR" && perEuro ? 1 / perEuro : TO_EUR[currency];
+  return rate ? amount * rate : null;
 }
 
 function priceIn(offer: DuffelOffer, ctx: SearchContext): number | null {
-  const perEuro = bankRates()[offer.total_currency];
-  const rate = offer.total_currency !== "EUR" && perEuro ? 1 / perEuro : TO_EUR[offer.total_currency];
-  if (!rate) return null;
-  return convert(Number(offer.total_amount) * rate, ctx.check.currency);
+  const eur = inEuro(Number(offer.total_amount), offer.total_currency);
+  return eur === null ? null : convert(eur, ctx.check.currency);
 }
 
 function describe(slice: { segments: DuffelSegment[] }) {
@@ -132,7 +132,7 @@ const airlinesOf = (offers: DuffelOffer[]) =>
 /** "duffel" only when every offer used is a live-mode offer. */
 const sourceOf = (offers: DuffelOffer[]) => (offers.every((o) => o.live_mode === true) ? "duffel" : "duffel-test");
 
-function checkedBags(offer: DuffelOffer) {
+export function checkedBags(offer: DuffelOffer) {
   const b = offer.passengers?.[0]?.baggages?.find((x) => x.type === "checked");
   return b?.quantity ?? 0;
 }
@@ -140,21 +140,24 @@ function checkedBags(offer: DuffelOffer) {
 const flightKey = (flights: FlightSegment[] = []) => flights.map((f) => `${f.flightNumber}@${f.departAt}`).join("+");
 
 /**
- * Today's price of exactly these flights in the same cabins, with the bags the traveller asked for.
- * Null when they are no longer on offer. Looks at every offer, because a dearer one drops out of the search above.
+ * The cheapest offer today for exactly these flights on one ticket, with the bags the traveller asked for, or null
+ * when they are no longer on offer. Looks at every offer, because a dearer one drops out of the search above.
  */
-export async function repriceFlight(ctx: SearchContext, was: FlightOption): Promise<number | null> {
+export async function findOffer(ctx: SearchContext, legs: FlightLeg[], bagFeeEach: number): Promise<{ offer: DuffelOffer; price: number } | null> {
   const people = ctx.check.adults + ctx.check.childAges.length;
-  const cheapest = async (legs: FlightLeg[]): Promise<number | null> => {
-    const offers = await offerRequest(ctx, legs.map((l) => ({ origin: l.from, destination: l.to, departure_date: l.times.date })), legs[0].cabin);
-    const prices = offers
-      .filter((o) => o.slices.length === legs.length && o.slices.every((sl, i) => flightKey(segmentsOf(sl, o.owner)) === flightKey(legs[i].flights)))
-      .flatMap((o) => {
-        const price = priceIn(o, ctx);
-        return price === null ? [] : [price + Math.max(0, (ctx.bags ?? 1) - checkedBags(o)) * people * legs.length * was.bagFeeEach];
-      });
-    return prices.length ? Math.min(...prices) : null;
-  };
+  const offers = await offerRequest(ctx, legs.map((l) => ({ origin: l.from, destination: l.to, departure_date: l.times.date })), legs[0].cabin);
+  return offers
+    .filter((o) => o.slices.length === legs.length && o.slices.every((sl, i) => flightKey(segmentsOf(sl, o.owner)) === flightKey(legs[i].flights)))
+    .flatMap((offer) => {
+      const price = priceIn(offer, ctx);
+      return price === null ? [] : [{ offer, price: price + Math.max(0, (ctx.bags ?? 1) - checkedBags(offer)) * people * legs.length * bagFeeEach }];
+    })
+    .reduce<{ offer: DuffelOffer; price: number } | null>((best, x) => (best && best.price <= x.price ? best : x), null);
+}
+
+/** Today's price of exactly these flights in the same cabins. Null when they are no longer on offer. */
+export async function repriceFlight(ctx: SearchContext, was: FlightOption): Promise<number | null> {
+  const cheapest = async (legs: FlightLeg[]) => (await findOffer(ctx, legs, was.bagFeeEach))?.price ?? null;
   if (was.legs.every((l) => l.cabin === was.legs[0].cabin)) return cheapest(was.legs);
   const each = await Promise.all(was.legs.map((l) => cheapest([l]))); // mixed cabins are separate tickets
   return each.reduce<number | null>((s, n) => (s === null || n === null ? null : s + n), 0);

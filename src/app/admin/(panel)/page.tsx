@@ -7,6 +7,8 @@ import { ledger, totals } from "@/lib/billing";
 import { CURRENCIES, fmt, fmtExact } from "@/lib/currency";
 import { dayOf, hoursSince, today } from "@/lib/dates";
 import { daysWaiting, readExports } from "@/lib/invoicing";
+import { searchUsage } from "@/lib/duffel-usage";
+import { listFlights, needsPerson } from "@/lib/flight-booking";
 import { liveProviders } from "@/lib/providers";
 import { getSettings } from "@/lib/settings";
 import { storageProblem } from "@/lib/storage";
@@ -25,6 +27,8 @@ export default async function AdminHome() {
   const names = new Map([[OWNER.id, OWNER.name], ...staff.map((s) => [s.id, s.name] as [string, string])]);
   const p = liveProviders();
   const behind = money ? daysWaiting(orders, await readExports()) : [];
+  const flights = money ? (await listFlights()).filter(needsPerson).length : 0;
+  const searches = money ? await searchUsage() : null;
   return (
     <div className="space-y-8">
       <div>
@@ -38,6 +42,8 @@ export default async function AdminHome() {
       {behind.length > 0 && (
         <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Sales from {behind.length} day{behind.length === 1 ? " haven\u2019t" : "s haven\u2019t"} been handed over for invoicing. <Link href={settings.primavera.on ? "/admin/invoices?view=primavera" : "/admin/invoices"} className="font-semibold underline">Open {settings.primavera.on ? "Primavera" : "daily sales"}</Link></p>
       )}
+      {flights > 0 && <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-900">{flights} flight booking{flights === 1 ? " needs" : "s need"} checking while a customer&apos;s card is held. <Link href="/admin/flights" className="font-semibold underline">Open flights</Link></p>}
+      {searches && searches.state !== "ok" && <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">Duffel searches are {searches.state === "near" ? "close to" : "at"} our monthly limit ({searches.used} of {searches.limit}). <Link href="/admin/flights" className="font-semibold underline">What this means</Link></p>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile label="Blueprints needing a person" value={queue.length} note="Paid Blueprints publish automatically" />
         <Tile label="Overdue" value={queue.filter(isLate).length} note="Paid over an hour ago, not published" />

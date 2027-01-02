@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { applyRefundNotice, confirmPayment, findByPaymentRef, paymentsOf } from "@/lib/billing";
 import { audit } from "@/lib/audit";
 import { bodyText } from "@/lib/body";
+import { bookClaimed, claimFlight, findByHold } from "@/lib/flight-booking";
 import { refundStatus, stripeSigned } from "@/lib/payments";
 import { draftSafely } from "@/lib/pipeline";
 import { listOrders } from "@/lib/store";
@@ -16,6 +17,11 @@ export async function POST(req: Request) {
   const event = JSON.parse(raw);
   const x = event.data?.object ?? {};
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    const flight = await findByHold(String(x.id));
+    if (flight) {
+      if ((await claimFlight(flight.key, String(x.id))) === "claimed") after(() => bookClaimed(flight.key).catch((e) => console.error("[flights]", flight.ref, e)));
+      return new Response("ok");
+    }
     const order = await findByPaymentRef(String(x.id));
     if (order) {
       const { first } = await confirmPayment(order.id, String(x.id));

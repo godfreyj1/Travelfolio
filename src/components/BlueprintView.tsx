@@ -9,6 +9,8 @@ import type { BudgetCheckInput, DayPlan, EntryNotes, Insight, PartCheck, PlanLin
 import { flightLinkText, itemsOf, type Item, stayLinkText, unitText } from "@/lib/breakdown";
 import { HOP_LINK_TEXT, hopMinutes, hopUrl } from "@/lib/providers/hop-links";
 import { flightLinks, isTestFlight } from "@/lib/providers/flight-links";
+import { canBook } from "@/lib/flight-booking";
+import { BookFlightsButton } from "./FlightBooking";
 import CheckList from "./CheckList";
 import { patternLabel, routeLine, tripTitle } from "@/lib/trip";
 import InsightList from "./InsightList";
@@ -52,8 +54,10 @@ function summary(checks: PartCheck[], t: Translate) {
     : t("Prices are estimates. Confirm each one on its booking link before you pay.");
 }
 
-export default function BlueprintView({ check, options, itinerary, entry, checks = [], insights = [], lang = "en" }: {
+export default function BlueprintView({ check, options, itinerary, entry, checks = [], insights = [], lang = "en", flightsHere }: {
   check: BudgetCheckInput; options: PlanOption[]; itinerary?: DayPlan[]; entry?: EntryNotes; checks?: PartCheck[]; insights?: Insight[]; lang?: Lang;
+  /** While we test booking flights ourselves: our own button instead of links to other sites. `open` is false once they are booked. */
+  flightsHere?: { orderId: string; open: boolean };
 }) {
   const t = translator(lang);
   const say = sayer(lang);
@@ -67,7 +71,8 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
   // A flight is "named" only when a live supplier gave real airlines and flight numbers.
   const named = Boolean(recommended && !recommended.flight.source.startsWith("estimate") && legs.some((l) => l.flights?.length));
   const test = Boolean(recommended && isTestFlight(recommended.flight));
-  const links = recommended && !check.ownFlights ? flightLinks(check, recommended.flight) : [];
+  const ours = (o: PlanOption) => Boolean(flightsHere && o.flight.source.startsWith("duffel"));
+  const links = recommended && !check.ownFlights && !ours(recommended) ? flightLinks(check, recommended.flight) : [];
   const words = { t, say, money };
   const transportLine = recommended?.lines.find((l) => l.category === "transport");
   const transport = transportLine && itemsOf(check, recommended, transportLine, words);
@@ -104,14 +109,16 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
                   <th className="p-3 text-left font-semibold">{t(name)}</th>
                   {options.map((o) => {
                     const l: PlanLine = o.lines.find((x) => x.category === cat) ?? { amount: 0, detail: "Not included", category: cat, label: name } satisfies PlanLine;
-                    const items = itemsOf(check, o, l, words);
+                    const here = cat === "flights" && ours(o);
+                    const items = itemsOf(check, o, l, words)?.map((x) => (here ? { ...x, link: undefined } : x));
                     return (
                       <td key={o.key} className="p-3">
                         <span className="font-mono font-semibold">{money(l.amount)}</span>
                         {cat === "flights" && isTestFlight(o.flight) && <span className="block text-xs font-semibold text-amber-800">{t("Test flights, not on sale")}</span>}
                         {items && <Items items={items} money={money} free={t("Free")} />}
                         {!items && l.detail && <span className="block text-xs text-slate-600">{say(l.detail)}</span>}
-                        {!items && l.url && <a href={l.url} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t("Book / check price")}</a>}
+                        {here && flightsHere!.open && (canBook(o) ? <BookFlightsButton orderId={flightsHere!.orderId} plan={o.key} /> : <span className="mt-2 block text-xs text-slate-600">{t("These flights are separate tickets, which we can't book for you yet.")}</span>)}
+                        {!items && !here && l.url && <a href={l.url} target="_blank" rel="noopener noreferrer sponsored" className="text-xs font-semibold text-brand underline">{t("Book / check price")}</a>}
                       </td>
                     );
                   })}
@@ -170,8 +177,8 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
               {recommended.flight.refundable ? t("refundable") : t("non-refundable, change fees apply")}
             </p>
             {test ? (
-              <p className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-900">{t("These are test flights from our supplier, not flights on sale. No airline or search site will show them. The link searches the same route and dates.")}</p>
-            ) : named && (
+              <p className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-900">{links.length ? t("These are test flights from our supplier, not flights on sale. No airline or search site will show them. The link searches the same route and dates.") : t("Test flights, not on sale")}</p>
+            ) : named && links.length > 0 && (
               <p className="mt-1 text-xs text-slate-500">{t("The search opens filled in with your airports, dates and travellers. Pick the flight numbers above, then book with the airline or an agent Google lists.")}</p>
             )}
             {links.length === 1 && <a href={links[0].url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-brand underline">{flightLinkText(links[0], recommended.flight, t)}</a>}

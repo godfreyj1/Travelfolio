@@ -45,6 +45,9 @@ Travelfolio only gives proof of payment. Every sale is invoiced by your certifie
 
 Customers can add a company name and tax number at checkout. If they ask for changes after the day has ended, the request says the invoice may need correcting.
 
+## Flights
+**Flights** shows how many Duffel searches this month used and our limit, and any test bookings: [FLIGHT-BOOKING.md](FLIGHT-BOOKING.md).
+
 ## VAT
 Each sale gets its VAT from the customer's country, with the proof kept on the order page. Sales marked **needs checking** appear on the overview; settle them before the day ends in Portugal, or the invoice may need correcting. Rules and open questions: [VAT.md](VAT.md).
 
@@ -61,4 +64,4 @@ Each sale gets its VAT from the customer's country, with the proof kept on the o
 Customers → the person → Privacy requests: download everything held about them, or erase it. Erasing keeps the name, amount and proof of country on payment records for tax. Backups are not changed.
 
 ## Files
-All data is in `DATA_DIR`: `orders.json`, `settings.json`, `staff.json`, `traffic.json`, `invoicing-exports.json`, `activity.jsonl` and `session.key` (deleting `session.key` signs everyone out).
+All data is in `DATA_DIR`: `orders.json`, `settings.json`, `staff.json`, `traffic.json`, `invoicing-exports.json`, `flight-bookings.json`, `duffel-searches.json`, `activity.jsonl` and `session.key` (deleting `session.key` signs everyone out).

@@ -20,6 +20,8 @@ import { dateTime, dayMonthYear, noticeTime } from "@/lib/dates";
 import { CALL_TIMES } from "@/lib/calls";
 import { COUNTRIES } from "@/lib/countries";
 import { isDelivered } from "@/lib/deliver";
+import { activeFlight } from "@/lib/flight-booking";
+import { bookingOn } from "@/lib/flight-gate";
 import { asLang, href } from "@/lib/i18n";
 import { CABIN_LABEL, HOLIDAY_TYPES, REASONS, label } from "@/lib/labels";
 import { getSettings } from "@/lib/settings";
@@ -40,6 +42,7 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
   const { fees, sellAssisted } = await getSettings();
   const blueprintFee = planningFee("blueprint", c.days, c.currency, fees);
   const delivered = isDelivered(order);
+  const flight = delivered ? await activeFlight(order.id) : null;
   const expired = isExpired(order);
   const askReminder = canAskReminder(order);
   const changes = compromisesOf(c, order.options?.[0]);
@@ -122,10 +125,12 @@ export default async function OrderPage(props: PageProps<"/[lang]/order/[id]">) 
           {order.tier === "assisted" && !order.call?.doneAt && (
             <p className="card text-sm"><b>{t("Your guided booking call:")}</b> {order.details?.phone ? t("we'll call you on the number ending {digits} once your Blueprint is ready", { digits: order.details.phone.replace(/\D/g, "").slice(-3) }) : t("we'll call you once your Blueprint is ready")} ({t(CALL_TIMES[order.details?.callTime ?? "any"]).toLowerCase()}). {t("Have this page open. You book and pay on each supplier's own site: we'll never ask for card details, passwords or PINs.")}</p>
           )}
-          {delivered && <ChangePanel order={order} lang={lang} />}
+          {flight && <p className="card text-sm"><b>{t(flight.status === "booked" ? "Your flights are booked." : flight.status === "booking" ? "We're booking your flights." : "We're still waiting for the airline's answer about your flights.")}</b> {t("The details are on the private page you opened when you booked, and in our email. Please don't book these flights again.")}</p>}
+          {delivered && !flight && <ChangePanel order={order} lang={lang} />}
           {delivered && <RecheckPanel order={order} lang={lang} />}
           {!delivered ? null : order.options && order.options.length > 0 ? (
-            <BlueprintView lang={lang} check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} checks={order.checks} insights={order.insights} />
+            <BlueprintView lang={lang} check={c} options={order.options} itinerary={order.itinerary} entry={order.entry} checks={order.checks} insights={order.insights}
+              flightsHere={bookingOn() && order.status === "published" && !order.cancellation ? { orderId: order.id, open: !flight } : undefined} />
           ) : (
             <div className="card text-sm">{t("No flights on this route met your routing and connection rules, so we couldn't build the plan. We'll contact you to change the trip or refund the planning fee in full.")}</div>
           )}
