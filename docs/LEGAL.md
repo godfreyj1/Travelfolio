@@ -27,7 +27,7 @@
 If the closest plan is over the budget, or has a lower cabin or hotel level than asked, the customer chooses on the trip page before any airline, hotel or booking link is shown. Accepting opens the plan and ends the trade-off refund. Declining records a full refund for staff to make. A price rise after delivery doesn't reopen the refund.
 
 ## Price recheck
-One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks Duffel and Nuitée for today's price of the same flights and hotels, and changes neither the plan nor any right. It isn't offered when all prices are our own estimates. Prices from test keys are labelled as test prices.
+One per Blueprint, within 48 hours of delivery (`src/lib/recheck.ts`). It asks the flight supplier and Nuitée for today's price of the same flights and hotels, and changes neither the plan nor any right. It isn't offered when all prices are our own estimates. Prices from test keys are labelled as test prices.
 
 ## Free change
 One per Blueprint, within 48 hours of delivery (`src/lib/change.ts`): the level of stay, or the start date by up to 3 days. Approved by Godfrey on 29 December 2026. The new plan replaces the first only if it is within the cap and no further from the request than the current one; otherwise the change isn't used up. The first plan is kept so the customer can go back once. The delivery date, and so the end of the right to cancel, doesn't move.

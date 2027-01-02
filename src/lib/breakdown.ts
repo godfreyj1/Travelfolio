@@ -18,6 +18,7 @@ export const flightNumbers = (legs: FlightLeg[]) => legs.flatMap((l) => l.flight
 export function flightLinkText(link: FlightLink, f: FlightOption, t: Translate): string {
   if (isTestFlight(f)) return t("Search this route");
   const numbers = flightNumbers(link.legs);
+  if (numbers && link.seller) return t("Book {flights} with {airline}", { flights: numbers, airline: link.seller });
   return numbers ? t("Find {flights}", { flights: numbers }) : t(link.legs.length > 1 ? "Find these flights" : "Find this flight");
 }
 

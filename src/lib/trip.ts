@@ -97,6 +97,7 @@ export function contextFor(check: BudgetCheckInput, details?: BlueprintDetails):
     returnDate: it[it.length - 1].checkout,
     maxStops: check.routing === "direct" ? 0 : (details?.maxStops ?? 2),
     bags: details?.bags,
+    paid: Boolean(details?.email), // the preview uses details without an email (pipeline.ts)
   };
 }
 

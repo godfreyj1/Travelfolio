@@ -142,6 +142,16 @@ export interface FlightOption {
   refundable: boolean;
   price: number; // total for all travellers, before extra bags. Links: providers/flight-links.ts
   source: string;
+  /** Legs priced one by one although they share a cabin, so each is booked on its own. */
+  separate?: boolean;
+  /** Where each ticket is booked, when the supplier gave the airline's own link. Looked up only for paid Blueprints. */
+  tickets?: FlightTicket[];
+}
+
+export interface FlightTicket {
+  legs: number[]; // positions in FlightOption.legs
+  seller: string; // the airline, e.g. "Vueling"
+  url: string;
 }
 
 export interface LegTimes {

@@ -14,6 +14,8 @@ export interface SearchContext {
   itinerary: StopPlan[];
   maxStops?: number;
   bags?: number;
+  /** For a Blueprint the customer has given their details for, not a free check or preview. */
+  paid?: boolean;
 }
 
 export interface Slice {

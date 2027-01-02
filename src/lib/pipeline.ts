@@ -5,6 +5,7 @@ import { paymentsOf } from "./billing";
 import { freeInsights, fullInsights, wishNotes } from "./insights";
 import { afterPlan } from "./deliver";
 import { sendChoice, sendConfirmation } from "./order-mail";
+import { withTickets } from "./providers/ignav";
 import { allow } from "./ratelimit";
 import { solve } from "./solver";
 import { getOrder, listOrders, updateOrder } from "./store";
@@ -47,8 +48,9 @@ async function write(check: BudgetCheckInput, details: BlueprintDetails, options
 
 /** A whole plan that isn't stored yet. `accept` looks at the options first, so no day plan is written for ones we won't use. */
 export async function buildPlan(check: BudgetCheckInput, details: BlueprintDetails, lang: Lang | undefined, accept: (options: PlanOption[]) => boolean) {
-  const options = await plan(check, details);
-  if (!accept(options)) return { accepted: false as const, options };
+  const found = await plan(check, details);
+  if (!accept(found)) return { accepted: false as const, options: found };
+  const options = await withTickets(check, found);
   return { accepted: true as const, options, ...(await write(check, details, options, lang)) };
 }
 
@@ -62,7 +64,7 @@ export async function draftOrder(id: string) {
   const order = await getOrder(id);
   if (!order || !order.details) return null;
   if (order.cancellation && !order.publishedAt) return order;
-  const options = await plan(order.check, order.details);
+  const options = await withTickets(order.check, await plan(order.check, order.details));
   if (!options.length) {
     const checks = verifyBlueprint(order.check, order.details, [], false);
     return updateOrder(id, (o) => ({ ...afterPlan({ ...o, options: [] }, true), options: [], checks, reviewerNotes: "No flights met the routing/connection rules. Contact the customer: change the trip or refund." }));
