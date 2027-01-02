@@ -172,7 +172,9 @@ export default function BlueprintView({ check, options, itinerary, entry, checks
             {test ? (
               <p className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-900">{t("These are test flights from our supplier, not flights on sale. No airline or search site will show them. The link searches the same route and dates.")}</p>
             ) : named && (
-              <p className="mt-1 text-xs text-slate-500">{t("The search opens filled in with your airports, dates and travellers. Pick the flight numbers above, then book with the airline or an agent Google lists.")}</p>
+              <p className="mt-1 text-xs text-slate-500">{links.some((l) => l.seller)
+                ? t("The link opens the airline's own website. Some airlines show a list: pick the flight numbers above. Check the flights, dates and price before you pay.")
+                : t("The search opens filled in with your airports, dates and travellers. Pick the flight numbers above, then book with the airline or an agent Google lists.")}</p>
             )}
             {links.length === 1 && <a href={links[0].url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-brand underline">{flightLinkText(links[0], recommended.flight, t)}</a>}
           </div>}

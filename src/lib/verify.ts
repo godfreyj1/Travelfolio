@@ -15,7 +15,7 @@ const CAP = "Hard budget cap";
 
 /** The approved API each part needs before it can be shown as a live price. */
 export const NEEDS: Record<string, string> = {
-  Flights: "Duffel (set DUFFEL_ACCESS_TOKEN)",
+  Flights: "a live flight supplier (docs/FLIGHT-DATA.md)",
   Hotels: "Nuitée (set NUITEE_API_KEY; NUITEE_WHITELABEL_URL for direct booking links)",
   "Apartments and houses": "Nuitée (set NUITEE_API_KEY), or Duffel Stays once Duffel gives access",
   "Between cities": "a rail and coach API, e.g. Trainline Partner Solutions or Rail Europe",

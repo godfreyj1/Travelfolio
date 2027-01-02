@@ -129,6 +129,8 @@ export const BR_PAGES: Messages = {
   "Allowance: about 5% of flights, stays and travel between cities": "Estimativa: cerca de 5% dos voos, da hospedagem e das viagens entre cidades",
   "You land on {date}, so your first hotel night is that night. Any night before it is spent travelling.": "Você pousa em {date}, por isso a primeira noite de hotel é essa. As noites anteriores são passadas em viagem.",
   "Checked bags included: {n}": "Malas despachadas incluídas: {n}",
+  "Book {flights} with {airline}": "Reservar {flights} com a {airline}",
+  "The link opens the airline's own website. Some airlines show a list: pick the flight numbers above. Check the flights, dates and price before you pay.": "O link abre o site da própria companhia aérea. Algumas mostram uma lista: escolha os números de voo acima. Confira os voos, as datas e o preço antes de pagar.",
   "The search opens filled in with your airports, dates and travellers. Pick the flight numbers above, then book with the airline or an agent Google lists.": "A busca já abre com seus aeroportos, datas e viajantes. Escolha os números de voo acima e reserve com a companhia aérea ou com uma agência indicada pelo Google.",
   "Stays & getting around": "Hospedagem e deslocamentos",
   "Find hotels": "Buscar hotéis",

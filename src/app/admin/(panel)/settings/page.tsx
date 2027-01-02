@@ -7,6 +7,7 @@ import { mailProblem } from "@/lib/mail";
 import { demoAllowed, modeOf, paystackOn } from "@/lib/payments";
 import { apiKeyReady } from "@/lib/invoicing";
 import { connectionProblem } from "@/lib/primavera-client";
+import { freeLimit, ignavOn, ignavUsed } from "@/lib/providers/ignav";
 import { storageProblem } from "@/lib/storage";
 import { getSettings, MARKET_LABEL } from "@/lib/settings";
 
@@ -24,7 +25,9 @@ export default async function SettingsPage() {
     [paystackOn() ? "Stripe (EUR, AUD and BRL)" : "Stripe (EUR, ZAR, AUD and BRL)", keyState(Boolean(process.env.STRIPE_SECRET_KEY?.trim()), "stripe")],
     ...(paystackOn() ? [["Paystack (ZAR)", keyState(true, "paystack")] as [string, string]] : []),
     ["Demo checkout", demoAllowed() ? "On: anyone can get a Blueprint without paying. Switch it off before launch" : "Off"],
-    ["Live flight prices (Duffel)", set("DUFFEL_ACCESS_TOKEN") ? "Connected" : "Not connected, using estimates"],
+    ignavOn()
+      ? ["Live flight prices (Ignav)", `On. ${await ignavUsed()} requests this month; free checks use estimates from ${freeLimit()}, paid Blueprints always get live prices`]
+      : ["Live flight prices (Duffel)", `${set("DUFFEL_ACCESS_TOKEN") ? "Connected" : "Not connected, using estimates"}${set("IGNAV_API_KEY") ? ". Ignav's key is saved, but Ignav is off" : ""}`],
     ["Transfers (Google Maps)", set("GOOGLE_MAPS_API_KEY") ? "Connected" : "Not connected, using estimates"],
     ["AI itinerary (Claude)", set("ANTHROPIC_API_KEY") ? "Connected" : "Not connected, using a basic plan"],
     ["Invoicing connection (API)", apiKeyReady() ? "On" : "Off: INVOICING_API_KEY isn't set. Excel downloads still work"],

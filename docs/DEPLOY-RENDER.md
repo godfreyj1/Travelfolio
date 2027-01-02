@@ -15,7 +15,7 @@ Cost on 22 December 2026, before VAT: $7 a month for the 512 MB service and $1.2
    | `PUBLIC_BASE_URL` | Your domain, such as `https://your-domain`. Leave it out until the domain works: the site then uses its Render address |
    | `STRIPE_SECRET_KEY` | Start with the test key (`sk_test_...`) |
    | `STRIPE_WEBHOOK_SECRET` | Comes from step 6 |
-   | `DUFFEL_ACCESS_TOKEN`, `GOOGLE_MAPS_API_KEY`, `ANTHROPIC_API_KEY` | When you have them |
+   | `DUFFEL_ACCESS_TOKEN`, `IGNAV_API_KEY` (read [FLIGHT-DATA.md](FLIGHT-DATA.md) before switching it on), `GOOGLE_MAPS_API_KEY`, `ANTHROPIC_API_KEY` | When you have them |
 
 4. Check that the region says **Frankfurt**. It can't be changed later. Then click **Deploy Blueprint**.
 5. When it's live, open the `onrender.com` address and sign in at `/admin`.

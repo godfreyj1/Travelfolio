@@ -1,4 +1,5 @@
 import { duffelFlights } from "./duffel";
+import { ignavFlights, ignavOn } from "./ignav";
 import { googleTransfers } from "./google-routes";
 import { nuiteeHotels } from "./nuitee";
 import { mockActivities, mockFlights, mockHops, mockHotels, mockTransfers } from "./mock";
@@ -29,7 +30,10 @@ function withFallback<T extends { name: string }, A extends unknown[], R>(
   };
 }
 
-export const flights: FlightProvider = withFallback(duffelFlights, mockFlights, Boolean(process.env.DUFFEL_ACCESS_TOKEN));
+// Flights: one supplier at a time. Ignav needs its key and FLIGHT_SUPPLIER=ignav (docs/FLIGHT-DATA.md).
+export const flights: FlightProvider = ignavOn()
+  ? withFallback(ignavFlights, mockFlights, true)
+  : withFallback(duffelFlights, mockFlights, Boolean(process.env.DUFFEL_ACCESS_TOKEN));
 // Hotels: Nuitée names real hotels with live prices when NUITEE_API_KEY is set;
 // otherwise star level + area estimates with a Booking.com search link.
 export const hotels: HotelProvider = withFallback(nuiteeHotels, mockHotels, Boolean(process.env.NUITEE_API_KEY));

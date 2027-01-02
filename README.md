@@ -36,7 +36,7 @@ The public site is in English (UK) and European Portuguese (same addresses under
 - `src/lib/insights.ts` adds traveller value-adds: peak/low season (estimates are adjusted by season), cheaper departure days within the traveller's flexibility, money and plug notes per country, hidden-cost checklist, separate-ticket and EU261 disruption guidance. Season and date tips are free; the rest is in the paid Blueprint.
 - `src/lib/ai.ts` asks Claude (`claude-opus-5-5`) for the day-by-day plan and first-draft entry notes (shown as guidance to confirm with official sources).
 - `src/lib/verify.ts` checks every Blueprint automatically: totals add up, under the cap, connections of at least 90 minutes, every night covered, direct-only respected, car dates inside the trip. It also records, per part, whether the price came from a live API or is an estimate. Passing Blueprints open straight away, unless the customer must first accept a trade-off or the confirmation email is still unsent (`src/lib/deliver.ts`); a failure shows on the admin overview for a person to change the trip or refund. An estimate is never shown as verified.
-- We **never take payment for travel**. Only the planning fee is charged. Duffel is used for prices, not for booking.
+- We **never take payment for travel**. Only the planning fee is charged. Flight suppliers are used for prices, not for booking.
 
 ## Providers and keys
 
@@ -44,7 +44,7 @@ Every provider has a built-in estimate so the whole flow runs with no keys. A li
 
 | Area | Live provider | Status |
 | --- | --- | --- |
-| Flights | Duffel offer requests | Written, **not yet tested with a real key** |
+| Flights | Ignav or Duffel, one at a time ([guide](docs/FLIGHT-DATA.md)) | Duffel on test data. Ignav is built but **off** |
 | Transfers | Google Maps Routes (transit time) | Written, not yet tested; prices still estimated |
 | Apartments and houses | Our own rough estimate (`src/lib/stay.ts`) + filled-in Booking.com and Airbnb searches; Nuitée names real ones when it has them | Airbnb has no price API for travel agencies. Duffel Stays can filter by apartment, holiday home and villa, once Duffel gives access |
 | Hotels | Estimates + Booking.com search links with affiliate ID | No live price API yet |

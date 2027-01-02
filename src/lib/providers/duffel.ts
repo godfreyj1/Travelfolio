@@ -12,8 +12,8 @@
  * as a live, bookable price.
  */
 import { bankRates, convert } from "../currency";
-import type { Cabin, FlightLeg, FlightOption, FlightSegment, LegTimes } from "../types";
-import { findPlace } from "../world";
+import type { Cabin, FlightLeg, FlightOption, FlightSegment } from "../types";
+import { flightKey, legOf } from "./flight-legs";
 import type { FlightProvider, SearchContext, Slice } from "./types";
 
 const API = "https://api.duffel.com";
@@ -73,39 +73,6 @@ function priceIn(offer: DuffelOffer, ctx: SearchContext): number | null {
   return convert(Number(offer.total_amount) * rate, ctx.check.currency);
 }
 
-function describe(slice: { segments: DuffelSegment[] }) {
-  const codes = [slice.segments[0].origin.iata_code, ...slice.segments.map((s) => s.destination.iata_code)];
-  const stops = slice.segments.length - 1;
-  return { text: `${codes.join(" → ")}, ${stops === 0 ? "nonstop" : `${stops} stop${stops > 1 ? "s" : ""}`}`, stops };
-}
-
-/** Where a trip from a smaller city connects in the traveller's own country, on the way out or back. */
-function homeConnection(slice: { segments: DuffelSegment[] }, s: Slice, home: string): { via?: string } {
-  if (slice.segments.length < 2) return {};
-  const code = s.from === home ? slice.segments[0].destination.iata_code : s.to === home ? slice.segments[slice.segments.length - 1].origin.iata_code : "";
-  const place = findPlace(code);
-  return place && place.country === findPlace(home)?.country ? { via: place.code } : {};
-}
-
-const asUtc = (local: string) => Date.parse(`${local.slice(0, 19)}Z`);
-
-/** Times for one slice. Connection times compare two local times at the same airport. */
-function times(slice: { segments: DuffelSegment[] }): LegTimes {
-  const segs = slice.segments;
-  const first = segs[0];
-  const last = segs[segs.length - 1];
-  const conns = segs.slice(1).map((s, i) => Math.round((asUtc(s.departing_at) - asUtc(segs[i].arriving_at)) / 60000));
-  const dayOffset = Math.round((asUtc(last.arriving_at.slice(0, 10) + "T00:00:00") - asUtc(first.departing_at.slice(0, 10) + "T00:00:00")) / 86400000);
-  return {
-    date: first.departing_at.slice(0, 10),
-    depart: first.departing_at.slice(11, 16),
-    arrive: last.arriving_at.slice(11, 16),
-    arriveDayOffset: dayOffset,
-    stops: segs.length - 1,
-    minConnectionMinutes: conns.length ? Math.min(...conns) : undefined,
-  };
-}
-
 /** The named flights on a slice: airline, flight number, and who operates it. */
 export function segmentsOf(slice: { segments: DuffelSegment[] }, fallbackAirline: DuffelCarrier): FlightSegment[] {
   return slice.segments.map((s) => {
@@ -137,8 +104,6 @@ function checkedBags(offer: DuffelOffer) {
   return b?.quantity ?? 0;
 }
 
-const flightKey = (flights: FlightSegment[] = []) => flights.map((f) => `${f.flightNumber}@${f.departAt}`).join("+");
-
 /**
  * Today's price of exactly these flights in the same cabins, with the bags the traveller asked for.
  * Null when they are no longer on offer. Looks at every offer, because a dearer one drops out of the search above.
@@ -165,11 +130,7 @@ export const duffelFlights: FlightProvider = {
   async search(ctx, slices) {
     const bagFee = convert(60, ctx.check.currency); // estimate; real fee is shown at airline checkout
     const req = (list: Slice[]) => list.map((s) => ({ origin: s.from, destination: s.to, departure_date: s.date }));
-    const leg = (o: DuffelOffer, sl: { segments: DuffelSegment[] }, s: Slice, extra = ""): FlightLeg => ({
-      from: s.from, to: s.to, cabin: s.cabin, summary: `${describe(sl).text}${extra}`, times: times(sl),
-      ...homeConnection(sl, s, ctx.check.origin),
-      flights: segmentsOf(sl, o.owner),
-    });
+    const leg = (o: DuffelOffer, sl: { segments: DuffelSegment[] }, s: Slice, extra = "") => legOf(segmentsOf(sl, o.owner), s, ctx.check.origin, extra);
 
     // One request when every leg is in the same cabin (Duffel takes one cabin per request).
     if (slices.every((s) => s.cabin === slices[0].cabin)) {
